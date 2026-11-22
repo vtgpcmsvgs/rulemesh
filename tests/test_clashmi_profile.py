@@ -39,10 +39,11 @@ rules:
 
 class ClashMiProfileTests(unittest.TestCase):
     def test_desktop_upstream_is_not_exported_to_ios(self):
-        from check_desktop_upstream import MARKER
+        from check_desktop_upstream import MARKER, SELECTOR
         source = MARKER + "\n" + SOURCE.replace("find-process-mode: strict", "socks-port: 7898\nallow-lan: false\nfind-process-mode: strict")
         source = source.replace("    lazy: false", "    lazy: false\n    use: [sample]")
-        source = source.replace("rules:\n", "rules:\n  - IN-PORT,7898,自动\n")
+        source = source.replace("proxy-groups:\n", "proxy-groups:\n  - name: " + SELECTOR + "\n    type: select\n    proxies: [自动]\n")
+        source = source.replace("rules:\n", "rules:\n  - IN-PORT,7898," + SELECTOR + "\n")
         source = source.replace("  - MATCH,DIRECT", "  - RULE-SET,proxy_gfw,自动\n  - MATCH,DIRECT")
         result = derive(source)
         self.assertNotIn("socks-port:", result)

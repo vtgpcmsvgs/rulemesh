@@ -216,7 +216,11 @@ def check(path: Path, lines: list[str]) -> list[str]:
         is_ai_dns = surge and parts[:2] == ["RULE-SET", AI_DNS_RULE]
         if target in groups:
             if position not in fixed_positions.values():
-                if is_ai or is_ai_dns:
+                # 7898 已改为手动入口；例外仅限桌面首条精确端口规则，
+                # 不放宽普通业务仍须自动择优的基线。
+                if upstream_offset and position == 0 and parts == ["IN-PORT", "7898", check_desktop_upstream.SELECTOR]:
+                    expected_target = check_desktop_upstream.SELECTOR
+                elif is_ai or is_ai_dns:
                     expected_target = us
                 elif parts[:2] == (["RULE-SET", "hk_notion"] if not surge else ["RULE-SET", BASE + "surge/rules/region/hk/notion_hk.list"]):
                     expected_target = notion_target

@@ -4,6 +4,7 @@ from pathlib import Path
 
 DESKTOP = "rulemesh-flclash-desktop.yaml"
 MARKER = "# AdsPower desktop upstream: SOCKS5 7898"
+SELECTOR = "🚀 节点选择"
 REMOVED = "AdsPower 已删除的域名、进程规则及专用 provider / DNS 资产不得恢复；仅允许桌面本机专用入口。"
 
 
@@ -16,34 +17,15 @@ def validate_upstream(document: dict) -> None:
     if document.get("listeners") or any(document.get(k) == 7898 for k in ("mixed-port", "port", "redir-port", "tproxy-port")):
         raise ValueError("不得创建冲突的重复 7898 监听器。")
     rules = document.get("rules", [])
-    targets = [r.split(",")[2] for r in rules
-               if isinstance(r, str) and r.startswith("RULE-SET,proxy_gfw,") and len(r.split(",")) == 3]
     groups = {g["name"]: g for g in document.get("proxy-groups", []) if isinstance(g, dict) and "name" in g}
-    if len(targets) != 1 or targets[0] not in groups or not rules or rules[0] != "IN-PORT,7898," + targets[0]:
-        raise ValueError("桌面专用入站必须在首条按端口交给实际通用机场自动组。")
+    if not rules or rules[0] != "IN-PORT,7898," + SELECTOR:
+        raise ValueError("桌面专用入站必须在首条按端口交给节点选择组。")
     if sum(isinstance(r, str) and r.startswith("IN-PORT,") for r in rules) != 1:
         raise ValueError("桌面专用入站端口规则必须唯一。")
-    group = groups[targets[0]]
-    def pure_leaf(item):
-        return (item.get("type") == "url-test" and isinstance(item.get("use"), list) and bool(item["use"])
-                and not item.get("proxies") and not any(item.get(key) for key in ("include-all", "include-all-proxies", "include-all-providers")))
-
-    if pure_leaf(group):
-        return
-    # 地区展示层仍是纯机场出口；逐一检查叶子，不能只检查父组类型，
-    # 也不能用普通 select 包装 DIRECT、内联代理或未知来源绕过限制。
-    from check_service_groups import REGIONS
-    from check_performance_baseline import region_filters
-    providers = document.get("proxy-providers", {})
-    if (group.get("type") != "url-test" or group.get("proxies") != list(REGIONS)
-            or not providers or any(key in group for key in ("use", "include-all", "include-all-proxies", "include-all-providers"))):
-        raise ValueError("桌面专用入口必须使用纯机场 provider 自动组，不允许 DIRECT 或内联回退。")
-    for name, region in REGIONS.items():
-        child = groups.get(name, {})
-        filters = {value.replace('\\\\', '\\') for value in region_filters(region, False)}
-        if (not pure_leaf(child) or set(child['use']) != set(providers)
-                or len(child['use']) != len(providers) or child.get('filter') not in filters):
-            raise ValueError("桌面地区候选必须全部落到完整且地区受限的纯机场自动组。")
+    # 2026-11-22 用户改为手动节点选择；不要再从 proxy_gfw 推导自动组。
+    group = groups.get(SELECTOR, {})
+    if group.get("type") != "select" or not isinstance(group.get("proxies"), list) or not group["proxies"]:
+        raise ValueError("桌面专用入口必须引用已有且有候选的节点选择 select 组。")
 
 
 def present(path: Path, lines: list[str]) -> bool:

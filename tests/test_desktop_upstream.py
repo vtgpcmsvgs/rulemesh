@@ -10,8 +10,10 @@ import check_desktop_upstream as upstream
 
 def fixture():
     return {"socks-port": 7898, "allow-lan": False,
-            "proxy-groups": [{"name": "Automatic", "type": "url-test", "use": ["airport"]}],
-            "rules": ["IN-PORT,7898,Automatic", "RULE-SET,proxy_gfw,Automatic", "MATCH,DIRECT"]}
+            "proxy-groups": [{"name": upstream.SELECTOR, "type": "select", "proxies": ["Automatic", "Manual"]},
+                             {"name": "Automatic", "type": "url-test", "use": ["airport"]},
+                             {"name": "Manual", "type": "select", "use": ["airport"]}],
+            "rules": ["IN-PORT,7898," + upstream.SELECTOR, "RULE-SET,proxy_gfw,Automatic", "MATCH,DIRECT"]}
 
 
 class DesktopUpstreamTests(unittest.TestCase):
@@ -33,19 +35,19 @@ class DesktopUpstreamTests(unittest.TestCase):
         document["rule-providers"] = {"direct_adspower": {"type": "inline"}}
         self.assertTrue(self.errors(document))
 
-    def test_rejects_port_collision_exposure_and_direct_fallback(self):
+    def test_rejects_port_collision_exposure_and_wrong_selector(self):
         for key, value in (("allow-lan", True), ("bind-address", "0.0.0.0"),
                            ("mixed-port", 7898), ("port", 7898), ("socks-port", "7898"),
                            ("listeners", [{"name": "duplicate", "type": "socks", "port": 7898}])):
             document = fixture()
             document[key] = value
             self.assertTrue(self.errors(document))
-        for change in ({"type": "select"}, {"proxies": ["DIRECT"]}, {"include-all": True},
-                       {"include-all-proxies": True}, {"include-all-providers": True}, {"use": []}, {"use": "airport"}):
+        for change in ({"type": "url-test"}, {"name": "Other"}, {"proxies": []}, {"proxies": "Automatic"}):
             document = fixture()
             document["proxy-groups"][0].update(change)
             self.assertTrue(self.errors(document))
-        for rules in (["IN-PORT,7898,DIRECT"], ["MATCH,DIRECT"], ["IN-PORT,7898,Automatic"] * 2):
+        for rules in (["IN-PORT,7898,DIRECT"], ["IN-PORT,7898,Automatic"], ["MATCH,DIRECT"],
+                      ["IN-PORT,7898," + upstream.SELECTOR] * 2):
             document = fixture()
             document["rules"] = rules + document["rules"][1:]
             self.assertTrue(self.errors(document))

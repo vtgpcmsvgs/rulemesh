@@ -22,17 +22,25 @@ class PerformanceBaselineTests(unittest.TestCase):
                 return super().increase_indent(flow, False)
         _, text = self.fixture('mihomo')
         document = yaml.safe_load(text)
-        target = next(r.split(',')[2] for r in document['rules'] if r.startswith('RULE-SET,proxy_gfw,'))
+        target = upstream.SELECTOR
         document.update({'socks-port': 7898, 'allow-lan': False})
         document['rules'].insert(0, 'IN-PORT,7898,' + target)
         def render():
+            # YAML 重序列化会丢注释；保留业务标记，避免误走旧版普通规则检查。
             return [baseline.MARKER, upstream.MARKER,
+                    *[line for line in text.splitlines() if line.startswith('# RuleMesh ') and line != baseline.MARKER],
                     *yaml.dump(document, Dumper=IndentedDumper, allow_unicode=True, sort_keys=False).splitlines()]
         lines = render()
         self.assertTrue(baseline.applies(lines))
         errors = baseline.check(Path(upstream.DESKTOP), lines)
         self.assertFalse(any('必须有且只有一个显式入口' in error for error in errors))
         self.assertFalse(any('第一条业务规则' in error or 'AdsPower 已删除' in error for error in errors))
+        self.assertFalse(any('无明确地区要求' in error for error in errors))
+        gfw_index = next(i for i, rule in enumerate(document['rules']) if rule.startswith('RULE-SET,proxy_gfw,'))
+        original_gfw = document['rules'][gfw_index]
+        document['rules'][gfw_index] = 'RULE-SET,proxy_gfw,' + target
+        self.assertTrue(any('无明确地区要求' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
+        document['rules'][gfw_index] = original_gfw
         document['rules'][0], document['rules'][1] = document['rules'][1], document['rules'][0]
         self.assertTrue(any('第一条业务规则' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
 

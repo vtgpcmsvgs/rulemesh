@@ -75,15 +75,13 @@ class FlClashDisplayTests(unittest.TestCase):
             self.assertTrue(any('内嵌图标' in e for e in display.check(Path(name), broken.splitlines())))
         self.assertEqual(display.check(Path('surge-public.conf'), text.splitlines()), [])
 
-    def test_desktop_upstream_accepts_regions_and_rejects_impure_children(self):
+    def test_desktop_upstream_uses_selector_with_regional_display(self):
         import check_desktop_upstream as upstream
         document = load_yaml(display.transform(self.fixture()))
         document.update({'socks-port': 7898, 'allow-lan': False})
-        document['rules'].insert(0, 'IN-PORT,7898,' + display.AUTO)
+        document['rules'].insert(0, 'IN-PORT,7898,' + upstream.SELECTOR)
         upstream.validate_upstream(document)
-        for change in ({'proxies': ['DIRECT']}, {'type': 'select'}, {'use': ['missing']},
-                       {'include-all': True}, {'filter': ''}):
-            broken = copy.deepcopy(document)
-            next(g for g in broken['proxy-groups'] if g['name'] == next(iter(REGIONS))).update(change)
-            with self.assertRaises(ValueError):
-                upstream.validate_upstream(broken)
+        self.assertEqual(display.validate(document), [])
+        document['rules'][0] = 'IN-PORT,7898,' + display.AUTO
+        with self.assertRaises(ValueError):
+            upstream.validate_upstream(document)
