@@ -24,9 +24,26 @@ def validate_upstream(document: dict) -> None:
     if sum(isinstance(r, str) and r.startswith("IN-PORT,") for r in rules) != 1:
         raise ValueError("桌面专用入站端口规则必须唯一。")
     group = groups[targets[0]]
-    if (group.get("type") != "url-test" or not isinstance(group.get("use"), list) or not group["use"]
-            or group.get("proxies") or any(group.get(key) for key in ("include-all", "include-all-proxies", "include-all-providers"))):
+    def pure_leaf(item):
+        return (item.get("type") == "url-test" and isinstance(item.get("use"), list) and bool(item["use"])
+                and not item.get("proxies") and not any(item.get(key) for key in ("include-all", "include-all-proxies", "include-all-providers")))
+
+    if pure_leaf(group):
+        return
+    # 地区展示层仍是纯机场出口；逐一检查叶子，不能只检查父组类型，
+    # 也不能用普通 select 包装 DIRECT、内联代理或未知来源绕过限制。
+    from check_service_groups import REGIONS
+    from check_performance_baseline import region_filters
+    providers = document.get("proxy-providers", {})
+    if (group.get("type") != "url-test" or group.get("proxies") != list(REGIONS)
+            or not providers or any(key in group for key in ("use", "include-all", "include-all-proxies", "include-all-providers"))):
         raise ValueError("桌面专用入口必须使用纯机场 provider 自动组，不允许 DIRECT 或内联回退。")
+    for name, region in REGIONS.items():
+        child = groups.get(name, {})
+        filters = {value.replace('\\\\', '\\') for value in region_filters(region, False)}
+        if (not pure_leaf(child) or set(child['use']) != set(providers)
+                or len(child['use']) != len(providers) or child.get('filter') not in filters):
+            raise ValueError("桌面地区候选必须全部落到完整且地区受限的纯机场自动组。")
 
 
 def present(path: Path, lines: list[str]) -> bool:

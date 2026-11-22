@@ -1,0 +1,127 @@
+"""私人 FlClash 的地区候选、隐藏子组和内嵌图标；保留其他配置原文。"""
+from __future__ import annotations
+
+import argparse
+import base64
+from pathlib import Path
+import re
+
+MARKER = '# RuleMesh FlClash 分组展示：2026-11-22'
+AUTO = '♻️ 自动选择'
+PROFILES = ('rulemesh-flclash-desktop.yaml', 'rulemesh-flclash-android.yaml')
+DERIVED = 'rulemesh-clashmi-ios.yaml'
+# 只使用 SVG 路径，flutter_svg 不渲染文字；内嵌数据无需联网、
+# 本地图片路径或修改已保存的组名。
+SHAPES = {
+    'refresh': '<path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 18 17"/>',
+    'Google': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18Z"/>',
+    'YouTube': '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/>',
+    'Twitter': '<path d="M21 5a8 8 0 0 1-2 1 4 4 0 0 0-7 3 11 11 0 0 1-8-4s-3 8 5 11a12 12 0 0 1-7 2c8 5 18 0 18-11Z"/>',
+    'AI': '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/>',
+    'Telegram': '<path d="m3 10 18-7-5 18-5-7-8-4Zm8 4L21 3"/>',
+    'Crypto': '<circle cx="12" cy="12" r="9"/><path d="M9 7h5a2.5 2.5 0 0 1 0 5H9h6a2.5 2.5 0 0 1 0 5H9V7Zm2-2v2m3-2v2m-3 10v2m3-2v2"/>',
+    'Microsoft': '<path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/>',
+    'Apple': '<path d="M12 7c-5-4-10 1-8 7 1 4 3 7 5 6 2-1 3-1 5 0 2 1 4-2 5-5-4-2-4-5 0-7-2-2-5-2-7-1Zm0-2c0-2 2-4 4-4 0 3-2 5-4 4Z"/>',
+    '香港券商': '<path d="M4 3v17h17M7 15l5-5 4 3 5-7m-5 0h5v5"/>',
+    '🚀 节点选择': '<path d="m14 5 5-2 2 5-8 8-5-5Zm-6 6-4 1-2 5 6-1m5 0-1 6 5-2 1-4M5 19l-2 2"/><circle cx="16" cy="8" r="1"/>',
+    '👋 手动切换': '<path d="M8 12V5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6a6 6 0 0 1-10 4l-6-6a2 2 0 0 1 3-3l3 3"/>',
+}
+
+
+def icon(name):
+    color = '#34d399' if name == AUTO else '#60a5fa'
+    shape = SHAPES.get(name, SHAPES['refresh'])
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+           f'fill="none" stroke="{color}" stroke-width="1.8" '
+           f'stroke-linecap="round" stroke-linejoin="round">{shape}</svg>')
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+
+
+def transform(text):
+    from check_private_subscriptions import load_yaml
+    from check_service_groups import REGIONS
+    # 性能基线检查依赖文件头前三行；展示标记放在分组节内，
+    # 避免新增注释将基线挤出识别范围，误走旧版 DNS 检查。
+    text = re.sub(r'(?m)^' + re.escape(MARKER) + r'\r?\n', '', text)
+    document = load_yaml(text)
+    groups = document['proxy-groups']
+    assert len({g['name'] for g in groups}) == len(groups)
+    assert sum(g['name'] == AUTO for g in groups) == 1
+    assert set(REGIONS) <= {g['name'] for g in groups}
+    # 只匹配唯一的分组节，避免误改订阅来源或业务规则。
+    sections = list(re.finditer(r'(?m)^proxy-groups:[^\n]*\n(.*?)(?=^[a-zA-Z][\w-]*:|\Z)', text, re.S))
+    assert len(sections) == 1
+    section = sections[0]
+    body = section[1]
+    blocks = list(re.finditer(r'(?m)^  - name:[^\n]*\n.*?(?=^  - name:|\Z)', body, re.S))
+    assert len(blocks) == len(groups)
+    for match, group in reversed(list(zip(blocks, groups))):
+        name = group['name']
+        block = match[0]
+        block = re.sub(r'(?m)^    icon:[^\n]*\n', '', block)
+        first = block.index('\n') + 1
+        block = block[:first] + f'    icon: "{icon(name)}"\n' + block[first:]
+        if name.startswith(('美国-', '台湾-', '香港-')) or name == AUTO:
+            block = re.sub(r'(?m)^    hidden:[^\n]*\n', '', block)
+            first = block.index('\n') + 1
+            block = block[:first] + f'    hidden: {str(name != AUTO).lower()}\n' + block[first:]
+        if name == AUTO:
+            for key in ('use', 'proxies', 'include-all', 'include-all-providers', 'include-all-proxies', 'filter', 'exclude-filter'):
+                block = re.sub(r'(?m)^    ' + key + r':[^\n]*\n(?:^      [^\n]*\n)*', '', block)
+            block = block.rstrip('\n') + '\n    proxies:\n' + ''.join(f'      - "{n}"\n' for n in REGIONS) + '\n'
+        body = body[:match.start()] + block + body[match.end():]
+    result = text[:section.start(1)] + MARKER + '\n' + body + text[section.end(1):]
+    updated = load_yaml(result)
+    assert {k: v for k, v in document.items() if k != 'proxy-groups'} == {k: v for k, v in updated.items() if k != 'proxy-groups'}
+    assert not validate(updated)
+    return result
+
+
+def validate(document):
+    from check_service_groups import REGIONS
+    errors = []
+    groups = document.get('proxy-groups', [])
+    by_name = {g.get('name'): g for g in groups}
+    auto = by_name.get(AUTO, {})
+    if (auto.get('type') != 'url-test' or auto.get('proxies') != list(REGIONS)
+            or auto.get('hidden') is not False
+            or any(k in auto for k in ('use', 'include-all', 'include-all-providers', 'include-all-proxies', 'filter', 'exclude-filter'))):
+        errors.append('FlClash 总自动选择必须仅引用六地区组，禁止展平机场节点。')
+    for group in groups:
+        name = group.get('name', '')
+        if name.startswith(('美国-', '台湾-', '香港-')) and group.get('hidden') is not True:
+            errors.append('FlClash 机场地区子组必须隐藏，仍可从业务组内选择。')
+        if group.get('icon') != icon(name):
+            errors.append('FlClash 分组必须保留内嵌图标，避免退回首字和联网下载。')
+    return list(dict.fromkeys(errors))
+
+
+def check(path, lines):
+    if path.name not in (*PROFILES, DERIVED) or MARKER not in lines:
+        return []
+    from check_private_subscriptions import load_yaml
+    try:
+        return validate(load_yaml('\n'.join(lines)))
+    except Exception:
+        return ['FlClash 分组展示解析失败；私人字段已隐藏。']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--private-root', required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        targets = [args.private_root / name for name in PROFILES]
+        assert all(p.is_file() for p in targets)
+        pending = [(p, transform(p.read_bytes().decode('utf-8'))) for p in targets]
+        for path, text in pending:
+            path.write_bytes(text.encode('utf-8'))
+    except Exception:
+        print('[flclash-display] 更新失败；私人字段已隐藏。')
+        return 1
+    print('[flclash-display] 两份 FlClash 分组展示已更新；需重新派生 iOS。')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-11-22 私人 FlClash 分组展示：总 `♻️ 自动选择` 为 url-test，仅引用六地区组；美国/台湾/香港逐机场子组必须 hidden: true。全部组使用内嵌 SVG icon 替换首字图标，保留原名与引用；安卓香港 select 与固定线路不变。桌面更改后重新派生 iOS；Surge 与公开通用模板不扩散此 UI 约束。隐藏状态不作为验收条件的历史说明仅适用于 Surge。详见 docs/flclash-group-display.md。
+
 - 私人主配置统一按“rulemesh + 客户端 + 用途/平台”使用固定文件名：`rulemesh-surge-home.conf`、`rulemesh-surge-company.conf`、`rulemesh-surge-work.conf`、`rulemesh-flclash-desktop.yaml`、`rulemesh-flclash-android.yaml`、`rulemesh-clashmi-ios.yaml`。版本信息由 Git 历史记录；前两份是 Personal 家庭/公司版，`rulemesh-surge-work.conf` 仍为独立工作白名单。改名时同步检查清单、同步器、派生器与文档；检查器按明确文件清单识别私有配置。
 
 - Clash Mi iOS 私有配置 `rulemesh-clashmi-ios.yaml` 由 `tools/derive_clashmi_profile.py` 从桌面配置及当前构建资产派生。先构建再派生；业务、机场与订阅同步块变更后重新派生，不手工维护第三套业务规则。iOS 进程匹配 off、检测周期 600 秒、TUN 交给应用、关闭 DNS/业务覆写，保留桌面 DNS 基线；阿里云 SSH 仅保留精确网段内联快照，不使用 ASN。静态检查与 iPhone 的实际 DNS/内存/连接验收分开报告，详见 `docs/clashmi-ios.md`。
@@ -20,6 +22,7 @@
 
 - Windows 本地与 Codex 会话统一优先使用 `tools/build_rules.ps1`
 - 构建会先删除再生成 `dist/` 产物与 `build-report.json`；全仓 BOM、文件读取和最终 Git 差异审计必须等待构建或 `tools/check.ps1` 完整退出后串行执行，避免把构建中间态误判为文件丢失或额外变更。
+- 工具运行构建/检查等长命令时保留完整执行结果（含 session_id 和 exit_code），不要只提取 output；返回会话后继续等待该会话退出，再判断是否通过。
 - 不要默认直接跑 `python tools/build_rules.py`
 - 这个包装脚本会优先探测：
   - `$env:RULEMESH_PYTHON`
@@ -254,7 +257,7 @@
 
 ## 2026-09-25 业务选择层
 
-- 2026-09-27 业务选择约定：Google、YouTube、Twitter、Telegram、Apple 使用 select，手动选择香港、台湾、日本、韩国、新加坡、美国六个地区自动组，Apple 另追加 DIRECT。六地区组均为 url-test，覆盖所有 provider 的对应地区节点。AI 与 Microsoft 共享“美国-provider”自动子组；Microsoft 在所有配置中使用 select，手动选择美国子组或 DIRECT；AI、Crypto、香港券商仅两份私人 Mihomo 的父组使用 select，其余配置保留 url-test；Crypto 引用“台湾-provider”，香港券商引用“香港-provider”。这些子组均为 url-test，逐一对应机场来源；私人配置每个固定地区业务有七个子组。Surge 父组必须用显式成员名称，不能用 include-other-group 代替，否则会展开为节点列表。隐藏状态不再作为功能验收条件。DNS、规则顺序、Store 美国及工作白名单边界保持。
+- 2026-09-27 业务选择约定：Google、YouTube、Twitter、Telegram、Apple 使用 select，手动选择香港、台湾、日本、韩国、新加坡、美国六个地区自动组，Apple 另追加 DIRECT。六地区组均为 url-test，覆盖所有 provider 的对应地区节点。AI 与 Microsoft 共享“美国-provider”自动子组；Microsoft 在所有配置中使用 select，手动选择美国子组或 DIRECT；AI、Crypto、香港券商仅两份私人 Mihomo 的父组使用 select，其余配置保留 url-test；Crypto 引用“台湾-provider”，香港券商引用“香港-provider”。这些子组均为 url-test，逐一对应机场来源；私人配置每个固定地区业务有七个子组。Surge 父组必须用显式成员名称，不能用 include-other-group 代替，否则会展开为节点列表。Surge 隐藏状态不作为功能验收条件；私人 FlClash 必须隐藏逐机场地区子组，见分组展示约定。DNS、规则顺序、Store 美国及工作白名单边界保持。
 - Surge 保留 `hidden=1/0` 参数兼容写法，但不得以此保证客户端隐藏效果；本轮用户取消隐藏验收。
 - proxy/youtube 使用审核后的专用域名，不能整包 INCLUDE 含 gvt1/gvt2、ggpht 和 IP 的上游；先于 Google 广谱，旧 google_hk 保留完整兼容。新增业务规则须测正例和共享 CDN 负例。
 - 安卓 Google 使用六地区手动选择组，按 2026-10-24 用户要求默认香港自动，三个 Google 专属进程和 QUIC 保留；DNS policy 按 AI、YouTube、Google 顺序分别绑定对应业务组。普通桌面仅 AI policy，不机械扩散安卓策略。

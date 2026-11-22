@@ -83,6 +83,8 @@ def check(path: Path, lines, groups, rules, auto):
     us_chain = path.name in chain.PROFILES and chain.present(lines) and not chain.check(path, lines)
     work = path.name == parser.SURGE_WORK
     errors = []
+    import flclash_group_display
+    errors.extend(flclash_group_display.check(path, lines))
 
     def require(ok, message):
         if not ok:
