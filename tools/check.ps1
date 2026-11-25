@@ -358,6 +358,17 @@ Invoke-UnitTests
 
 Invoke-PrivateSubscriptionValidation
 
+Write-Host "[check] validate native Surge subscription downloads and bootstrap scope"
+if ($routePython.Kind -eq "Launcher") {
+    & $routePython.Value -3 -B -X utf8 (Join-Path $repoRoot "tools\surge_direct_subscriptions.py")
+}
+else {
+    & $routePython.Value -B -X utf8 (Join-Path $repoRoot "tools\surge_direct_subscriptions.py")
+}
+if ($LASTEXITCODE -ne 0) {
+    throw "Native Surge subscription validation failed."
+}
+
 Write-Host "[check] validate Surge test URLs"
 Invoke-SurgeTestUrlValidation
 

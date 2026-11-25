@@ -386,6 +386,20 @@ def _parse_surge_groups(lines: list[str]) -> dict[str, _ProxyGroup]:
                 group.included_members.extend(included)
                 group.members.extend(included)
         groups[group_name] = group
+
+    def included_source(name: str, visiting: frozenset[str] = frozenset()) -> bool:
+        # include-other-group 展开实际节点；仅完整、无环的外部来源才能取得来源资格。
+        if name not in groups or name in visiting:
+            return False
+        group = groups[name]
+        if group.included_members:
+            valid = all(included_source(member, visiting | {name}) for member in group.included_members)
+            group.has_external_source |= valid
+            group.has_invalid_external_source |= not valid
+        return group.has_external_source and not group.has_invalid_external_source
+
+    for name in groups:
+        included_source(name)
     import check_android_us_chain as chain
     if chain.present(lines) and not chain.validate_surge(lines):
         for name in chain.US_EXITS:

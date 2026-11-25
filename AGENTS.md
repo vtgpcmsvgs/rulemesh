@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-11-25 私人三份 Surge 改为机场原生直属订阅，取消 Sub-Store 依赖。七个机场组及逐机场地区子组使用已验证的原生 policy-path；聚合手动、全地区与六地区组仅通过 include-other-group 展开七个机场。节点 bootstrap 复用默认国内双 DoH，删除旧 proxy-node-domains 分享清单；在线闸门须核实实际节点 server 不命中 AI/Raw 海外 Host 例外。AI、Crypto、券商父组继续显式嵌套，工作白名单不扩展。仅改 Surge，不同步改变三份 Mihomo/iOS；详见 docs/surge-direct-subscriptions.md。
+
 - 2026-11-22 私人 FlClash 分组展示：总 `♻️ 自动选择` 为 url-test，仅引用六地区组；美国/台湾/香港逐机场子组必须 hidden: true。全部组使用内嵌 SVG icon 替换首字图标，保留原名与引用；安卓香港 select 与固定线路不变。桌面更改后重新派生 iOS；Surge 与公开通用模板不扩散此 UI 约束。隐藏状态不作为验收条件的历史说明仅适用于 Surge。详见 docs/flclash-group-display.md。
 
 - 私人主配置统一按“rulemesh + 客户端 + 用途/平台”使用固定文件名：`rulemesh-surge-home.conf`、`rulemesh-surge-company.conf`、`rulemesh-surge-work.conf`、`rulemesh-flclash-desktop.yaml`、`rulemesh-flclash-android.yaml`、`rulemesh-clashmi-ios.yaml`。版本信息由 Git 历史记录；前两份是 Personal 家庭/公司版，`rulemesh-surge-work.conf` 仍为独立工作白名单。改名时同步检查清单、同步器、派生器与文档；检查器按明确文件清单识别私有配置。
@@ -62,7 +64,7 @@
 - 用 Mihomo 原生 `-t -d` 做临时语法检查时，`-d` 必须指向已确认位于任务临时目录下的专用目录；PowerShell 变量不得使用大小写不敏感的 `$home` / `$HOME`，避免把缓存或数据库误写到用户主目录
 - 私有机场 provider 若发生重命名（例如机场别名变更），除同步更新 `current` 下的 Mihomo / Surge 配置外，还要检查 FlClash 桌面端 运行目录中的旧 provider 缓存、辅助 profile、remote profile 注册项与历史当前项；避免新旧 provider id 并存，导致 UI 继续读取旧缓存或把问题误判成“节点被过滤”
 - 2026-09-09 用户已批准性能基线：普通业务默认国内双 DoH，海外 AI（含 Google AI）美国出口与独立海外解析；Crypto 台湾、明确日本入口与香港券商保留地区，其余海外代理自动择优。完整约束见 docs/performance-baseline.md；不得恢复旧版默认海外 DNS 和大量镜像 policy。
-- 维护 Surge DNS 时只能使用 `[Host] + DOMAIN-SET` 隔离节点 server 域名；`use-local-host-item-for-proxy` 默认保持 `false`，不要在 Surge 里伪造 Mihomo 的 `proxy-server-nameserver`
+- Surge 直属模式的节点 server 使用默认国内双 DoH；需要额外隔离时按 Surge `[Host]` / DOMAIN-SET 语义设计，不伪造 Mihomo 的 `proxy-server-nameserver`。`use-local-host-item-for-proxy` 默认保持 `false`。
 - Surge profile 不要写 `dns-mode = fake-ip`；Fake IP 由 Surge Enhanced Mode / VIF 运行时提供，Mac 端在 Surge 里启用 Enhanced Mode，不要把 Mihomo / Stash 的 `dns-mode` 搬进 Surge
 - Surge 的 `skip-proxy` 不要再放行 Apple `17.0.0.0/8`；macOS 更新入口已收敛到 `region/us/macos_update_us`，必须让前置拒绝规则和后续美国分流规则有机会命中
 - 给 Surge / Mihomo 新增 DNS、fake-ip、Tun 或透明代理字段前，必须先按目标客户端自己的 profile 语义确认；不要用“另一个客户端有同名或近似字段”来推断可用性
@@ -72,8 +74,7 @@
 - 两份 Surge Personal、两份 Mihomo 与公开模板的通用 FINAL/MATCH 按 2026-09-12 用户要求使用 DIRECT；仅工作白名单保持 FINAL,REJECT，前置代理规则继续使用指定组；FlClash 桌面 provider 与 url-test 使用 interval: 300、安卓使用 600；provider 与实际业务组 lazy: false，备用地区组 lazy: true，全地区 tolerance: 50、美国 tolerance: 100。全地区组只排除套餐占位项，不限制地区标签。
 - 七份配置的 ai_us 必须为第一条业务规则并包含 Google AI；仅 2026-11-20 授权的私人桌面 SOCKS5 7898 入站规则允许前置；国内精选直连、日本精确入口、Crypto 台湾和香港券商在 google_hk 完整 IP 规则前。google_hk 兼容路径和官方完整地址空间保留；Google、YouTube、Twitter、Telegram、Apple 展示香港、台湾、日本、韩国、新加坡、美国六个地区自动组；Apple 在六地区选项后追加 DIRECT。AI 与 Microsoft 按 provider 保留美国自动子组，Crypto 按 provider 选择台湾节点，香港券商按 provider 选择香港节点，AI、Crypto、香港券商不提供 DIRECT；Microsoft 父组使用 select，手动选择美国子组或 DIRECT。
 - Mihomo 私有文件里的机场 provider `health-check.url` 与纯代理 `url-test` 组测速 URL 使用 HTTPS `https://www.google.com/generate_204`；Microsoft 父组为 select，不设置组级测速字段；Notion 规则复用香港自动选择组，不得恢复独立 Notion 策略组
-- `proxy-node-domains` 必须是从 Sub-Store 聚合订阅提取的节点 `server` 域名清单，且必须过滤 IP 并按一行一个域名输出；不得包含订阅链接域名、机场面板域名或普通目标网站域名，也不得输出逗号分隔清单
-- Surge `[Host]` 引用 `proxy-node-domains` 时，必须使用 Surge 生产设备可直接访问的 Sub-Store 分享文件 URL；不要把未经同网络验证的 `https://sub.store/api/file/proxy-node-domains` 写进生产配置
+- `proxy-node-domains` 仅保留为旧聚合模板的兼容方案：必须来自实际节点 server、过滤 IP、每行一个域名，且生产设备可直接访问；不得混入订阅、面板或目标网站。2026-11-25 起私人原生 Surge 不再引用该清单，不恢复 Sub-Store 分享依赖。
 - 涉及代理、旁路由、Surge、Mihomo、Sub-Store、DNS、DoH、fake-ip、mapping、Tun、透明代理或规则分流时，默认同时检查 DNS 出口；不能只验证“网页能打开”
 
 ## 本地 Surge 监控约束

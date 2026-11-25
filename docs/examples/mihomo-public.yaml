@@ -1,4 +1,5 @@
 # RuleMesh 性能基线：2026-09-09
+# 私人 Surge 原生订阅迁移仅影响 Surge，不能将其格式参数复制到本模板的 Mihomo provider；见 docs/surge-direct-subscriptions.md。
 # 国内直连与国内 DNS 优先；AI 美国、Crypto 台湾及已登记地区例外，其余代理自动择优。
 # GPTZero 的 gptzero.me 及子域复用 us_ai 美国路由与 AI DNS policy；使用前更新规则 provider。
 # RuleMesh Mihomo 公开参考模板

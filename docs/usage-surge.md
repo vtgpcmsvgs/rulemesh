@@ -10,7 +10,9 @@
 
 私人配置按用途使用 `rulemesh-surge-home.conf`（Personal 家庭）、`rulemesh-surge-company.conf`（Personal 公司）与 `rulemesh-surge-work.conf`（工作白名单）。重命名后已有文件路径或订阅链接需改用新名称；工作白名单的最终拒绝边界保持。
 
-1. 将模板中的示例 `policy-path` 换成自己的 Surge 聚合订阅地址。
+2026-11-25 起这三份私人文件直接引用七家机场的原生 Surge 订阅，聚合组通过 include-other-group 复用机场节点；默认国内双 DoH 同时引导节点，不再使用 Sub-Store 分享和节点域名清单。迁移、格式闸门与设备验收边界见 [原生订阅方案](surge-direct-subscriptions.md)。下面的外部域名清单步骤只适用于旧聚合公开模板。
+
+1. 将模板中的示例 `policy-path` 换成能返回原生 Surge 格式的机场或聚合订阅地址；Clash YAML 链接不能直接替代。
 2. 将 `proxy-node-domains` 换成生产设备可访问的 Sub-Store 分享文件 URL。文件只能包含节点 server 域名，一行一个，过滤 IP、订阅地址与面板域名。
 3. 在 Surge Mac 启用 Enhanced Mode / VIF；profile 不使用 `dns-mode = fake-ip`。
 4. 更新外部规则后检查实际策略与 DNS 出口。当前 Windows 环境无法替代 Mac 上的运行验证。

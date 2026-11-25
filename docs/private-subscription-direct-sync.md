@@ -170,8 +170,8 @@ AND,((PROCESS-NAME,chrome.exe),(DOMAIN-SUFFIX,example.com)),"🚀 节点选择"
 
 ## 新增机场接入
 
-- 三份私人 Surge 当前保留七个机场手动组；新增组须沿用 `✈️ 名称` 格式、可见并接入选择入口，重命名同步全部 include-other-group 引用。若新增订阅尚未包含在旧聚合中，可通过 `include-other-group` 同时接入聚合手动节点列表及各自动组，沿用各组的地区过滤器。Surge 会按节点名去重，不重复添加独立直连订阅来源。
-- Sub-Store 资源名和机场简称可以不同，必须使用用户确认的实际资源路径；不得从机场简称猜下载路径。`proxy-node-domains` 仍应从 Sub-Store 完整聚合的节点 server 提取。只能访问配置文件时，明确区分 DNS 静态检查与另一台设备上的聚合、清单和运行态验证。
+- 三份私人 Surge 当前保留七个机场手动组；新增组须沿用 `✈️ 名称` 格式、可见并接入选择入口，重命名同步全部 include-other-group 引用。2026-11-25 起机场和逐机场地区子组使用实际验证的原生 Surge URL，聚合手动列表、全地区及六地区组复用全部机场，不再引用 Sub-Store。
+- 原生 Surge URL 的格式参数不能从机场简称或 Clash URL 猜测；先验证完整原生节点列表。节点 bootstrap 复用默认国内双 DoH，并验证实际 server 不命中 AI/Raw 海外 Host 例外；不恢复 Sub-Store 的 proxy-node-domains。完整方案见 [原生订阅](surge-direct-subscriptions.md)。下载、静态检查与另一台设备上的加载及 DNS 出口分别报告。
 - 两份 Mihomo 新增同名 provider，保持后台 DIRECT、已验证的 User-Agent、独立缓存路径及机场前缀，补齐所有既有 use 列表。桌面健康检查 300 秒、安卓 600 秒；新增机场不改变地区例外、Google 下载保护或业务放行范围。
 - 完整解析 YAML 顶层 `proxies` 后统计节点；全文文本计数可能把其他列表项误算为节点。独立节点存活和 DNS 出口需在实际客户端复测。
 

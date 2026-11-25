@@ -4,9 +4,9 @@
 
 ## 用途分离
 
-DNS 服务域名 bootstrap、代理节点 server 域名、普通目标网站是三类用途。订阅链接和面板域名不能混入 Sub-Store 的 proxy-node-domains；该文件仍要求过滤 IP、一行一个节点域名。
+DNS 服务域名 bootstrap、代理节点 server 域名、普通目标网站是三类用途。旧聚合模板使用 Sub-Store 的 proxy-node-domains 时，订阅链接和面板域名不能混入；该文件要求过滤 IP、一行一个节点域名。三份私人 Surge 已改为机场原生直属订阅，不再引用这个文件。
 
-Surge 使用国内全局 DNS，Host 第一项为 ai_us 的 Cloudflare DoH，Cloudflare 连接固定美国；节点域名继续由 DOMAIN-SET 分享文件单独引导。保留代理侧解析、传统 DNS 接管及加密 DNS 遵守出站，不伪造 proxy-server-nameserver 或 dns-mode 字段。
+Surge 使用国内全局 DNS，Host 第一项为 ai_us 的 Cloudflare DoH，Cloudflare 连接固定美国；私人直属模式的节点域名使用默认国内双 DoH，在线检查实际节点 server 不命中 AI 与 GitHub Raw 的海外 Host 例外。旧聚合模板可继续使用节点 DOMAIN-SET。保留代理侧解析、传统 DNS 接管及加密 DNS 遵守出站，不伪造 proxy-server-nameserver 或 dns-mode 字段。详见 [原生订阅方案](../surge-direct-subscriptions.md)。
 
 Mihomo 普通 nameserver 使用国内双 DoH，AI policy 指定两个海外 DoH 和 AI 业务组，其所有候选限定美国；安卓在 AI 后依次设置 YouTube、Google policy，分别跟随香港业务选择。proxy-server-nameserver 使用国内双 DoH，避免节点解析与专项 DNS 循环。respect-rules、hosts 混入和 IPv6 保持关闭。详见 [业务组与 DNS 联动](../service-groups-refactor.md)。
 

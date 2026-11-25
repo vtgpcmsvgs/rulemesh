@@ -47,7 +47,7 @@
 
 普通业务默认使用 AliDNS 与 DNSPod 两个国内 DoH，减少国内 CDN 调度偏差及海外解析绕行。不再为普通代理、拒绝或地区规则镜像大量海外 DNS policy，也不重复加载十万条性能型 DNS 专用域名清单。原清单仍保留为可选规则资产。
 
-Surge 保留 `use-local-host-item-for-proxy = false`、`hijack-dns = *:53` 与 `encrypted-dns-follow-outbound-mode = true`。`[Host]` 第一项将 `ai_us` 指定到 Cloudflare DoH，独立 `region/us/ai_dns_us` 规则集使用相同美国组；GitHub Raw 规则下载保留同一解析例外。节点域名仍通过 Sub-Store 的 `proxy-node-domains` 分享文件单独 bootstrap，不能写入订阅域名或 IP。
+Surge 保留 `use-local-host-item-for-proxy = false`、`hijack-dns = *:53` 与 `encrypted-dns-follow-outbound-mode = true`。`[Host]` 第一项将 `ai_us` 指定到 Cloudflare DoH，独立 `region/us/ai_dns_us` 规则集使用相同美国组；GitHub Raw 规则下载保留同一解析例外。2026-11-25 起三份私人 Surge 使用机场原生直属订阅，节点 bootstrap 复用默认国内双 DoH；在线检查实际 server 不命中 AI/Raw 海外 Host 例外，不再依赖 Sub-Store 域名清单。旧聚合公开模板可保留仅含节点域名的 DOMAIN-SET，不向私人原生模式反向同步。详见 [原生订阅方案](surge-direct-subscriptions.md)。
 
 Mihomo 的 `nameserver` 使用国内双 DoH；桌面与公开模板的 `nameserver-policy` 为 `rule-set:us_ai`，将 Cloudflare 和 Google DoH 都显式附加 `#AI`；安卓按本轮修订追加 YouTube、Google 业务 policy。按 Mihomo 原生语义，同时配置国内 `proxy-server-nameserver` 解析节点域名，避免指定代理的 AI DNS 形成自举循环。`respect-rules`、`use-hosts`、`use-system-hosts`、`ipv6` 保持 false；不引入 `fallback`、`direct-nameserver` 或第二层节点 DNS policy。
 

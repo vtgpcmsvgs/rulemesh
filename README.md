@@ -1,5 +1,7 @@
 # RuleMesh
 
+三份私人 Surge 按 2026-11-25 用户要求改为 [机场原生直属订阅](docs/surge-direct-subscriptions.md)，取消 Sub-Store；机场组、地区及业务候选保留，默认国内双 DoH 同时承担节点引导，工作最终 REJECT 不变。FlClash 与 Clash Mi 的订阅和派生关系保持。
+
 私人 FlClash 的总自动选择按六地区展示、隐藏机场子组并使用内嵌图标，维护与导入验收见 [分组展示](docs/flclash-group-display.md)。
 
 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 和六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 [美国机场节点方案](docs/us-airport-direct-20261107.md)。

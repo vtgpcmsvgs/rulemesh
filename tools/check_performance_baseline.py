@@ -97,6 +97,8 @@ def check(path: Path, lines: list[str]) -> list[str]:
     errors.extend(chain.check(path, lines))
     import check_us_airport
     errors.extend(check_us_airport.check(path, lines))
+    import surge_direct_subscriptions as surge_direct
+    errors.extend(surge_direct.check(path, lines))
     google_stable = android.stable_target(lines) if android_repair else ""
     if path.name in dns.PRIVATE_PROFILE_NAMES:
         for marker in ("PRIVATE_SUBSCRIPTION_DIRECT_START", "PRIVATE_SUBSCRIPTION_DIRECT_END"):
@@ -256,7 +258,8 @@ def check(path: Path, lines: list[str]) -> list[str]:
 
     if surge:
         global_group = groups[auto]
-        require(global_group.filter_text == METADATA_FILTER, "全地区 smart 组只过滤套餐占位项，不再限定地区标签。")
+        require((surge_direct.is_metadata_filter(global_group.filter_text) if surge_direct.MARKER in lines
+                 else global_group.filter_text == METADATA_FILTER), "全地区 smart 组只过滤套餐占位项，不再限定地区标签。")
         settings = {}
         for _, line in dns._active_surge_section(lines, "General"):
             if "=" in line:
@@ -281,7 +284,10 @@ def check(path: Path, lines: list[str]) -> list[str]:
             if any(endpoint in value for endpoint in OVERSEAS):
                 require(scope.strip() in {ai_host.split(" = ")[0], "raw.githubusercontent.com"}, "海外 Host 解析只允许 AI 与 GitHub Raw 例外，爱思和 Apple 应使用国内默认 DNS。")
         node_entries = [line for line in host if "proxy-node-domains" in line]
-        require(len(node_entries) == 1 and "DOMAIN-SET:" in node_entries[0] and "/api/file/" not in node_entries[0], "节点 bootstrap 必须使用唯一可分享的 DOMAIN-SET 入口。")
+        if surge_direct.MARKER in lines:
+            require(not node_entries, "Surge 直属订阅使用默认国内双 DoH 引导节点，不得恢复 Sub-Store 域名清单。")
+        else:
+            require(len(node_entries) == 1 and "DOMAIN-SET:" in node_entries[0] and "/api/file/" not in node_entries[0], "节点 bootstrap 必须使用唯一可分享的 DOMAIN-SET 入口。")
         require(not any("cn_performance_dns_domains" in line for line in host), "默认国内 DNS 后不应重复加载性能型 DNS 清单。")
     else:
         require(not groups[auto].filter_text, "全地区 url-test 组不得限定地区标签。")
