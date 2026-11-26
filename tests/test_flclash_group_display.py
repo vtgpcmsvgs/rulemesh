@@ -23,7 +23,8 @@ class FlClashDisplayTests(unittest.TestCase):
                          {k: v for k, v in updated.items() if k != 'proxy-groups'})
         before = {g['name']: g for g in original['proxy-groups']}
         after = {g['name']: g for g in updated['proxy-groups']}
-        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual(after.keys() - before.keys(),
+                         {g['name'] for g in display.inspection_groups(original)})
         self.assertEqual(after[display.AUTO]['proxies'], list(REGIONS))
         for name in before.keys() - {display.AUTO}:
             self.assertEqual({k: v for k, v in before[name].items() if k not in ('icon', 'hidden')},
@@ -33,6 +34,39 @@ class FlClashDisplayTests(unittest.TestCase):
         once = display.transform(self.fixture())
         self.assertEqual(display.transform(once), once)
         self.assertEqual(once.splitlines().count(display.MARKER), 1)
+
+    def test_inspection_groups_are_isolated_and_provider_changes_rebuild_children(self):
+        document = load_yaml(display.transform(self.fixture()))
+        expected = display.inspection_groups(document)
+        self.assertEqual(len(expected), len(document['proxy-providers']) + 1)
+        parent = next(g for g in document['proxy-groups'] if g['name'] == display.INSPECT)
+        self.assertIs(parent['hidden'], False)
+        child = next(g for g in document['proxy-groups'] if g['name'].startswith(display.INSPECT_PREFIX))
+        for key, value in (('type', 'url-test'), ('hidden', False), ('use', ['unknown']), ('interval', 300), ('exclude-filter', '')):
+            broken = copy.deepcopy(document)
+            next(g for g in broken['proxy-groups'] if g['name'] == child['name'])[key] = value
+            self.assertTrue(display.validate(broken), key)
+        broken = copy.deepcopy(document)
+        broken['rules'].append('DOMAIN,example.com,' + display.INSPECT)
+        self.assertTrue(any('业务规则' in e for e in display.validate(broken)))
+        broken = copy.deepcopy(document)
+        next(g for g in broken['proxy-groups'] if g['name'] == 'AI')['proxies'].append(display.INSPECT)
+        self.assertTrue(any('业务候选' in e for e in display.validate(broken)))
+        removed = next(iter(document['proxy-providers']))
+        # 源文本的 provider 名变化应补齐新组并移除旧管理组，业务不参与重建。
+        text = display.transform(self.fixture())
+        changed = text.replace(removed, removed + '_new')
+        updated = load_yaml(display.transform(changed))
+        names = {g['name'] for g in updated['proxy-groups']}
+        self.assertNotIn(display.INSPECT_PREFIX + removed, names)
+        self.assertIn(display.INSPECT_PREFIX + removed + '_new', names)
+
+    def test_private_line_endings_preserve_unchanged_lines(self):
+        original = self.fixture().replace('\n', '\r\n')
+        updated = display.preserve_lines(original, display.transform(original))
+        before, after = original.split('proxy-groups:', 1)[0], updated.split('proxy-groups:', 1)[0]
+        self.assertEqual(before, after)
+        self.assertEqual(display.preserve_lines(updated, display.transform(updated)), updated)
 
     def test_display_marker_cannot_displace_performance_baseline_header(self):
         import check_performance_baseline as baseline

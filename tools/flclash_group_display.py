@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import difflib
+import json
 from pathlib import Path
 import re
 
@@ -10,6 +12,8 @@ MARKER = '# RuleMesh FlClash 分组展示：2026-11-22'
 AUTO = '♻️ 自动选择'
 PROFILES = ('rulemesh-flclash-desktop.yaml', 'rulemesh-flclash-android.yaml')
 DERIVED = 'rulemesh-clashmi-ios.yaml'
+INSPECT = '机场检查'
+INSPECT_PREFIX = '机场-'
 # 只使用 SVG 路径，flutter_svg 不渲染文字；内嵌数据无需联网、
 # 本地图片路径或修改已保存的组名。
 SHAPES = {
@@ -37,14 +41,46 @@ def icon(name):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
+def inspection_groups(document):
+    """仅增加管理入口，候选过滤复用现有全量手动组，不触碰 provider。"""
+    providers = document.get('proxy-providers', {})
+    assert providers
+    manual = [g for g in document['proxy-groups'] if g['name'] == '👋 手动切换']
+    assert len(manual) == 1 and manual[0].get('exclude-filter')
+    children = [INSPECT_PREFIX + name for name in providers]
+    groups = [{'name': INSPECT, 'type': 'select', 'hidden': False, 'proxies': children}]
+    groups += [{'name': INSPECT_PREFIX + name, 'type': 'select', 'hidden': True,
+                'use': [name], 'exclude-filter': manual[0]['exclude-filter']} for name in providers]
+    for group in groups:
+        group['icon'] = icon(group['name'])
+    return groups
+
+
+def preserve_lines(original, updated):
+    """私人仓库按字节保存；保留未修改行的行尾，仅新行使用 LF。"""
+    before = original.splitlines(keepends=True)
+    after = updated.splitlines(keepends=True)
+    matcher = difflib.SequenceMatcher(a=[s.rstrip('\r\n') for s in before],
+                                     b=[s.rstrip('\r\n') for s in after], autojunk=False)
+    output = []
+    for kind, a, b, c, d in matcher.get_opcodes():
+        output.extend(before[a:b] if kind == 'equal' else [s.rstrip('\r\n') + '\n' for s in after[c:d]])
+    return ''.join(output)
+
+
 def transform(text):
     from check_private_subscriptions import load_yaml
     from check_service_groups import REGIONS
+    # 混合行尾必须先统一计算；否则 rstrip('\n') 留下 CR，重复更新会累加空行。
+    # 写入时由 preserve_lines 恢复未修改行的原始行尾。
+    text = text.replace('\r\n', '\n')
     # 性能基线检查依赖文件头前三行；展示标记放在分组节内，
     # 避免新增注释将基线挤出识别范围，误走旧版 DNS 检查。
     text = re.sub(r'(?m)^' + re.escape(MARKER) + r'\r?\n', '', text)
     document = load_yaml(text)
     groups = document['proxy-groups']
+    inspections = inspection_groups(document)
+    inspection_names = {g['name'] for g in inspections}
     assert len({g['name'] for g in groups}) == len(groups)
     assert sum(g['name'] == AUTO for g in groups) == 1
     assert set(REGIONS) <= {g['name'] for g in groups}
@@ -57,6 +93,10 @@ def transform(text):
     assert len(blocks) == len(groups)
     for match, group in reversed(list(zip(blocks, groups))):
         name = group['name']
+        if name in inspection_names or name.startswith(INSPECT_PREFIX):
+            # 管理组由实际 provider 清单重建，机场增删不会留下旧引用。
+            body = body[:match.start()] + body[match.end():]
+            continue
         block = match[0]
         block = re.sub(r'(?m)^    icon:[^\n]*\n', '', block)
         first = block.index('\n') + 1
@@ -70,6 +110,11 @@ def transform(text):
                 block = re.sub(r'(?m)^    ' + key + r':[^\n]*\n(?:^      [^\n]*\n)*', '', block)
             block = block.rstrip('\n') + '\n    proxies:\n' + ''.join(f'      - "{n}"\n' for n in REGIONS) + '\n'
         body = body[:match.start()] + block + body[match.end():]
+    body = body.rstrip('\r\n') + '\n\n'
+    for group in inspections:
+        for index, (key, value) in enumerate(group.items()):
+            body += ('  - ' if index == 0 else '    ') + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
+        body += '\n'
     result = text[:section.start(1)] + MARKER + '\n' + body + text[section.end(1):]
     updated = load_yaml(result)
     assert {k: v for k, v in document.items() if k != 'proxy-groups'} == {k: v for k, v in updated.items() if k != 'proxy-groups'}
@@ -93,6 +138,18 @@ def validate(document):
             errors.append('FlClash 机场地区子组必须隐藏，仍可从业务组内选择。')
         if group.get('icon') != icon(name):
             errors.append('FlClash 分组必须保留内嵌图标，避免退回首字和联网下载。')
+    try:
+        expected = inspection_groups(document)
+        if (len(by_name) != len(groups) or any(by_name.get(g['name']) != g for g in expected)
+                or any(n.startswith(INSPECT_PREFIX) and n not in {g['name'] for g in expected} for n in by_name)):
+            errors.append('机场检查必须逐 provider 独立 select、隐藏子组且复用套餐过滤；禁止测速和额外候选。')
+        names = {g['name'] for g in expected}
+        if any(rule.rsplit(',', 1)[-1] in names for rule in document.get('rules', [])):
+            errors.append('机场检查组不能用作业务规则出口。')
+        if any(names.intersection(g.get('proxies', [])) for g in groups if g['name'] not in names):
+            errors.append('机场检查组不能接入既有业务候选。')
+    except (AssertionError, KeyError, TypeError):
+        errors.append('机场检查缺少 provider 或全量手动组过滤基线。')
     return list(dict.fromkeys(errors))
 
 
@@ -113,7 +170,10 @@ def main():
     try:
         targets = [args.private_root / name for name in PROFILES]
         assert all(p.is_file() for p in targets)
-        pending = [(p, transform(p.read_bytes().decode('utf-8'))) for p in targets]
+        pending = []
+        for path in targets:
+            original = path.read_bytes().decode('utf-8')
+            pending.append((path, preserve_lines(original, transform(original))))
         for path, text in pending:
             path.write_bytes(text.encode('utf-8'))
     except Exception:

@@ -4,6 +4,8 @@
 
 私人 FlClash 的总自动选择按六地区展示、隐藏机场子组并使用内嵌图标，维护与导入验收见 [分组展示](docs/flclash-group-display.md)。
 
+私人 FlClash 增加一个“机场检查”入口与逐 provider 的隐藏手动子组，独立查看各家候选；运行 `powershell -ExecutionPolicy Bypass -File tools/check_flclash_providers.ps1` 按需汇总订阅、配额、到期及近期健康数量。控制器未配置时明确显示存活未知，详见 [机场管理](docs/flclash-provider-management.md)。
+
 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 和六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 [美国机场节点方案](docs/us-airport-direct-20261107.md)。
 
 Clash Mi iOS 使用独立私有配置 `rulemesh-clashmi-ios.yaml`，由桌面业务配置派生；iOS TUN、DNS 覆写、600 秒测速与 ASN 兼容说明见 [Clash Mi iOS 接入](docs/clashmi-ios.md)。桌面或订阅更新后重新运行派生器，完整检查包含 iOS 一致性校验。

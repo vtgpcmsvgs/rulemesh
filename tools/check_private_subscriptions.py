@@ -199,8 +199,8 @@ def evaluate(row: dict, now: int) -> dict:
     return summary
 
 
-def run(directory: Path, fetch=transport, clock=time.monotonic) -> tuple[list[dict], bool]:
-    deadline = clock() + 60
+def run(directory: Path, fetch=transport, clock=time.monotonic, *, deadline=None) -> tuple[list[dict], bool]:
+    deadline = clock() + 60 if deadline is None else min(deadline, clock() + 60)
     providers = aligned_manifest(directory)
     if clock() >= deadline:
         raise CheckError('订阅检查已超出 60 秒总预算；未发送请求。')

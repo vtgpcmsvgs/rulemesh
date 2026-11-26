@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-11-26 私人 FlClash 增加“机场检查”可见 select 总组，逐 provider 的“机场-名称”select 子组 hidden: true，复用全量手动组套餐排除条件与内嵌图标。不增加定时测速，不接入业务路由；机场清单变化时重建管理组，桌面更新后重新派生 iOS。按需入口 tools/check_flclash_providers.ps1，仅读实际生成配置登记的控制器；未配置即存活未知。详见 docs/flclash-provider-management.md。
+
 - 2026-11-25 私人三份 Surge 改为机场原生直属订阅，取消 Sub-Store 依赖。七个机场组及逐机场地区子组使用已验证的原生 policy-path；聚合手动、全地区与六地区组仅通过 include-other-group 展开七个机场。节点 bootstrap 复用默认国内双 DoH，删除旧 proxy-node-domains 分享清单；在线闸门须核实实际节点 server 不命中 AI/Raw 海外 Host 例外。AI、Crypto、券商父组继续显式嵌套，工作白名单不扩展。仅改 Surge，不同步改变三份 Mihomo/iOS；详见 docs/surge-direct-subscriptions.md。
 
 - 2026-11-22 私人 FlClash 分组展示：总 `♻️ 自动选择` 为 url-test，仅引用六地区组；美国/台湾/香港逐机场子组必须 hidden: true。全部组使用内嵌 SVG icon 替换首字图标，保留原名与引用；安卓香港 select 与固定线路不变。桌面更改后重新派生 iOS；Surge 与公开通用模板不扩散此 UI 约束。隐藏状态不作为验收条件的历史说明仅适用于 Surge。详见 docs/flclash-group-display.md。
