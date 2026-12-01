@@ -1,5 +1,5 @@
 {
-  "syncToken": "2026-11-30T10:23:30+00:00",
+  "syncToken": "2026-12-01T17:57:47+00:00",
   "source": {
     "api": "RIPEstat announced-prefixes",
     "docUrl": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes",
@@ -13,17 +13,17 @@
   "perAsn": [
     {
       "asn": 45102,
-      "queryStartTime": "2026-11-16T00:00:00",
-      "queryEndTime": "2026-11-30T00:00:00",
-      "reportedPrefixCount": 1431,
-      "reportedIpv4PrefixCount": 1285,
-      "uniqueIpv4PrefixCount": 1285,
+      "queryStartTime": "2026-11-17T08:00:00",
+      "queryEndTime": "2026-12-01T08:00:00",
+      "reportedPrefixCount": 1429,
+      "reportedIpv4PrefixCount": 1283,
+      "uniqueIpv4PrefixCount": 1283,
       "collapsedIpv4PrefixCount": 203
     },
     {
       "asn": 134963,
-      "queryStartTime": "2026-11-16T00:00:00",
-      "queryEndTime": "2026-11-30T00:00:00",
+      "queryStartTime": "2026-11-17T08:00:00",
+      "queryEndTime": "2026-12-01T08:00:00",
       "reportedPrefixCount": 273,
       "reportedIpv4PrefixCount": 268,
       "uniqueIpv4PrefixCount": 268,
@@ -31,17 +31,17 @@
     },
     {
       "asn": 24429,
-      "queryStartTime": "2026-11-16T00:00:00",
-      "queryEndTime": "2026-11-30T00:00:00",
-      "reportedPrefixCount": 1353,
-      "reportedIpv4PrefixCount": 918,
-      "uniqueIpv4PrefixCount": 918,
-      "collapsedIpv4PrefixCount": 263
+      "queryStartTime": "2026-11-17T08:00:00",
+      "queryEndTime": "2026-12-01T08:00:00",
+      "reportedPrefixCount": 1351,
+      "reportedIpv4PrefixCount": 916,
+      "uniqueIpv4PrefixCount": 916,
+      "collapsedIpv4PrefixCount": 261
     }
   ],
-  "collapsedIpv4PrefixCount": 479,
-  "uniqueIpv4AddressCount": 6054660,
-  "syncedAt": "2026-11-30T10:23:30+00:00",
+  "collapsedIpv4PrefixCount": 477,
+  "uniqueIpv4AddressCount": 6053892,
+  "syncedAt": "2026-12-01T17:57:47+00:00",
   "ipv4Prefix": [
     "5.181.224.0/23",
     "8.25.82.0/24",
@@ -505,8 +505,6 @@
     "170.33.192.0/23",
     "170.33.200.0/22",
     "170.33.216.0/22",
-    "193.169.182.0/23",
-    "195.210.14.0/24",
     "198.11.128.0/18",
     "199.190.46.0/24",
     "202.144.199.0/24",
