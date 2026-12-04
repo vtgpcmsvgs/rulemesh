@@ -8,15 +8,15 @@
 # 范围: 官方香港 VPC 与阿里兜底 ASN 的单调历史 IPv4 并集，只匹配 SSH TCP/22。
 # 运行时兜底 ASN: AS45102, AS134963, AS24429
 # 派生自: alicloud/ssh22_ipv4_history.txt
-# 同步时间: 2026-12-02T23:11:54+00:00
-# BGP 同步时间: 2026-12-02T23:12:04+00:00
+# 同步时间: 2026-12-04T02:25:24+00:00
+# BGP 同步时间: 2026-12-04T02:25:32+00:00
 # 抓取页数: 9
 # 上游总数: 849
 # 抓取条目数量: 849
 # 重复条目数量: 0
-# 静态 SSH CIDR 规则数量: 484
+# 静态 SSH CIDR 规则数量: 482
 # 运行时 ASN 规则数量: 3
-# 累计唯一 IPv4 地址数量: 6105603
+# 累计唯一 IPv4 地址数量: 6105859
 
 AND,((IP-CIDR,5.181.224.0/23,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,8.25.82.0/24,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
@@ -81,9 +81,7 @@ AND,((IP-CIDR,43.96.100.0/22,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.104.0/22,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.109.0/24,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.110.0/23,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
-AND,((IP-CIDR,43.96.112.0/22,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
-AND,((IP-CIDR,43.96.116.0/24,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
-AND,((IP-CIDR,43.96.118.0/23,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
+AND,((IP-CIDR,43.96.112.0/21,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.120.0/24,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.122.0/24,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
 AND,((IP-CIDR,43.96.124.0/23,no-resolve),(PROTOCOL,TCP),(DST-PORT,22))
