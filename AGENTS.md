@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-12-12 私人 FlClash 显式定义 GLOBAL select，按当前 proxy-providers 与既有地区子组关系重建美国、台湾、香港候选，不按 provider id 拼接显示别名。禁止业务组、汇总组、原始节点、DIRECT/REJECT、额外订阅源或测速字段进入 GLOBAL；GLOBAL 不接入规则或其他组，规则模式 hidden: true。FlClash 0.9.4 全局模式忽略 hidden 并显示全部组，不能声称配置实现仅显示 GLOBAL；用户本轮选择只改配置。桌面、安卓同步并重新派生 iOS，详见 docs/flclash-group-display.md。
+
 - 2026-11-26 私人 FlClash 增加“机场检查”可见 select 总组，逐 provider 的“机场-名称”select 子组 hidden: true，复用全量手动组套餐排除条件与内嵌图标。不增加定时测速，不接入业务路由；机场清单变化时重建管理组，桌面更新后重新派生 iOS。按需入口 tools/check_flclash_providers.ps1，仅读实际生成配置登记的控制器；未配置即存活未知。详见 docs/flclash-provider-management.md。
 
 - 2026-11-25 私人三份 Surge 改为机场原生直属订阅，取消 Sub-Store 依赖。七个机场组及逐机场地区子组使用已验证的原生 policy-path；聚合手动、全地区与六地区组仅通过 include-other-group 展开七个机场。节点 bootstrap 复用默认国内双 DoH，删除旧 proxy-node-domains 分享清单；在线闸门须核实实际节点 server 不命中 AI/Raw 海外 Host 例外。AI、Crypto、券商父组继续显式嵌套，工作白名单不扩展。仅改 Surge，不同步改变三份 Mihomo/iOS；详见 docs/surge-direct-subscriptions.md。
@@ -39,7 +41,7 @@
 
 - 在 Codex Windows 沙箱里，`python` / `py -3` 可能不可用，即使 Python 已安装
 - 使用 `rg` 搜索以连字符开头的模式（例如 `-Target`）时，必须在模式前加 `--`，避免被解析成命令行选项；所有 `--glob` 等选项必须放在 `--` 之前，不能写到路径列表后被当成文件名
-- PowerShell 不会替 `rg` 展开任何路径通配符（包括 `tools/check*.py`、`docs/examples/*`）；统一传实际目录并用 `--glob` 筛选。读取未确认存在的文件前先用 `rg --files` 定位，避免从业务简称猜测文件名；命令失败必须立即处理，不能由后续读取成功掩盖。
+- PowerShell 不会替 `rg` 展开任何路径通配符（包括 `tools/check*.py`、`docs/examples/*`）；统一传实际目录并用 `--glob` 筛选。读取未确认存在的文件前先用 `rg --files` 定位，避免从业务简称猜测文件名；`.gitattributes` 等根目录隐藏文件也须加 `--hidden` 逐仓确认，不能由私人仓库存在推定公开仓库也存在。命令失败必须立即处理，不能由后续读取成功掩盖。
 - PowerShell 的语句级 `foreach (...) { ... }` 不能直接在右花括号后接管道；需要继续 `Format-Table`、`Where-Object` 等处理时，先把循环结果赋给任务专用变量，或用 `@(...)` 收集后再接管道
 - PowerShell 的 `New-Item` 不支持 `-LiteralPath`；创建已验证的明确路径时使用 `-Path`，不要把其他文件 cmdlet 的参数习惯直接套用到 `New-Item`
 - `rg` 未命中时会以退出码 `1` 结束；把“确认不存在”作为预期结果的审计命令应单独处理该退出码，避免让后续已完成的检查被误报为失败

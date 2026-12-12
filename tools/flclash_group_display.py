@@ -14,6 +14,7 @@ PROFILES = ('rulemesh-flclash-desktop.yaml', 'rulemesh-flclash-android.yaml')
 DERIVED = 'rulemesh-clashmi-ios.yaml'
 INSPECT = '机场检查'
 INSPECT_PREFIX = '机场-'
+GLOBAL = 'GLOBAL'
 # 只使用 SVG 路径，flutter_svg 不渲染文字；内嵌数据无需联网、
 # 本地图片路径或修改已保存的组名。
 SHAPES = {
@@ -56,6 +57,28 @@ def inspection_groups(document):
     return groups
 
 
+def global_group(document):
+    """用现有地区/来源关系覆盖内核默认 GLOBAL，不展开业务或原始节点。"""
+    from check_service_groups import REGION_LABELS
+    providers = document.get('proxy-providers', {})
+    assert providers
+    children = []
+    for region in REGION_LABELS.values():
+        for provider in providers:
+            matches = [g for g in document['proxy-groups']
+                       if g['name'].startswith(region + '-')
+                       and g.get('type') == 'url-test' and g.get('use') == [provider]]
+            assert len(matches) == 1
+            child = matches[0]
+            assert not any(child.get(key) for key in
+                           ('proxies', 'include-all', 'include-all-providers', 'include-all-proxies'))
+            children.append(child['name'])
+    assert len(children) == len(set(children))
+    # 规则模式继续隐藏 GLOBAL；FlClash 全局模式会忽略所有组的 hidden。
+    return {'name': GLOBAL, 'type': 'select', 'hidden': True,
+            'icon': icon(GLOBAL), 'proxies': children}
+
+
 def preserve_lines(original, updated):
     """私人仓库按字节保存；保留未修改行的行尾，仅新行使用 LF。"""
     before = original.splitlines(keepends=True)
@@ -80,7 +103,8 @@ def transform(text):
     document = load_yaml(text)
     groups = document['proxy-groups']
     inspections = inspection_groups(document)
-    inspection_names = {g['name'] for g in inspections}
+    generated = [global_group(document), *inspections]
+    generated_names = {g['name'] for g in generated}
     assert len({g['name'] for g in groups}) == len(groups)
     assert sum(g['name'] == AUTO for g in groups) == 1
     assert set(REGIONS) <= {g['name'] for g in groups}
@@ -93,8 +117,8 @@ def transform(text):
     assert len(blocks) == len(groups)
     for match, group in reversed(list(zip(blocks, groups))):
         name = group['name']
-        if name in inspection_names or name.startswith(INSPECT_PREFIX):
-            # 管理组由实际 provider 清单重建，机场增删不会留下旧引用。
+        if name in generated_names or name.startswith(INSPECT_PREFIX):
+            # GLOBAL 和管理组从当前关系重建，清除旧候选或失效引用。
             body = body[:match.start()] + body[match.end():]
             continue
         block = match[0]
@@ -111,7 +135,7 @@ def transform(text):
             block = block.rstrip('\n') + '\n    proxies:\n' + ''.join(f'      - "{n}"\n' for n in REGIONS) + '\n'
         body = body[:match.start()] + block + body[match.end():]
     body = body.rstrip('\r\n') + '\n\n'
-    for group in inspections:
+    for group in generated:
         for index, (key, value) in enumerate(group.items()):
             body += ('  - ' if index == 0 else '    ') + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
         body += '\n'
@@ -138,6 +162,14 @@ def validate(document):
             errors.append('FlClash 机场地区子组必须隐藏，仍可从业务组内选择。')
         if group.get('icon') != icon(name):
             errors.append('FlClash 分组必须保留内嵌图标，避免退回首字和联网下载。')
+    try:
+        if by_name.get(GLOBAL) != global_group(document):
+            errors.append('GLOBAL 必须为隐藏的 select，仅引用当前逐机场美国、台湾、香港子组。')
+        if (any(rule.rsplit(',', 1)[-1] == GLOBAL for rule in document.get('rules', []))
+                or any(GLOBAL in g.get('proxies', []) for g in groups if g['name'] != GLOBAL)):
+            errors.append('GLOBAL 只能用于全局模式，不能接入规则或其他策略组。')
+    except (AssertionError, KeyError, TypeError):
+        errors.append('GLOBAL 缺少完整且唯一的地区-provider 子组关系。')
     try:
         expected = inspection_groups(document)
         if (len(by_name) != len(groups) or any(by_name.get(g['name']) != g for g in expected)

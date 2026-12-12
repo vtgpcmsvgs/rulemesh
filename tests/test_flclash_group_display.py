@@ -24,7 +24,7 @@ class FlClashDisplayTests(unittest.TestCase):
         before = {g['name']: g for g in original['proxy-groups']}
         after = {g['name']: g for g in updated['proxy-groups']}
         self.assertEqual(after.keys() - before.keys(),
-                         {g['name'] for g in display.inspection_groups(original)})
+                         {display.GLOBAL, *(g['name'] for g in display.inspection_groups(original))})
         self.assertEqual(after[display.AUTO]['proxies'], list(REGIONS))
         for name in before.keys() - {display.AUTO}:
             self.assertEqual({k: v for k, v in before[name].items() if k not in ('icon', 'hidden')},
@@ -34,6 +34,60 @@ class FlClashDisplayTests(unittest.TestCase):
         once = display.transform(self.fixture())
         self.assertEqual(display.transform(once), once)
         self.assertEqual(once.splitlines().count(display.MARKER), 1)
+
+    def test_global_contains_only_existing_regional_provider_groups(self):
+        document = load_yaml(display.transform(self.fixture()))
+        by_name = {g['name']: g for g in document['proxy-groups']}
+        group = by_name[display.GLOBAL]
+        self.assertEqual(group['type'], 'select')
+        self.assertIs(group['hidden'], True)
+        self.assertEqual(len(group['proxies']), 3 * len(document['proxy-providers']))
+        for name in group['proxies']:
+            child = by_name[name]
+            self.assertEqual(child['type'], 'url-test')
+            self.assertIs(child['hidden'], True)
+            self.assertEqual(len(child['use']), 1)
+            self.assertIn(child['use'][0], document['proxy-providers'])
+        for unwanted in ('Google', 'YouTube', display.AUTO, *REGIONS,
+                         '🚀 节点选择', '👋 手动切换', display.INSPECT,
+                         'DIRECT', 'REJECT', display.GLOBAL, 'raw-node'):
+            broken = copy.deepcopy(document)
+            next(g for g in broken['proxy-groups'] if g['name'] == display.GLOBAL)['proxies'].append(unwanted)
+            self.assertTrue(any('GLOBAL' in e for e in display.validate(broken)), unwanted)
+        for key, value in (('type', 'url-test'), ('hidden', False), ('use', ['provider_a']),
+                           ('include-all', True), ('include-all-providers', True),
+                           ('include-all-proxies', True), ('interval', 300), ('proxies', [])):
+            broken = copy.deepcopy(document)
+            next(g for g in broken['proxy-groups'] if g['name'] == display.GLOBAL)[key] = value
+            self.assertTrue(any('GLOBAL' in e for e in display.validate(broken)), key)
+
+    def test_global_rebuilds_stale_candidates_and_cannot_enter_rule_routing(self):
+        text = display.transform(self.fixture())
+        stale = text.replace('  - name: "GLOBAL"\n', '  - name: "GLOBAL"\n    use: [stale_provider]\n', 1)
+        self.assertEqual(display.transform(stale), text)
+        document = load_yaml(text)
+        document['rules'].append('DOMAIN,example.com,GLOBAL')
+        self.assertTrue(any('不能接入规则' in e for e in display.validate(document)))
+        document['rules'].pop()
+        next(g for g in document['proxy-groups'] if g['name'] == 'AI')['proxies'].append(display.GLOBAL)
+        self.assertTrue(any('不能接入规则' in e for e in display.validate(document)))
+
+    def test_global_uses_actual_names_and_rejects_ambiguous_or_missing_sources(self):
+        document = load_yaml(display.transform(self.fixture()))
+        child = next(g for g in document['proxy-groups'] if g['name'].startswith('美国-'))
+        old_name = child['name']
+        child['name'] = '美国-alias'
+        self.assertIn('美国-alias', display.global_group(document)['proxies'])
+        self.assertNotIn(old_name, display.global_group(document)['proxies'])
+        duplicate = copy.deepcopy(child)
+        duplicate['name'] = '美国-duplicate'
+        document['proxy-groups'].append(duplicate)
+        with self.assertRaises(AssertionError):
+            display.global_group(document)
+        document['proxy-groups'].pop()
+        document['proxy-groups'].remove(child)
+        with self.assertRaises(AssertionError):
+            display.global_group(document)
 
     def test_inspection_groups_are_isolated_and_provider_changes_rebuild_children(self):
         document = load_yaml(display.transform(self.fixture()))
