@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-12-13 私人 GLOBAL 必须是 proxy-groups 第一组，其他组相对顺序保持；由 tools/flclash_group_display.py 生成并检查，桌面、安卓同步并重新派生 iOS。客户端默认分组排序与实际导入另验，不通过改名或改变候选实现置顶。
+
 - 2026-12-12 私人 FlClash 显式定义 GLOBAL select，按当前 proxy-providers 与既有地区子组关系重建美国、台湾、香港候选，不按 provider id 拼接显示别名。禁止业务组、汇总组、原始节点、DIRECT/REJECT、额外订阅源或测速字段进入 GLOBAL；GLOBAL 不接入规则或其他组，规则模式 hidden: true。FlClash 0.9.4 全局模式忽略 hidden 并显示全部组，不能声称配置实现仅显示 GLOBAL；用户本轮选择只改配置。桌面、安卓同步并重新派生 iOS，详见 docs/flclash-group-display.md。
 
 - 2026-11-26 私人 FlClash 增加“机场检查”可见 select 总组，逐 provider 的“机场-名称”select 子组 hidden: true，复用全量手动组套餐排除条件与内嵌图标。不增加定时测速，不接入业务路由；机场清单变化时重建管理组，桌面更新后重新派生 iOS。按需入口 tools/check_flclash_providers.ps1，仅读实际生成配置登记的控制器；未配置即存活未知。详见 docs/flclash-provider-management.md。

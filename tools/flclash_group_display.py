@@ -135,10 +135,17 @@ def transform(text):
             block = block.rstrip('\n') + '\n    proxies:\n' + ''.join(f'      - "{n}"\n' for n in REGIONS) + '\n'
         body = body[:match.start()] + block + body[match.end():]
     body = body.rstrip('\r\n') + '\n\n'
+    generated_blocks = []
     for group in generated:
+        block = ''
         for index, (key, value) in enumerate(group.items()):
-            body += ('  - ' if index == 0 else '    ') + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
-        body += '\n'
+            block += ('  - ' if index == 0 else '    ') + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
+        generated_blocks.append(block + '\n')
+    # 节前注释必须留在首组之前，否则重复生成删除 GLOBAL 块时会吞掉业务标记。
+    first_group = re.search(r'(?m)^  - name:', body)
+    assert first_group
+    body = (body[:first_group.start()] + generated_blocks[0]
+            + body[first_group.start():] + ''.join(generated_blocks[1:]))
     result = text[:section.start(1)] + MARKER + '\n' + body + text[section.end(1):]
     updated = load_yaml(result)
     assert {k: v for k, v in document.items() if k != 'proxy-groups'} == {k: v for k, v in updated.items() if k != 'proxy-groups'}
@@ -151,6 +158,8 @@ def validate(document):
     errors = []
     groups = document.get('proxy-groups', [])
     by_name = {g.get('name'): g for g in groups}
+    if not groups or groups[0].get('name') != GLOBAL:
+        errors.append('GLOBAL 必须位于 proxy-groups 第一位。')
     auto = by_name.get(AUTO, {})
     if (auto.get('type') != 'url-test' or auto.get('proxies') != list(REGIONS)
             or auto.get('hidden') is not False

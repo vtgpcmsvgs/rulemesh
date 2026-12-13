@@ -34,6 +34,9 @@ class FlClashDisplayTests(unittest.TestCase):
         once = display.transform(self.fixture())
         self.assertEqual(display.transform(once), once)
         self.assertEqual(once.splitlines().count(display.MARKER), 1)
+        self.assertEqual(load_yaml(once)['proxy-groups'][0]['name'], display.GLOBAL)
+        from check_service_groups import MARKER as business_marker
+        self.assertEqual(once.splitlines().count(business_marker), 1)
 
     def test_global_contains_only_existing_regional_provider_groups(self):
         document = load_yaml(display.transform(self.fixture()))

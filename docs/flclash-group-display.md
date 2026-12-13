@@ -1,5 +1,7 @@
 # FlClash 分组展示
 
+2026-12-13：GLOBAL 固定放在 `proxy-groups` 第一位，其他分组保留相对顺序。维护脚本与检查器保护此顺序，桌面、安卓同步，iOS 从桌面重新派生。刷新/导入配置后，客户端使用默认分组排序时应首先显示 GLOBAL；规则模式仍按原有 hidden 设置隐藏它。
+
 2026-12-12：私人桌面、安卓增加显式 `GLOBAL` select，覆盖 Mihomo 自动生成的全量候选。只引用当前美国、台湾、香港的逐机场 url-test 子组；现有七家共 21 个候选，沿用实际组名与别名。Google、YouTube 等业务组、六地区汇总、总自动、节点选择、手动切换、机场检查、DIRECT、REJECT 和原始节点均不进入 GLOBAL。GLOBAL 不新增订阅或测速，不接入业务规则；iOS 从桌面重新派生。
 
 本机确认 FlClash `0.9.4+2026111907`。[该版本显示逻辑](https://github.com/chen08209/FlClash/blob/v0.9.4/lib/providers/state/proxies.dart)在 `Mode.global` 下直接显示全部 groups，仅在 `Mode.rule` 下按 hidden 过滤。因此 `hidden: true` 只能控制规则模式卡片，不能让全局模式仅显示 GLOBAL。用户本轮选择只改配置，不改客户端；全局模式顶层仍有其他卡片，展开 GLOBAL 后只显示上述地区-provider 候选。不能为精简界面而删除规则模式需要的业务组。
