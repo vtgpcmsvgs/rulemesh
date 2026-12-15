@@ -1,5 +1,5 @@
 {
-  "syncToken": "2026-12-14T16:12:59+00:00",
+  "syncToken": "2026-12-15T20:47:49+00:00",
   "source": {
     "api": "RIPEstat announced-prefixes",
     "docUrl": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes",
@@ -13,35 +13,35 @@
   "perAsn": [
     {
       "asn": 45102,
-      "queryStartTime": "2026-11-30T08:00:00",
-      "queryEndTime": "2026-12-14T08:00:00",
-      "reportedPrefixCount": 1435,
-      "reportedIpv4PrefixCount": 1289,
-      "uniqueIpv4PrefixCount": 1289,
-      "collapsedIpv4PrefixCount": 201
+      "queryStartTime": "2026-12-01T16:00:00",
+      "queryEndTime": "2026-12-15T16:00:00",
+      "reportedPrefixCount": 1434,
+      "reportedIpv4PrefixCount": 1288,
+      "uniqueIpv4PrefixCount": 1288,
+      "collapsedIpv4PrefixCount": 202
     },
     {
       "asn": 134963,
-      "queryStartTime": "2026-11-30T08:00:00",
-      "queryEndTime": "2026-12-14T08:00:00",
-      "reportedPrefixCount": 271,
-      "reportedIpv4PrefixCount": 266,
-      "uniqueIpv4PrefixCount": 266,
+      "queryStartTime": "2026-12-01T16:00:00",
+      "queryEndTime": "2026-12-15T16:00:00",
+      "reportedPrefixCount": 272,
+      "reportedIpv4PrefixCount": 267,
+      "uniqueIpv4PrefixCount": 267,
       "collapsedIpv4PrefixCount": 89
     },
     {
       "asn": 24429,
-      "queryStartTime": "2026-11-30T08:00:00",
-      "queryEndTime": "2026-12-14T08:00:00",
-      "reportedPrefixCount": 1362,
-      "reportedIpv4PrefixCount": 925,
-      "uniqueIpv4PrefixCount": 925,
-      "collapsedIpv4PrefixCount": 260
+      "queryStartTime": "2026-12-01T16:00:00",
+      "queryEndTime": "2026-12-15T16:00:00",
+      "reportedPrefixCount": 1361,
+      "reportedIpv4PrefixCount": 924,
+      "uniqueIpv4PrefixCount": 924,
+      "collapsedIpv4PrefixCount": 259
     }
   ],
   "collapsedIpv4PrefixCount": 475,
-  "uniqueIpv4AddressCount": 6138884,
-  "syncedAt": "2026-12-14T16:12:59+00:00",
+  "uniqueIpv4AddressCount": 6155268,
+  "syncedAt": "2026-12-15T20:47:49+00:00",
   "ipv4Prefix": [
     "5.181.224.0/23",
     "8.25.82.0/24",
@@ -215,9 +215,10 @@
     "43.125.0.0/18",
     "43.125.64.0/21",
     "43.126.0.0/16",
+    "43.127.64.0/18",
     "43.127.128.0/18",
     "45.194.58.0/23",
-    "45.194.63.0/24",
+    "45.194.62.0/23",
     "45.196.28.0/24",
     "45.199.179.0/24",
     "47.52.0.0/16",
@@ -360,7 +361,6 @@
     "155.102.82.0/23",
     "155.102.84.0/22",
     "155.102.91.0/24",
-    "155.102.92.0/24",
     "155.102.94.0/24",
     "155.102.98.0/23",
     "155.102.100.0/23",
