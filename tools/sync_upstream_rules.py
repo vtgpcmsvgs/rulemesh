@@ -14,7 +14,9 @@ import ipaddress
 import json
 import os
 import re
+import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,6 +51,7 @@ ALICLOUD_VPC_ENDPOINT_DOC_URL = (
 ALICLOUD_API_VERSION = "2016-04-28"
 ALICLOUD_ACTION = "DescribePublicIpAddress"
 ALICLOUD_STABILITY_FETCH_ATTEMPTS = 3
+RIPESTAT_FETCH_ATTEMPTS = 3
 ALICLOUD_FALLBACK_ASNS = (45102, 134963, 24429)
 ALICLOUD_LEGACY_IPV4_SEED = (
     "11.51.225.0/24",
@@ -1375,6 +1378,7 @@ def build_feishu_webhook_payload(
     *,
     timestamp: str | None = None,
 ) -> dict[str, Any]:
+    """构造消息字典；通过 send_feishu_webhook_message 完成 JSON / UTF-8 编码后发送。"""
     payload: dict[str, Any] = {
         "msg_type": "text",
         "content": {"text": message},
@@ -1764,14 +1768,35 @@ def build_ripestat_alicloud_url(asn: int) -> str:
     return RIPESTAT_ALICLOUD_IPV4_URL_TEMPLATE.format(asn=asn)
 
 
+def fetch_ripestat_alicloud_text(asn: int) -> str:
+    url = build_ripestat_alicloud_url(asn)
+    for attempt in range(1, RIPESTAT_FETCH_ATTEMPTS + 1):
+        try:
+            return fetch_text(url)
+        except FETCH_EXCEPTIONS as exc:
+            # 仅重试临时传输故障；鉴权、证书和内容错误仍立即阻断发布。
+            if isinstance(exc, urllib.error.HTTPError):
+                transient = exc.code in (408, 429, 500, 502, 503, 504)
+                exc.close()
+            else:
+                reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+                transient = isinstance(reason, (OSError, http.client.HTTPException)) and not isinstance(
+                    reason, ssl.SSLCertVerificationError
+                )
+            if not transient or attempt == RIPESTAT_FETCH_ATTEMPTS:
+                raise
+            print(f"[RETRY] RIPEstat AS{asn} 临时传输失败，准备第 {attempt + 1} 次请求。")
+            time.sleep(attempt)
+    raise AssertionError("RIPEstat 请求次数必须为正数")
+
+
 def fetch_alicloud_bgp_snapshot() -> dict[str, Any]:
     all_prefixes: list[str] = []
     per_asn: list[dict[str, Any]] = []
 
     for asn in ALICLOUD_FALLBACK_ASNS:
-        url = build_ripestat_alicloud_url(asn)
         try:
-            payload = json.loads(fetch_text(url))
+            payload = json.loads(fetch_ripestat_alicloud_text(asn))
         except json.JSONDecodeError as exc:
             raise ValueError(f"RIPEstat AS{asn} 返回无效 JSON: {exc}") from exc
         if not isinstance(payload, dict) or payload.get("status") != "ok":

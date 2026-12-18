@@ -3,6 +3,7 @@ import http.client
 import io
 import json
 import os
+import ssl
 import sys
 import tempfile
 import unittest
@@ -386,6 +387,58 @@ class AlicloudPaginationTests(unittest.TestCase):
                     snapshot,
                     credentials,
                 )
+
+
+class RipestatRetryTests(unittest.TestCase):
+    def test_transient_failure_recovers_without_restarting_other_asns(self) -> None:
+        failures = (
+            TimeoutError("read timed out"),
+            urllib.error.URLError(ConnectionResetError("connection reset")),
+            http.client.IncompleteRead(b"partial", 10),
+            urllib.error.HTTPError("https://example.test", 503, "unavailable", {}, None),
+        )
+        for error in failures:
+            with self.subTest(error=type(error).__name__), mock.patch(
+                "sync_upstream_rules.fetch_text", side_effect=[error, "complete snapshot"]
+            ) as fetch, mock.patch("sync_upstream_rules.time.sleep") as sleep:
+                self.assertEqual(
+                    sync_upstream_rules.fetch_ripestat_alicloud_text(45102), "complete snapshot"
+                )
+                self.assertEqual(fetch.call_count, 2)
+                fetch.assert_called_with(sync_upstream_rules.build_ripestat_alicloud_url(45102))
+                sleep.assert_called_once_with(1)
+
+    def test_repeated_timeout_stops_at_attempt_limit(self) -> None:
+        with mock.patch(
+            "sync_upstream_rules.fetch_text", side_effect=TimeoutError("read timed out")
+        ) as fetch, mock.patch("sync_upstream_rules.time.sleep") as sleep:
+            with self.assertRaises(TimeoutError):
+                sync_upstream_rules.fetch_ripestat_alicloud_text(45102)
+        self.assertEqual(fetch.call_count, sync_upstream_rules.RIPESTAT_FETCH_ATTEMPTS)
+        self.assertEqual(sleep.call_count, sync_upstream_rules.RIPESTAT_FETCH_ATTEMPTS - 1)
+
+    def test_permanent_http_and_certificate_failures_do_not_retry(self) -> None:
+        errors = [
+            urllib.error.HTTPError("https://example.test", code, "permanent", {}, None)
+            for code in (401, 403, 404)
+        ] + [urllib.error.URLError(ssl.SSLCertVerificationError("certificate invalid"))]
+        for error in errors:
+            with self.subTest(error=type(error).__name__), mock.patch(
+                "sync_upstream_rules.fetch_text", side_effect=error
+            ) as fetch, mock.patch("sync_upstream_rules.time.sleep") as sleep:
+                with self.assertRaises(type(error)):
+                    sync_upstream_rules.fetch_ripestat_alicloud_text(45102)
+                fetch.assert_called_once()
+                sleep.assert_not_called()
+
+    def test_invalid_snapshot_content_is_not_retried(self) -> None:
+        with mock.patch(
+            "sync_upstream_rules.fetch_text", return_value="not json"
+        ) as fetch, mock.patch("sync_upstream_rules.time.sleep") as sleep:
+            with self.assertRaisesRegex(ValueError, "无效 JSON"):
+                sync_upstream_rules.fetch_alicloud_bgp_snapshot()
+        fetch.assert_called_once()
+        sleep.assert_not_called()
 
 
 class BuildOnepasswordRulesTests(unittest.TestCase):

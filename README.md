@@ -136,8 +136,9 @@ python tools/build_rules.py
 - push 到 `main` 时会运行单元测试、重建 `dist/`，并校验已提交的 `rules/upstream` 与 `dist/` 是否和仓库源码一致
 - `pull request` 到 `main` 时会校验单元测试、构建流程，以及 `rules/upstream` 与 `dist/` 是否已经提交最新结果
 - 每天 `09:30 Asia/Shanghai` 的上游同步、重建与自动回写由 [`.github/workflows/sync-upstream-rules.yml`](.github/workflows/sync-upstream-rules.yml) 单独负责
-- 这条每日上游工作流会在 `checkout` 前先发送一次 Feishu webhook 健康检查；只要 webhook 缺失、失效或发送失败，工作流会直接失败
+- 这条每日上游工作流使用 `upstream-sync` 环境中的 Feishu webhook secrets；开头只检查配置是否存在，缺失先警告，不发送健康检查消息。上游抓取失败时必须发送告警，缺失或发送失败会阻断任务
 - 通用上游、Chainlist、1Password、阿里云等 upstream 抓取失败会统一聚合告警并让同步步骤失败，避免残缺快照继续构建或提交；如果工作流其他步骤失败，还会再发一条不依赖仓库 checkout 的工作流级失败兜底告警
+- RIPEstat 阿里云 ASN 请求遇到超时、连接中断或可重试 HTTP 错误时最多请求三次，重试前分别等待 1、2 秒；鉴权、证书、内容错误与耗尽重试仍失败。同步后按当前上游快照验证完整覆盖，不固定上游可能正常删除的域名样本
 - 支持手动触发
 - [`.github/workflows/build-dist.yml`](.github/workflows/build-dist.yml) 不再自动拉上游或自动修复提交；如果网页端直接编辑 `main` 却漏提 `dist/`，工作流会明确报错提醒补齐
 

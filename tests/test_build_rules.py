@@ -231,7 +231,7 @@ class TempRepoBuildRulesTests(unittest.TestCase):
     def test_dns_domain_set_include_promotes_upstream_domains_to_suffix(self) -> None:
         upstream = self.rules_root / "upstream" / "loyalsoldier" / "direct.txt"
         upstream.parent.mkdir(parents=True, exist_ok=True)
-        upstream.write_text("Example.COM\n", encoding="utf-8")
+        upstream.write_text("Example.COM\nretired.example\n", encoding="utf-8")
         curated = self.rules_root / "dns" / "cn_dns_domains.list"
         curated.parent.mkdir(parents=True, exist_ok=True)
         curated.write_text("exact.example\n.example.cn\n", encoding="utf-8")
@@ -248,7 +248,16 @@ class TempRepoBuildRulesTests(unittest.TestCase):
 
         self.assertEqual(
             result.outputs["surge_dns_domains"],
-            [".example.com", "exact.example", ".example.cn"],
+            [".example.com", ".retired.example", "exact.example", ".example.cn"],
+        )
+
+        # 上游删除旧域名后，重建只保留当前快照与人工清单中的域名。
+        upstream.write_text("replacement.example\n", encoding="utf-8")
+        with self.patch_repo_paths():
+            refreshed = build_rules.build_dns_domain_set_source(performance)
+        self.assertEqual(
+            refreshed.outputs["surge_dns_domains"],
+            [".replacement.example", "exact.example", ".example.cn", ".example.com"],
         )
 
     def test_dns_domain_set_include_reports_included_ip_source_location(self) -> None:
