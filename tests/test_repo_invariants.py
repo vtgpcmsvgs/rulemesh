@@ -473,7 +473,26 @@ class RepoInvariantTests(unittest.TestCase):
         ]
 
         self.assertGreaterEqual(len(domains), 100_000)
-        self.assertIn(".2mdn-cn.net", domains)
+        # 上游会正常增删域名；检查当前快照完整覆盖，不固定某一天的样本。
+        upstream = ROOT / "rules" / "upstream" / "loyalsoldier" / "direct.txt"
+        curated = ROOT / "rules" / "dns" / "cn_dns_domains.list"
+        expected_upstream = {
+            "." + line.strip().lower().lstrip("+.")
+            for line in upstream.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        expected_curated = {
+            line.strip().lower().removeprefix("+")
+            for line in curated.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        expected_domains = expected_upstream | expected_curated
+        actual_domains = set(domains)
+        missing = sorted(expected_domains - actual_domains)
+        stale = sorted(actual_domains - expected_domains)
+        self.assertFalse(missing, f"性能型 DNS 清单漏收 {len(missing)} 项：{missing[:10]}")
+        self.assertFalse(stale, f"性能型 DNS 清单残留 {len(stale)} 项：{stale[:10]}")
+        self.assertEqual(len(domains), len(actual_domains), "性能型 DNS 清单仍有重复项")
         self.assertIn(".yikaiying.com", domains)
         self.assertIn(".zsxq.com", domains)
         for domain in domains:
