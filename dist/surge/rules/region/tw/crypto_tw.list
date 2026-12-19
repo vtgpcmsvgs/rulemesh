@@ -61,6 +61,8 @@ DOMAIN,gateway.tenderly.co
 DOMAIN-WILDCARD,*.gateway.tenderly.co
 DOMAIN,go.getblock.io
 DOMAIN-WILDCARD,*.go.getblock.io
+DOMAIN,holosol.xyz
+DOMAIN-WILDCARD,*.holosol.xyz
 DOMAIN,lb.drpc.live
 DOMAIN-WILDCARD,*.lb.drpc.live
 DOMAIN,lb.routeme.sh

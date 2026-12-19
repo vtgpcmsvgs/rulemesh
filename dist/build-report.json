@@ -92,8 +92,8 @@
       "category": "direct",
       "classification": "classical/mixed",
       "counts": {
-        "surge_rules": 113751,
-        "mihomo_classical": 113751
+        "surge_rules": 113723,
+        "mihomo_classical": 113723
       },
       "dist": {
         "surge_rules": "dist/surge/rules/direct/cn_direct.list",
@@ -209,8 +209,8 @@
       "category": "proxy",
       "classification": "classical/mixed",
       "counts": {
-        "surge_rules": 5308,
-        "mihomo_classical": 5308
+        "surge_rules": 5311,
+        "mihomo_classical": 5311
       },
       "dist": {
         "surge_rules": "dist/surge/rules/proxy/gfw.list",
@@ -222,8 +222,8 @@
       "category": "proxy",
       "classification": "domain-only",
       "counts": {
-        "surge_rules": 4491,
-        "mihomo_classical": 4491
+        "surge_rules": 4494,
+        "mihomo_classical": 4494
       },
       "dist": {
         "surge_rules": "dist/surge/rules/proxy/gfw_precise.list",
@@ -482,8 +482,8 @@
       "category": "region",
       "classification": "classical/mixed",
       "counts": {
-        "surge_rules": 268,
-        "mihomo_classical": 268
+        "surge_rules": 270,
+        "mihomo_classical": 270
       },
       "dist": {
         "surge_rules": "dist/surge/rules/region/tw/crypto_tw.list",
@@ -597,7 +597,7 @@
       "category": "dns",
       "classification": "dns-domain-set",
       "counts": {
-        "surge_dns_domains": 108362
+        "surge_dns_domains": 108334
       },
       "dist": {
         "surge_dns_domains": "dist/surge/dns/cn_performance_dns_domains.list"
