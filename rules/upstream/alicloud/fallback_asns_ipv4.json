@@ -1,5 +1,5 @@
 {
-  "syncToken": "2026-12-19T06:48:54+00:00",
+  "syncToken": "2026-12-20T06:57:15+00:00",
   "source": {
     "api": "RIPEstat announced-prefixes",
     "docUrl": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes",
@@ -13,35 +13,35 @@
   "perAsn": [
     {
       "asn": 45102,
-      "queryStartTime": "2026-12-05T00:00:00",
-      "queryEndTime": "2026-12-19T00:00:00",
-      "reportedPrefixCount": 1434,
-      "reportedIpv4PrefixCount": 1288,
-      "uniqueIpv4PrefixCount": 1288,
+      "queryStartTime": "2026-12-05T16:00:00",
+      "queryEndTime": "2026-12-19T16:00:00",
+      "reportedPrefixCount": 1441,
+      "reportedIpv4PrefixCount": 1295,
+      "uniqueIpv4PrefixCount": 1295,
       "collapsedIpv4PrefixCount": 201
     },
     {
       "asn": 134963,
-      "queryStartTime": "2026-12-05T00:00:00",
-      "queryEndTime": "2026-12-19T00:00:00",
-      "reportedPrefixCount": 274,
-      "reportedIpv4PrefixCount": 269,
-      "uniqueIpv4PrefixCount": 269,
-      "collapsedIpv4PrefixCount": 89
+      "queryStartTime": "2026-12-05T16:00:00",
+      "queryEndTime": "2026-12-19T16:00:00",
+      "reportedPrefixCount": 272,
+      "reportedIpv4PrefixCount": 267,
+      "uniqueIpv4PrefixCount": 267,
+      "collapsedIpv4PrefixCount": 87
     },
     {
       "asn": 24429,
-      "queryStartTime": "2026-12-05T00:00:00",
-      "queryEndTime": "2026-12-19T00:00:00",
-      "reportedPrefixCount": 1362,
-      "reportedIpv4PrefixCount": 925,
-      "uniqueIpv4PrefixCount": 925,
-      "collapsedIpv4PrefixCount": 259
+      "queryStartTime": "2026-12-05T16:00:00",
+      "queryEndTime": "2026-12-19T16:00:00",
+      "reportedPrefixCount": 1363,
+      "reportedIpv4PrefixCount": 926,
+      "uniqueIpv4PrefixCount": 926,
+      "collapsedIpv4PrefixCount": 257
     }
   ],
-  "collapsedIpv4PrefixCount": 475,
-  "uniqueIpv4AddressCount": 6156036,
-  "syncedAt": "2026-12-19T06:48:54+00:00",
+  "collapsedIpv4PrefixCount": 471,
+  "uniqueIpv4AddressCount": 6155780,
+  "syncedAt": "2026-12-20T06:57:15+00:00",
   "ipv4Prefix": [
     "5.181.224.0/23",
     "8.25.82.0/24",
@@ -193,9 +193,7 @@
     "43.109.208.0/20",
     "43.109.224.0/22",
     "43.109.228.0/23",
-    "43.109.232.0/22",
-    "43.109.236.0/23",
-    "43.109.238.0/24",
+    "43.109.232.0/21",
     "43.110.0.0/15",
     "43.112.0.0/14",
     "43.116.0.0/17",
@@ -505,8 +503,6 @@
     "199.190.46.0/24",
     "202.128.233.0/24",
     "202.144.199.0/24",
-    "202.162.185.0/24",
-    "203.78.5.0/24",
     "203.107.2.0/23",
     "203.107.48.0/22",
     "203.107.64.0/22",
