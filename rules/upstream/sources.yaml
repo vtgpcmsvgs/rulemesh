@@ -16,6 +16,10 @@ sources:
           note: 广告拦截继续保持小而可读，不引入额外大体量上游
 
   direct:
+    wechat_qq_direct.list:
+      preferred:
+        - repo: self
+          note: 微信与 QQ 全应用及聊天媒体强制直连；2026-12-21 授权前置于 AI，不放宽腾讯云 ASN 或通用云后缀
     cn_services_direct.list:
       preferred:
         - repo: self
@@ -31,7 +35,7 @@ sources:
     cn_social_direct.list:
       preferred:
         - repo: self
-          note: 小红书与微信专用域名精选直连，抖音复用 bytedance_direct；不扩大到整个腾讯
+          note: 小红书与微信/QQ 直连兼容入口；微信/QQ 复用 wechat_qq_direct，抖音复用 bytedance_direct
     ai_cn_direct.list:
       preferred:
         - repo: self

@@ -41,7 +41,12 @@ class PerformanceBaselineTests(unittest.TestCase):
         document['rules'][gfw_index] = 'RULE-SET,proxy_gfw,' + target
         self.assertTrue(any('无明确地区要求' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
         document['rules'][gfw_index] = original_gfw
+        # The first business slot now protects chat; identify AI by its rule role.
         document['rules'][0], document['rules'][1] = document['rules'][1], document['rules'][0]
+        self.assertTrue(any('微信/QQ' in error or 'AdsPower 已删除' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
+        document['rules'][0], document['rules'][1] = document['rules'][1], document['rules'][0]
+        ai_index = next(i for i, rule in enumerate(document['rules']) if rule.startswith('RULE-SET,us_ai,'))
+        document['rules'][0], document['rules'][ai_index] = document['rules'][ai_index], document['rules'][0]
         self.assertTrue(any('第一条业务规则' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
 
     def test_adspower_removal_blocks_calls_and_orphan_providers(self):

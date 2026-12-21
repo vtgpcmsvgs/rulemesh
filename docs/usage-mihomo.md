@@ -1,5 +1,7 @@
 # Mihomo 使用说明
 
+2026-12-21 [微信/QQ 强制直连](wechat-qq-direct.md) 优先入口 `direct_wechat_qq` 位于 AI 前，私人桌面仍保留首条专用 SOCKS5 入站。应用主进程、专用子进程及媒体域名直连；国内 DNS 与真实 IP 过滤覆盖 qq.com、qpic、qlogo、gtimg 和微信服务域名。FlClash 脚本若替换 rules，也必须补回此保护；以最终生成配置和控制器规则为准。
+
 2026-11-25 的 [Surge 原生订阅迁移](surge-direct-subscriptions.md) 只改变三份私人 Surge；Mihomo 的 provider URL、DIRECT 下载、原 User-Agent、DNS 和 iOS 派生关系保持，不把 Surge 格式参数同步进 Clash 链接。
 
 2026-11-20 私人桌面版支持 [AdsPower 统一 SOCKS5 上游](adspower-desktop-upstream.md)，在 AdsPower 全局指定本机 `127.0.0.1:7898` 即可共用机场上游；2026-11-22 起入口引用 `🚀 节点选择`，出口跟随该组当前选择。该可选入口不加入公开通用模板、安卓或 iOS，也不恢复旧 AdsPower 域名与进程规则。
@@ -22,7 +24,7 @@ iPhone 的 Clash Mi 使用独立 `rulemesh-clashmi-ios.yaml`，不要套用安�
 
 ## 路由
 
-海外 AI（含 Gemini、GPTZero）固定美国并作为第一条有效规则；GPTZero 的 `gptzero.me` 及子域复用 `us_ai` 和 `rule-set:us_ai` 专用 DNS policy，更新规则 provider 后覆盖。国内 AI、抖音、小红书、微信前置直连。Crypto / Polygon / BSC RPC 固定台湾，`opinion.trade` 保留日本访问例外，香港券商和香港证券保留香港。这些地区入口都早于 Google 官方完整地址空间。
+微信/QQ 强制直连之后，海外 AI（含 Gemini、GPTZero）固定美国并作为第一条其他业务规则；GPTZero 的 `gptzero.me` 及子域复用 `us_ai` 和 `rule-set:us_ai` 专用 DNS policy，更新规则 provider 后覆盖。国内 AI、抖音、小红书前置直连。Crypto / Polygon / BSC RPC 固定台湾，`opinion.trade` 保留日本访问例外，香港券商和香港证券保留香港。这些地区入口都早于 Google 官方完整地址空间。
 
 香港券商统一由 `hk_securities` 规则集和“香港券商”策略组承接；AI、Crypto、Microsoft、香港券商按 provider 使用独立 `url-test` 子组，Microsoft 父组使用 `select`。Google、YouTube、Twitter、Telegram、Apple 复用六个地区自动组。安卓已移除“Google 下载稳定”组，Google 下载相关规则统一进入 Google 业务组。
 

@@ -1,11 +1,11 @@
 {
   "summary": {
-    "domain-only": 18,
+    "domain-only": 17,
     "ipcidr-only": 1,
-    "classical/mixed": 25,
+    "classical/mixed": 27,
     "dns-domain-set": 2,
     "empty": 0,
-    "total_sources": 46,
+    "total_sources": 47,
     "total_warnings": 0
   },
   "sources": [
@@ -129,10 +129,10 @@
     {
       "source": "rules/direct/cn_social_direct.list",
       "category": "direct",
-      "classification": "domain-only",
+      "classification": "classical/mixed",
       "counts": {
-        "surge_rules": 14,
-        "mihomo_classical": 14
+        "surge_rules": 41,
+        "mihomo_classical": 41
       },
       "dist": {
         "surge_rules": "dist/surge/rules/direct/cn_social_direct.list",
@@ -189,6 +189,19 @@
       "dist": {
         "surge_rules": "dist/surge/rules/direct/outlook_direct.list",
         "mihomo_classical": "dist/mihomo/classical/direct/outlook_direct.yaml"
+      }
+    },
+    {
+      "source": "rules/direct/wechat_qq_direct.list",
+      "category": "direct",
+      "classification": "classical/mixed",
+      "counts": {
+        "surge_rules": 36,
+        "mihomo_classical": 36
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/direct/wechat_qq_direct.list",
+        "mihomo_classical": "dist/mihomo/classical/direct/wechat_qq_direct.yaml"
       }
     },
     {

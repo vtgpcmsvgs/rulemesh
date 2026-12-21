@@ -1,6 +1,7 @@
 """安卓 Google 下载与日常直连保护；兼容历史组件夹具，不输出私人值。"""
 from pathlib import Path
 import re
+import wechat_qq_direct as chat
 
 MARKER = "# RuleMesh 安卓下载保护：2026-09-14"
 PROFILE = "rulemesh-flclash-android.yaml"
@@ -57,7 +58,7 @@ def check_chatgpt(path: Path, lines: list[str]) -> list[str]:
     ai = [p[2] for p in rules if len(p) == 3 and p[:2] == ["RULE-SET", "us_ai"]]
     if len(ai) != 1 or related != [["PROCESS-NAME", CHATGPT_PACKAGE, ai[0]]]:
         errors.append("ChatGPT 必须有且仅有一条包名兜底并绑定 AI 美国组，保留 TCP/UDP。")
-    elif rules.index(related[0]) != 2:
+    elif rules.index(related[0]) != 2 + chat.priority_offset(lines):
         errors.append("ChatGPT 包名兜底必须紧随 AI 与国内精选两条入口，早于广谱及拒绝规则。")
     modes = [s.split(":", 1)[1].strip() for s in lines if s.startswith("find-process-mode:")]
     if modes != ["always"]:

@@ -1,5 +1,7 @@
 # Surge 使用说明
 
+2026-12-21 [微信/QQ 强制直连](wechat-qq-direct.md) 使用 `direct/wechat_qq_direct`，前置于 AI、代理和拒绝。主进程及专用媒体域名直连，国内默认 DNS 保持；`always-real-ip` 扩展到该业务的域名和子域。本条替代下文仅 localhost.weixin.qq.com 的旧限制，工作最终 REJECT 保持。
+
 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 和六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 [美国机场节点方案](us-airport-direct-20261107.md)。
 
 当前公开参考配置是 [surge-public.conf](examples/surge-public.conf)，适合个人终端。五份私有配置与公开模板共同遵循 [2026-09-09 性能基线](performance-baseline.md)；工作白名单仍有独立放行边界。
@@ -19,8 +21,8 @@
 
 ## 默认规则顺序
 
-1. 海外 AI 美国入口，包括 Google AI 与 GPTZero（`gptzero.me` 及子域）；GPTZero 复用 `[Host]` 的 AI 专用解析与美国 DoH 出口，更新 `ai_us` 外部资源后覆盖。
-2. 国内 DNS 与新华三精选直连固定第二条，再调用国内 AI、抖音、微信与小红书。
+1. 微信/QQ 专用进程与媒体域名强制 DIRECT。
+2. 海外 AI 美国入口，包括 Google AI 与 GPTZero（`gptzero.me` 及子域），紧随其后的国内 DNS 与新华三精选直连，再调用国内 AI、抖音和小红书。GPTZero 复用 `[Host]` 的 AI 专用解析与美国 DoH 出口，更新 `ai_us` 外部资源后覆盖。
 3. 日本明确访问例外、Crypto 台湾、香港券商与 Personal 香港证券。
 
 香港券商统一使用“香港券商”策略组；Google、YouTube、Twitter、Telegram、Apple 可从六个地区自动选择中切换。地区自动组供业务组引用，界面是否隐藏不影响候选层级。AI、Crypto、Microsoft 与香港券商均按 provider 拆分自动子组，Microsoft 父组手动选择。
@@ -46,7 +48,7 @@ Surge 不再调用阿里设备代理或整设备代理，也不按 DOH/DOH3/DOQ 
 
 GitHub Raw 继续保留独立海外解析入口 `raw.githubusercontent.com = server:https://cloudflare-dns.com/dns-query`；该入口用于规则下载，不替代节点 bootstrap。默认国内 DNS 后，Personal 不再重复加载 `cn_performance_dns_domains`；工作保留的小型清单不授予任何流量放行。
 
-`always-real-ip` 只精确保留 `localhost.weixin.qq.com` 的回环例外；不要扩大成 `*.weixin.qq.com`。`skip-proxy` 不放行 Apple `17.0.0.0/8`。IPv6 保持关闭，测速 URL 保留 Surge 当前要求的 HTTP；不能机械改成 Mihomo 的 HTTPS 或移植其 DNS 字段。
+`always-real-ip` 保留 `localhost.weixin.qq.com` 回环项，并覆盖微信/QQ 专用域名与子域，清单以 `wechat_qq_direct` 为准。`skip-proxy` 不放行 Apple `17.0.0.0/8`。IPv6 保持关闭，测速 URL 保留 Surge 当前要求的 HTTP；不能机械改成 Mihomo 的 HTTPS 或移植其 DNS 字段。
 
 ## 精确边界
 

@@ -99,6 +99,26 @@ dns:
       - "https://cloudflare-dns.com/dns-query#AI"
       - "https://dns.google/dns-query#AI"
   fake-ip-filter:
+    - "+.qq.com"
+    - "+.imqq.com"
+    - "+.qqmail.com"
+    - "+.qqurl.com"
+    - "+.url.cn"
+    - "+.qpic.cn"
+    - "+.qlogo.cn"
+    - "+.gtimg.cn"
+    - "+.gtimg.com"
+    - "+.wechat.com"
+    - "+.weixin.com"
+    - "+.wechatlegal.net"
+    - "+.wechatos.net"
+    - "+.wechatpay.com"
+    - "+.weixinbridge.com"
+    - "+.weixinsxy.com"
+    - "+.servicewechat.com"
+    - "+.serviceweixin.com"
+    - "+.tenpay.com"
+    - "apd-pcdnwxlogin.teg.tencent-cloud.net"
     - "+.lan"
     - "+.local"
     - "+.home.arpa"
@@ -556,6 +576,15 @@ rule-providers:
     path: ./ruleset/direct/cn_services_direct.yaml
     interval: 86400
     proxy: "♻️ 自动选择"
+  direct_wechat_qq:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/direct/wechat_qq_direct.yaml
+    path: ./ruleset/direct/wechat_qq_direct.yaml
+    interval: 86400
+    proxy: "♻️ 自动选择"
+
   direct_cn_social:
     type: http
     behavior: classical
@@ -854,6 +883,8 @@ rule-providers:
 
 rules:
   # AI 美国、Crypto 台湾；已登记日本入口与香港券商保留地区，其余代理自动择优。
+# RuleMesh 微信与 QQ 强制直连：2026-12-21
+  - RULE-SET,direct_wechat_qq,DIRECT
   - RULE-SET,us_ai,AI
 
   - RULE-SET,direct_cn_services,DIRECT

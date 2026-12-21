@@ -1,5 +1,7 @@
 # RuleMesh
 
+2026-12-21 [微信与 QQ 强制直连](docs/wechat-qq-direct.md)：专用应用进程与媒体域名优先于 AI、代理和拒绝；默认国内 DNS，相关域名返回真实 IP。FlClash 脚本扩展也须保留这层保护，验收以生成配置和实际连接为准。
+
 三份私人 Surge 按 2026-11-25 用户要求改为 [机场原生直属订阅](docs/surge-direct-subscriptions.md)，取消 Sub-Store；机场组、地区及业务候选保留，默认国内双 DoH 同时承担节点引导，工作最终 REJECT 不变。FlClash 与 Clash Mi 的订阅和派生关系保持。
 
 私人 FlClash 的总自动选择按六地区展示、隐藏机场子组并使用内嵌图标，维护与导入验收见 [分组展示](docs/flclash-group-display.md)。

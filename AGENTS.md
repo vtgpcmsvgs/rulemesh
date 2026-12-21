@@ -2,6 +2,8 @@
 
 ## 仓库重点
 
+- 2026-12-21 用户授权微信/QQ 全流量强制直连。`rules/direct/wechat_qq_direct.list` 为单一源，优先入口在 AI 前、私人桌面 SOCKS5 入站之后；`cn_social_direct` INCLUDE 保留旧入口。同步两份公开模板、六份私人配置，iOS 重派生且仅域名识别。微信/QQ 域名使用国内默认 DNS 与真实 IP；禁止扩成腾讯云 ASN、共享云后缀或通用浏览器进程。FlClash 脚本可能覆盖完整规则，须核对选中脚本、生成配置与实际 `/rules`；`tools/wechat_qq_direct.py` 可对覆盖脚本追加幂等保护，详见 docs/wechat-qq-direct.md。本条覆盖下文 AI 第一条与仅 localhost 微信真实 IP 的历史限制，其他 AI/地区/工作边界保持。
+
 - 2026-12-13 私人 GLOBAL 必须是 proxy-groups 第一组，其他组相对顺序保持；由 tools/flclash_group_display.py 生成并检查，桌面、安卓同步并重新派生 iOS。客户端默认分组排序与实际导入另验，不通过改名或改变候选实现置顶。
 
 - 2026-12-12 私人 FlClash 显式定义 GLOBAL select，按当前 proxy-providers 与既有地区子组关系重建美国、台湾、香港候选，不按 provider id 拼接显示别名。禁止业务组、汇总组、原始节点、DIRECT/REJECT、额外订阅源或测速字段进入 GLOBAL；GLOBAL 不接入规则或其他组，规则模式 hidden: true。FlClash 0.9.4 全局模式忽略 hidden 并显示全部组，不能声称配置实现仅显示 GLOBAL；用户本轮选择只改配置。桌面、安卓同步并重新派生 iOS，详见 docs/flclash-group-display.md。
@@ -78,7 +80,7 @@
 - 两份 Mihomo 与公开模板采用国内 nameserver + AI 专用 nameserver-policy + 国内 proxy-server-nameserver bootstrap；ipv6、use-hosts、use-system-hosts、respect-rules 均为 false，开启 tcp-concurrent，保留 ARC 与 fake-ip。
 - 新版静态检查与生产运行态必须分别报告。历史 v1.19.25 查询未命中模拟 resolver；即使静态检查已通过，DNS 路由运行时仍未确认时也不得声称已经生效。
 - 两份 Surge Personal、两份 Mihomo 与公开模板的通用 FINAL/MATCH 按 2026-09-12 用户要求使用 DIRECT；仅工作白名单保持 FINAL,REJECT，前置代理规则继续使用指定组；FlClash 桌面 provider 与 url-test 使用 interval: 300、安卓使用 600；provider 与实际业务组 lazy: false，备用地区组 lazy: true，全地区 tolerance: 50、美国 tolerance: 100。全地区组只排除套餐占位项，不限制地区标签。
-- 七份配置的 ai_us 必须为第一条业务规则并包含 Google AI；仅 2026-11-20 授权的私人桌面 SOCKS5 7898 入站规则允许前置；国内精选直连、日本精确入口、Crypto 台湾和香港券商在 google_hk 完整 IP 规则前。google_hk 兼容路径和官方完整地址空间保留；Google、YouTube、Twitter、Telegram、Apple 展示香港、台湾、日本、韩国、新加坡、美国六个地区自动组；Apple 在六地区选项后追加 DIRECT。AI 与 Microsoft 按 provider 保留美国自动子组，Crypto 按 provider 选择台湾节点，香港券商按 provider 选择香港节点，AI、Crypto、香港券商不提供 DIRECT；Microsoft 父组使用 select，手动选择美国子组或 DIRECT。
+- 全部配置的 ai_us 必须紧随微信/QQ 强制直连并包含 Google AI；仅已授权私人桌面 SOCKS5 7898 入站与微信/QQ 优先入口允许前置；国内精选直连、日本精确入口、Crypto 台湾和香港券商在 google_hk 完整 IP 规则前。google_hk 兼容路径和官方完整地址空间保留；Google、YouTube、Twitter、Telegram、Apple 展示香港、台湾、日本、韩国、新加坡、美国六个地区自动组；Apple 在六地区选项后追加 DIRECT。AI 与 Microsoft 按 provider 保留美国自动子组，Crypto 按 provider 选择台湾节点，香港券商按 provider 选择香港节点，AI、Crypto、香港券商不提供 DIRECT；Microsoft 父组使用 select，手动选择美国子组或 DIRECT。
 - Mihomo 私有文件里的机场 provider `health-check.url` 与纯代理 `url-test` 组测速 URL 使用 HTTPS `https://www.google.com/generate_204`；Microsoft 父组为 select，不设置组级测速字段；Notion 规则复用香港自动选择组，不得恢复独立 Notion 策略组
 - `proxy-node-domains` 仅保留为旧聚合模板的兼容方案：必须来自实际节点 server、过滤 IP、每行一个域名，且生产设备可直接访问；不得混入订阅、面板或目标网站。2026-11-25 起私人原生 Surge 不再引用该清单，不恢复 Sub-Store 分享依赖。
 - 涉及代理、旁路由、Surge、Mihomo、Sub-Store、DNS、DoH、fake-ip、mapping、Tun、透明代理或规则分流时，默认同时检查 DNS 出口；不能只验证“网页能打开”
@@ -245,7 +247,7 @@
 - 安卓导出备份先确认成功，再在授权下载目录定位唯一实际文件；文件选择器标题不能当完整路径。工具返回的 `exit_code` 不会自动中止外层 JavaScript，拉取等前置命令非零时必须显式停止后续校验。包含 SQL 等嵌套引号的诊断优先写任务脚本文件执行。
 - Android 自绘页面的空控件树不能证明页面空白；结合脱敏截图与网络返回验收。Chrome 页面复测必须确认手机 Chrome 在前台；ADB 点击同时断言目标包名和控件身份，前置命令非零时不执行后续点击。带性能基线标记的配置使用新版检查分派，不能直接调用历史 `validate_mihomo` 默认校验器。
 - 动画页面的 UiAutomator 等待空闲失败只表示界面证据不可读，不能丢弃已取得的网络记录或当作网络故障；文件选择器的搜索控件可能是 `AutoCompleteTextView`，必须按实际控件类型、包名和焦点验证。中文端口说明不可用 `\b` 提取数字边界，应按数字前后不是数字匹配，禁止猜端口。
-- 2026-09-14 安卓 Google 下载使用独立 fallback 稳定组，同组海外 DoH 在 AI policy 后；按 2026-09-16 修订，仅三个 Google 专属进程保留兜底，共享下载管理器按目的地分流，QUIC 与 AI 第一条保持。实机 Cronet 在 UDP/443 被拒绝时发生协议错误、1404 网络错误和重试，禁止恢复 Google/Play 定向拒绝或用 disable-udp 强制回退。默认国内 DNS、节点 bootstrap、其他地区例外不变；不得机械扩散到桌面或 Surge。配置及验收边界见 docs/android-network-repair.md，必须通过 check_android_stability.py。
+- 2026-09-14 安卓 Google 下载使用独立 fallback 稳定组，同组海外 DoH 在 AI policy 后；按 2026-09-16 修订，仅三个 Google 专属进程保留兜底，共享下载管理器按目的地分流，QUIC 与 AI 优先于其他代理业务保持。实机 Cronet 在 UDP/443 被拒绝时发生协议错误、1404 网络错误和重试，禁止恢复 Google/Play 定向拒绝或用 disable-udp 强制回退。默认国内 DNS、节点 bootstrap、其他地区例外不变；不得机械扩散到桌面或 Surge。配置及验收边界见 docs/android-network-repair.md，必须通过 check_android_stability.py。
 - ADB 读取、模拟点击、应用私有数据访问是三个独立能力；设备拒绝时按系统授权边界处理。UI/API 输出必须在输出前白名单脱敏。诊断复用解析器前检查字段定义，构建器传绝对源路径；第三方文件路径先枚举，任何错误立即中止依赖步骤。
 - 安卓 VPN 开关的保存值不等于生效值。修改或恢复后必须完整停止/启动 FlClash VPN，并用 tools/check_android_vpn_runtime.py 检查 Android 活动 VPN 不再携带旧 HTTP 代理；系统传输可能是 CELLULAR|VPN 或 WIFI|VPN，不能只匹配 Transports: VPN。业务验收覆盖用户实际失败的多个组件及应用重开，不能凭单页短暂成功宣称整个应用恢复。
 - ChatGPT 冷启动验收须区分 VPN 建立、受信 TLS、DNS 出口、应用页面和消息业务；可用 tools/check_android_vpn_runtime.py --chatgpt-tls 核对传输。超时也可能给出 ssl_verify_result=0，必须同时有握手、HTTP 响应与命令成功；403 只算传输证据。固定等待、自动运行、电池豁免和缓存输入框不能替代验收，旧 SSL 错误页需在连接就绪后结束进程再重开。用户拒绝 VPN 断网保护，不得擅自开启。UI 自动化必须确认启动已到目标包、前置选择器已退出，并在目标唯一且完全可见时操作；UI 超时或 VPN 未启动的轮次不得计入网络结果。

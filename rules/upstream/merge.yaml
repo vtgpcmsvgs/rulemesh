@@ -98,12 +98,20 @@ merge_plan:
       - exact_resolver_hostname
   - id: cn-social-direct
     target: rules/direct/cn_social_direct.list
-    purpose: 小红书与微信精选直连，优先于 Google 广谱规则和广告拒绝
+    purpose: 小红书与微信/QQ 兼容入口，优先于 Google 广谱规则和广告拒绝
     strategy:
       - manual_only
       - explicit_service_domains
     notes:
-      - 抖音复用 bytedance_direct，海外 AI 前置美国分流，工作白名单只新增这一精选入口
+      - 抖音复用 bytedance_direct；微信/QQ 从 wechat_qq_direct 单源展开
+  - id: wechat-qq-direct
+    target: rules/direct/wechat_qq_direct.list
+    purpose: 微信与 QQ 全流量强制直连，前置于 AI、代理与拒绝规则
+    strategy:
+      - manual_only
+      - explicit_service_domains
+    notes:
+      - 2026-12-21 用户授权进程及专用域名优先；不使用腾讯云 ASN 或共享云后缀
   - id: ai-cn-direct
     target: rules/direct/ai_cn_direct.list
     purpose: 国内 AI 平台显式直连入口

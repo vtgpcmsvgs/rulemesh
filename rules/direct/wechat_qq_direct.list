@@ -1,0 +1,42 @@
+# 微信、QQ 强制直连。2026-12-21 用户授权应用全部流量直连。
+# 作为 AI 前唯一的业务例外调用；不使用腾讯云 ASN、共享云后缀或宽泛关键词。
+# Windows 主程序与专用图片、小程序子进程；不包括通用 QQBrowser / WebView。
+PROCESS-NAME,Weixin.exe
+PROCESS-NAME,WeChat.exe
+PROCESS-NAME,WeChatAppEx.exe
+PROCESS-NAME,WeChatPlayer.exe
+PROCESS-NAME,WeChatUtility.exe
+PROCESS-NAME,QQ.exe
+PROCESS-NAME,QQNT.exe
+PROCESS-NAME,QQProtect.exe
+PROCESS-NAME,TIM.exe
+# macOS 与 Android；iOS 不支持进程识别，依靠下方域名。
+PROCESS-NAME,WeChat
+PROCESS-NAME,WeChatAppEx
+PROCESS-NAME,QQ
+PROCESS-NAME,com.tencent.mm
+PROCESS-NAME,com.tencent.mobileqq
+PROCESS-NAME,com.tencent.qqlite
+PROCESS-NAME,com.tencent.tim
+
+# QQ、微信聊天、头像、图片、视频、文件、支付与小程序。
+DOMAIN-SUFFIX,qq.com
+DOMAIN-SUFFIX,imqq.com
+DOMAIN-SUFFIX,qqmail.com
+DOMAIN-SUFFIX,qqurl.com
+DOMAIN-SUFFIX,url.cn
+DOMAIN-SUFFIX,qpic.cn
+DOMAIN-SUFFIX,qlogo.cn
+DOMAIN-SUFFIX,gtimg.cn
+DOMAIN-SUFFIX,gtimg.com
+DOMAIN-SUFFIX,wechat.com
+DOMAIN-SUFFIX,weixin.com
+DOMAIN-SUFFIX,wechatlegal.net
+DOMAIN-SUFFIX,wechatos.net
+DOMAIN-SUFFIX,wechatpay.com
+DOMAIN-SUFFIX,weixinbridge.com
+DOMAIN-SUFFIX,weixinsxy.com
+DOMAIN-SUFFIX,servicewechat.com
+DOMAIN-SUFFIX,serviceweixin.com
+DOMAIN-SUFFIX,tenpay.com
+DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net
