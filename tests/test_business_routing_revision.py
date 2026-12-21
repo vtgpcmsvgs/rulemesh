@@ -10,7 +10,7 @@ import check_common_routes as common
 import check_private_dns_precedence as parser
 
 AI = "海外AI/中转站"
-MEDIA = "国际流媒体"
+MEDIA = "国际流媒体｜YouTube·Netflix等"
 SELECTOR = "🚀 节点选择"
 EXPECTED = {
     "region/us/ai_us": AI,

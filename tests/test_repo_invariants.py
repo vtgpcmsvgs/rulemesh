@@ -519,12 +519,12 @@ class RepoInvariantTests(unittest.TestCase):
         surge_needles = (
             "direct/ai_cn_direct.list,DIRECT",
             "direct/bytedance_direct.list,DIRECT",
-            "region/hk/global_media.list,\"国际流媒体\"",
+            "region/hk/global_media.list,\"国际流媒体｜YouTube·Netflix等\"",
         )
         mihomo_needles = (
             "RULE-SET,direct_ai_cn,DIRECT",
             "RULE-SET,direct_bytedance,DIRECT",
-            "RULE-SET,hk_global_media,国际流媒体",
+            "RULE-SET,hk_global_media,国际流媒体｜YouTube·Netflix等",
         )
 
         for content, needles in ((surge, surge_needles), (mihomo, mihomo_needles)):

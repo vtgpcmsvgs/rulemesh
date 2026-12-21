@@ -263,7 +263,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
     if [p.providers for p in policies] == expected_ids:
         pairs = [(policies[-1], "Google" if business else target)]
         if business:
-            pairs.append((policies[1], "国际流媒体"))
+            pairs.append((policies[1], "国际流媒体｜YouTube·Netflix等"))
         for policy, outbound in pairs:
             expected = tuple(f"{endpoint}#{outbound}" for endpoint in ("https://cloudflare-dns.com/dns-query", "https://dns.google/dns-query"))
             require(policy.nameservers == expected, "Google / YouTube 海外 DoH 必须跟随各自业务选择，不能固定到旧地区。")

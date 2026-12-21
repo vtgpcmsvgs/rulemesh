@@ -90,7 +90,7 @@ class ServiceGroupTests(unittest.TestCase):
         for client in ('surge', 'mihomo'):
             path, text = self.fixture(client)
             self.assertEqual(baseline.check(path, text.splitlines()), [])
-            for name in ('Google', '国际流媒体', 'Twitter', 'Telegram'):
+            for name in ('Google', '国际流媒体｜YouTube·Netflix等', 'Twitter', 'Telegram'):
                 if client == 'surge':
                     old = next(s for s in text.splitlines() if s.startswith(name + ' ='))
                     changed = text.replace(old, old.replace(', hidden=0', ', DIRECT, hidden=0'))
@@ -295,14 +295,14 @@ class ServiceGroupTests(unittest.TestCase):
         changed = text.replace('#海外AI/中转站"', '#🇺🇸 美国-自动选择"')
         self.assertTrue(any('DoH' in e for e in baseline.check(path, changed.splitlines())))
         groups = parser._parse_mihomo_groups(text.splitlines())
-        for name in ('Google', '国际流媒体', 'Telegram'):
+        for name in ('Google', '国际流媒体｜YouTube·Netflix等', 'Telegram'):
             self.assertEqual(service.default_target(name, groups), '🇭🇰 香港-自动选择')
         self.assertEqual(service.default_target('Microsoft', groups), '美国-provider_a')
 
     def test_business_groups_expose_only_the_requested_regions(self):
         path, text = self.fixture()
         groups = parser._parse_mihomo_groups(text.splitlines())
-        for name in ('Google', '国际流媒体', 'Telegram'):
+        for name in ('Google', '国际流媒体｜YouTube·Netflix等', 'Telegram'):
             self.assertFalse(groups[name].has_external_source)
             self.assertEqual(set(groups[name].members), set(service.REGIONS))
         for name, region in service.FIXED.items():
@@ -328,7 +328,7 @@ class ServiceGroupTests(unittest.TestCase):
             indexes=[i for i,s in enumerate(lines) if (s.startswith('  - RULE-SET,') or s.startswith('RULE-SET,')) and (('proxy_youtube,' in s or '/youtube.list,' in s) or ('hk_google,' in s or '/google_hk.list,' in s))]
             self.assertEqual(len(indexes),2)
             a,b=indexes;lines[a],lines[b]=lines[b],lines[a]
-            self.assertTrue(any('国际流媒体必须早于' in e for e in baseline.check(path,lines)))
+            self.assertTrue(any('国际流媒体｜YouTube·Netflix等必须早于' in e for e in baseline.check(path,lines)))
 
     def test_cycles_are_rejected_even_in_non_default_candidates(self):
         path,text=self.fixture()
@@ -349,7 +349,7 @@ class ServiceGroupTests(unittest.TestCase):
 
     def test_selector_does_not_add_periodic_probe_and_ai_leaf_keeps_tolerance(self):
         path, text = self.fixture()
-        anchor = '  - name: "国际流媒体"\n    type: select\n'
+        anchor = '  - name: "国际流媒体｜YouTube·Netflix等"\n    type: select\n'
         self.assertEqual(text.count(anchor), 1)
         start = text.index(anchor)
         end = text.index('  - name:', start + 1)

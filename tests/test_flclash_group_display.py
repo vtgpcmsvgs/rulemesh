@@ -74,7 +74,7 @@ class FlClashDisplayTests(unittest.TestCase):
             self.assertIs(child['hidden'], True)
             self.assertEqual(len(child['use']), 1)
             self.assertIn(child['use'][0], document['proxy-providers'])
-        for unwanted in ('Google', '国际流媒体', display.AUTO, *REGIONS,
+        for unwanted in ('Google', '国际流媒体｜YouTube·Netflix等', display.AUTO, *REGIONS,
                          '🚀 节点选择', '👋 手动切换', display.INSPECT,
                          'DIRECT', 'REJECT', display.GLOBAL, 'raw-node'):
             broken = copy.deepcopy(document)

@@ -390,7 +390,7 @@ merge_plan:
 
   - id: hk-global-media
     target: rules/region/hk/global_media.list
-    purpose: 国际流媒体走香港区域策略
+    purpose: 国际流媒体使用“国际流媒体｜YouTube·Netflix等”分组；香港路径保留兼容
     strategy:
       - include_upstream_first_then_local_core_fallback
       - include_blackmatrix7_global_media

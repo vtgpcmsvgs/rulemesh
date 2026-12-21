@@ -211,7 +211,7 @@ proxy-groups:
       - "🇸🇬 新加坡-自动选择"
       - "🇺🇸 美国-自动选择"
 
-  - name: "国际流媒体"
+  - name: "国际流媒体｜YouTube·Netflix等"
     type: select
     hidden: false
     proxies:
@@ -903,7 +903,7 @@ rules:
   - RULE-SET,hk_wps_kdocs,DIRECT
   - RULE-SET,proxy_notion,🚀 节点选择
   - RULE-SET,proxy_twitter,Twitter
-  - RULE-SET,proxy_youtube,国际流媒体
+  - RULE-SET,proxy_youtube,国际流媒体｜YouTube·Netflix等
   - RULE-SET,hk_google,Google
   - RULE-SET,direct_apple,Apple
   - RULE-SET,hk_personal_priority,♻️ 自动选择
@@ -915,7 +915,7 @@ rules:
   - RULE-SET,us_microsoft,Microsoft
   - RULE-SET,us_macos_update,Apple
   - RULE-SET,hk_telegram,Telegram
-  - RULE-SET,hk_global_media,国际流媒体
+  - RULE-SET,hk_global_media,国际流媒体｜YouTube·Netflix等
   - RULE-SET,direct_github_ssh,DIRECT
   - RULE-SET,proxy_general,🚀 节点选择
   - RULE-SET,proxy_overseas_dns_ipv4,♻️ 自动选择,no-resolve

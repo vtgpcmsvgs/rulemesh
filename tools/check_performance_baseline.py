@@ -41,7 +41,7 @@ def check_airport_groups(lines: list[str]) -> list[str]:
             included = [item.strip() for item in dns._scalar(match.group(1)).split(",")]
             if not all(name in all_groups for name in included):
                 owner = line.split("=", 1)[0].strip()
-                if owner in {"Google", "国际流媒体", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商"}:
+                if owner in {"Google", "国际流媒体｜YouTube·Netflix等", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商"}:
                     continue
                 return ["include-other-group 存在未定义的策略组引用。"]
     return []

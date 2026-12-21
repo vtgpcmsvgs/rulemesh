@@ -3,9 +3,9 @@ from pathlib import Path
 import re
 
 MARKER = "# RuleMesh 业务策略组：2026-09-25"
-SERVICES = ("Google", "国际流媒体", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商")
+SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商")
 FIXED = {"海外AI/中转站": "us", "Crypto": "tw", "Microsoft": "us", "香港券商": "hk"}
-MANUAL = ("Google", "国际流媒体", "Twitter", "Telegram", "Microsoft", "Apple")
+MANUAL = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "Microsoft", "Apple")
 MANUAL_FIXED_SERVICES = frozenset({"海外AI/中转站", "Crypto", "香港券商"})
 MANUAL_FIXED_PROFILES = frozenset({
     "rulemesh-clashmi-ios.yaml",
@@ -19,14 +19,14 @@ REGIONS = {"🇭🇰 香港-自动选择": "hk", "🇨🇳 台湾-自动选择":
 ROUTES = {
     "region/hk/hk_securities": "香港券商",
     "region/us/ai_us": "海外AI/中转站", "region/us/ai_dns_us": "海外AI/中转站",
-    "region/hk/google_hk": "Google", "proxy/youtube": "国际流媒体",
+    "region/hk/google_hk": "Google", "proxy/youtube": "国际流媒体｜YouTube·Netflix等",
     "proxy/twitter": "Twitter",
     "region/hk/telegram": "Telegram", "region/tw/crypto_tw": "Crypto",
     "region/us/microsoft_us": "Microsoft", "direct/apple_direct": "Apple",
     "region/us/macos_update_us": "Apple",
     "region/multi/ai_relay": "海外AI/中转站",
     "region/us/microsoft_store_us": "Microsoft",
-    "region/hk/global_media": "国际流媒体",
+    "region/hk/global_media": "国际流媒体｜YouTube·Netflix等",
     "region/multi/payment_crypto": "🚀 节点选择",
     "region/multi/residential_proxy": "🚀 节点选择",
     "proxy/notion": "🚀 节点选择",
@@ -228,7 +228,7 @@ def check(path: Path, lines, groups, rules, auto):
         return group is None or all(acyclic(m, seen | {name}) for m in group.members if m in groups)
 
     require(all(acyclic(s, set()) for s in SERVICES), "业务策略组的候选引用存在循环。")
-    for name in ("Google", "国际流媒体", "Twitter", "Telegram"):
+    for name in ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram"):
         # 普通 Google 默认香港；线路故障不能以改变用户要求的地区作为修复。
         expected_region = "hk"
         expected_target = next(n for n, region in REGIONS.items() if region == expected_region)
@@ -252,7 +252,7 @@ def check(path: Path, lines, groups, rules, auto):
             continue
         require(len(positions.get(ident, [])) == 1, f"业务入口 {ident} 必须唯一存在。")
     if positions.get("proxy/youtube") and positions.get("region/hk/google_hk"):
-        require(positions["proxy/youtube"][0] < positions["region/hk/google_hk"][0], "国际流媒体必须早于 Google 广谱入口。")
+        require(positions["proxy/youtube"][0] < positions["region/hk/google_hk"][0], "国际流媒体｜YouTube·Netflix等必须早于 Google 广谱入口。")
     if positions.get("proxy/twitter"):
         later = twitter_fallbacks + positions.get("region/hk/google_hk", [])
         require(all(positions["proxy/twitter"][0] < pos for pos in later), "Twitter 必须早于 Google、国际媒体和 GFW 入口。")
