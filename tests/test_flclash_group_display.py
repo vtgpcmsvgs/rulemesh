@@ -51,7 +51,7 @@ class FlClashDisplayTests(unittest.TestCase):
             self.assertIs(child['hidden'], True)
             self.assertEqual(len(child['use']), 1)
             self.assertIn(child['use'][0], document['proxy-providers'])
-        for unwanted in ('Google', 'YouTube', display.AUTO, *REGIONS,
+        for unwanted in ('Google', '国际流媒体', display.AUTO, *REGIONS,
                          '🚀 节点选择', '👋 手动切换', display.INSPECT,
                          'DIRECT', 'REJECT', display.GLOBAL, 'raw-node'):
             broken = copy.deepcopy(document)
@@ -72,7 +72,7 @@ class FlClashDisplayTests(unittest.TestCase):
         document['rules'].append('DOMAIN,example.com,GLOBAL')
         self.assertTrue(any('不能接入规则' in e for e in display.validate(document)))
         document['rules'].pop()
-        next(g for g in document['proxy-groups'] if g['name'] == 'AI')['proxies'].append(display.GLOBAL)
+        next(g for g in document['proxy-groups'] if g['name'] == '海外AI/中转站')['proxies'].append(display.GLOBAL)
         self.assertTrue(any('不能接入规则' in e for e in display.validate(document)))
 
     def test_global_uses_actual_names_and_rejects_ambiguous_or_missing_sources(self):
@@ -107,7 +107,7 @@ class FlClashDisplayTests(unittest.TestCase):
         broken['rules'].append('DOMAIN,example.com,' + display.INSPECT)
         self.assertTrue(any('业务规则' in e for e in display.validate(broken)))
         broken = copy.deepcopy(document)
-        next(g for g in broken['proxy-groups'] if g['name'] == 'AI')['proxies'].append(display.INSPECT)
+        next(g for g in broken['proxy-groups'] if g['name'] == '海外AI/中转站')['proxies'].append(display.INSPECT)
         self.assertTrue(any('业务候选' in e for e in display.validate(broken)))
         removed = next(iter(document['proxy-providers']))
         # 源文本的 provider 名变化应补齐新组并移除旧管理组，业务不参与重建。

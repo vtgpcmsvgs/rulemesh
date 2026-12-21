@@ -43,7 +43,7 @@ class ChatDirectTests(unittest.TestCase):
         self.assertEqual(chat.check(path, text.splitlines()), [])
         direct = "  - RULE-SET,direct_wechat_qq,DIRECT\n"
         for changed in (text.replace(direct, direct.replace("DIRECT", "GLOBAL")),
-                        text.replace(direct, "").replace("  - RULE-SET,us_ai,AI", "  - RULE-SET,us_ai,AI\n" + direct.rstrip()),
+                        text.replace(direct, "").replace("  - RULE-SET,us_ai,海外AI/中转站", "  - RULE-SET,us_ai,海外AI/中转站\n" + direct.rstrip()),
                         text.replace("direct/wechat_qq_direct.yaml", "direct/unknown.yaml"),
                         text.replace('    - "+.qq.com"\n', "")):
             with self.subTest(change=len(changed)):

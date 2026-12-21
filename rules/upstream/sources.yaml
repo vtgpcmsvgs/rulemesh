@@ -138,11 +138,22 @@ sources:
         - repo: Loyalsoldier/surge-rules
           note: 负责 gfw.txt 与 tld-not-cn.txt 主体
 
+    notion.list:
+      preferred:
+        - repo: self
+          note: Notion 官方域名族、历史 notion.so 与品牌兜底；统一使用节点选择，早于 Google 广谱
+        - repo: Notion Help
+          note: 参考 Notion IP addresses & domains to allowlist 的当前官方域名清单
+    user_priority.list:
+      preferred:
+        - repo: self
+          note: 用户指定 GoDaddy 优先代理，绑定节点选择；尊嘉只在香港券商统一入口维护
+
   region:
     multi/ai_relay.list:
       preferred:
         - repo: self
-          note: 用户指定、公开评测及截图核实的第三方中转/聚合网关，统一绑定全地区自动选择；共享母域使用精确主机，不使用关键词或共享云根域
+          note: 用户指定、公开评测及截图核实的第三方中转/聚合网关，统一绑定海外AI/中转站；共享母域使用精确主机，不使用关键词或共享云根域
         - repo: Help AIO AI 中转站评测
           note: 2026-10-10 公开排行榜列出的 22 个站点，仅提取官网主域并去除注册链接参数
         - repo: farion1231/cc-switch
@@ -154,13 +165,13 @@ sources:
     multi/payment_crypto.list:
       preferred:
         - repo: self
-          note: 用户指定的 Infini/Stripe 与主流支付、加密支付服务主域，统一绑定全地区自动选择；不使用关键词泛匹配
+          note: 用户指定的 Infini/Stripe 与主流支付、加密支付服务主域，统一绑定节点选择；不使用关键词泛匹配
         - repo: official payment provider websites
           note: 仅收录支付网关、加密支付和法币入金服务的官方主域，维护时先核对归属再更新
     multi/residential_proxy.list:
       preferred:
         - repo: self
-          note: 用户指定的住宅代理服务与公开基准中的住宅/ISP 代理主域，统一绑定全地区自动选择；不使用关键词泛匹配
+          note: 用户指定的住宅代理服务与公开基准中的住宅/ISP 代理主域，统一绑定节点选择；不使用关键词泛匹配
         - repo: AIMultiple residential proxy benchmark
           note: 交叉核对公开住宅代理基准中的 Bright Data、Decodo、Oxylabs、DataImpulse、NodeMaven、Byteful、SOAX 与 Infatica；Webshare 网站保留
         - repo: official residential proxy provider websites
@@ -187,20 +198,10 @@ sources:
       preferred:
         - repo: self
           note: 仅供安卓 FlClash 私有配置使用，承接实机观测到的云锋有鱼、腾达（Gigamoney）/投资助手、致富、艾德、老虎基础设施与卓锐后端，不接入工作白名单或通用 hk_brokers
-    hk/hk_user_priority.list:
-      preferred:
-        - repo: self
-          note: 用户指定的香港优先业务，承接 GoDaddy 与尊嘉证券 ZVsthk 关键词，不扩大为通用券商或注册商规则
     hk/personal_priority_hk.list:
       preferred:
         - repo: self
           note: 只供 Personal 配置使用，承接 doubleclick.net、xygj.pro 的优先代理；新华三改由 cn_services_direct 直连
-    hk/notion_hk.list:
-      preferred:
-        - repo: self
-          note: Notion 官方域名族、历史 notion.so 与品牌兜底；Mihomo 专用业务测速，Surge 全地区 smart，均早于 Google 广谱
-        - repo: Notion Help
-          note: 参考 Notion IP addresses & domains to allowlist 的当前官方域名清单
     hk/hk_securities_aggressive.list:
       preferred:
         - repo: self
@@ -260,7 +261,7 @@ sources:
     us/microsoft_store_us.list:
       preferred:
         - repo: self
-          note: 七份配置的 Microsoft Store 美国专项，先于通用 Microsoft；Personal 先于 Outlook，工作与 FlClash 保留更新拒绝优先
+          note: Microsoft Store 跟随 Microsoft 当前选择，先于通用 Microsoft；Personal 先于 Outlook，工作与 FlClash 保留更新拒绝优先
         - repo: Microsoft Learn
           note: 参考 Windows connection endpoints、Intune Store API 与 Delivery Optimization 官方端点清单
     us/macos_update_us.list:

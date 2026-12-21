@@ -47,7 +47,7 @@ class TaskAcceptanceTests(unittest.TestCase):
         import base64
         def sample(connections):
             return 'RM_CONN '+base64.b64encode(json.dumps({'connections':connections}).encode()).decode()+'\n'
-        connection={'id':'fixture','metadata':{'host':'chatgpt.com'},'chains':['AI',EXITS[0]],'download':100}
+        connection={'id':'fixture','metadata':{'host':'chatgpt.com'},'chains':['海外AI/中转站',EXITS[0]],'download':100}
         raw=sample([])+sample([connection])+sample([])+'RM_TRACE_CODE=0\nloc=US\n'
         self.assertEqual(trace_evidence(raw,{},EXITS[0]),(0,True))
         self.assertEqual(trace_evidence(raw,{'fixture':100},EXITS[0]),(0,False))
@@ -146,9 +146,9 @@ class TaskAcceptanceTests(unittest.TestCase):
                 return {'/configs': {'mode': 'rule', 'find-process-mode': 'always', 'allow-lan': False},
                         '/proxies': {'proxies': {'Google': {'now': 'HK'},
                                                 'HK': {'type': 'Selector', 'all': ['fixture']},
-                                                'AI': {'now': '美国-fixture'}}},
+                                                '海外AI/中转站': {'now': '美国-fixture'}}},
                         '/rules': {'rules': [{'type': 'RuleSet', 'payload': p, 'proxy': g}
-                                            for p, g in [('hk_google', 'Google'), ('us_ai', 'AI')]]},
+                                            for p, g in [('hk_google', 'Google'), ('us_ai', '海外AI/中转站')]]},
                         '/providers/proxies': {'providers': {}},
                         '/connections': {'connections': []}}.get(path, {'Status': 0})
             def close(self): pass
@@ -177,7 +177,7 @@ class TaskAcceptanceTests(unittest.TestCase):
         row = {'id': 'fixture', 'download': 100, 'chains': ['HK', 'Google'], 'metadata': {'host': 'dns.google'}}
         self.assertTrue(dns_evidence([], [row], 'Google', 'HK'))
         self.assertFalse(dns_evidence([row], [row], 'Google', 'HK'))
-        self.assertFalse(dns_evidence([], [row], 'AI', 'US'))
+        self.assertFalse(dns_evidence([], [row], '海外AI/中转站', 'US'))
         row['chains'].append('DIRECT')
         self.assertFalse(dns_evidence([], [row], 'Google', 'HK'))
 

@@ -96,8 +96,8 @@ dns:
   # AI 专用 DoH 显式指定美国组；节点域名独立直连解析，避免循环依赖。
   nameserver-policy:
     "rule-set:us_ai":
-      - "https://cloudflare-dns.com/dns-query#AI"
-      - "https://dns.google/dns-query#AI"
+      - "https://cloudflare-dns.com/dns-query#海外AI/中转站"
+      - "https://dns.google/dns-query#海外AI/中转站"
   fake-ip-filter:
     - "+.qq.com"
     - "+.imqq.com"
@@ -211,7 +211,7 @@ proxy-groups:
       - "🇸🇬 新加坡-自动选择"
       - "🇺🇸 美国-自动选择"
 
-  - name: "YouTube"
+  - name: "国际流媒体"
     type: select
     hidden: false
     proxies:
@@ -233,7 +233,7 @@ proxy-groups:
       - "🇸🇬 新加坡-自动选择"
       - "🇺🇸 美国-自动选择"
 
-  - name: "AI"
+  - name: "海外AI/中转站"
     type: url-test
     hidden: false
     url: "https://www.google.com/generate_204"
@@ -420,7 +420,7 @@ proxy-groups:
     interval: 300
     tolerance: 100
     timeout: 5000
-    lazy: false
+    lazy: true
     use:
       - provider_a
       - provider_b
@@ -701,21 +701,21 @@ rule-providers:
     interval: 86400
     proxy: "♻️ 自动选择"
 
-  hk_notion:
+  proxy_notion:
     type: http
     behavior: classical
     format: yaml
-    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/hk/notion_hk.yaml"
-    path: ./ruleset/region/hk/notion_hk.yaml
+    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/proxy/notion.yaml"
+    path: ./ruleset/proxy/notion.yaml
     interval: 86400
     proxy: "♻️ 自动选择"
 
-  hk_user_priority:
+  proxy_user_priority:
     type: http
     behavior: classical
     format: yaml
-    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/hk/hk_user_priority.yaml"
-    path: ./ruleset/region/hk/hk_user_priority.yaml
+    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/proxy/user_priority.yaml"
+    path: ./ruleset/proxy/user_priority.yaml
     interval: 86400
     proxy: "♻️ 自动选择"
 
@@ -885,29 +885,29 @@ rules:
   # AI 美国、Crypto 台湾；已登记日本入口与香港券商保留地区，其余代理自动择优。
 # RuleMesh 微信与 QQ 强制直连：2026-12-21
   - RULE-SET,direct_wechat_qq,DIRECT
-  - RULE-SET,us_ai,AI
+  - RULE-SET,us_ai,海外AI/中转站
 
   - RULE-SET,direct_cn_services,DIRECT
   # 第三方中转/模型网关含 OpenRouter、EasyAPI、CCAPI 及 CC Switch 赞助页核实的官网/API/备用入口；默认国内 DNS，分类见 docs/ai-relay-classification.md。
-  - RULE-SET,multi_ai_relay,♻️ 自动选择
-  - RULE-SET,multi_payment_crypto,♻️ 自动选择
+  - RULE-SET,multi_ai_relay,海外AI/中转站
+  - RULE-SET,multi_payment_crypto,🚀 节点选择
   # 住宅代理与 Webshare 网站保留；购买的代理 IP 和链式拨号另行处理。
-  - RULE-SET,multi_residential_proxy,♻️ 自动选择
+  - RULE-SET,multi_residential_proxy,🚀 节点选择
   - RULE-SET,direct_ai_cn,DIRECT
   - RULE-SET,direct_bytedance,DIRECT
   - RULE-SET,direct_cn_social,DIRECT
   - RULE-SET,jp_domains,🇯🇵 日本-自动选择
   - RULE-SET,tw_crypto,Crypto
   - RULE-SET,hk_securities,香港券商
-  - RULE-SET,hk_user_priority,🇭🇰 香港-自动选择
+  - RULE-SET,proxy_user_priority,🚀 节点选择
   - RULE-SET,hk_wps_kdocs,DIRECT
-  - RULE-SET,hk_notion,🇭🇰 香港-自动选择
+  - RULE-SET,proxy_notion,🚀 节点选择
   - RULE-SET,proxy_twitter,Twitter
-  - RULE-SET,proxy_youtube,YouTube
+  - RULE-SET,proxy_youtube,国际流媒体
   - RULE-SET,hk_google,Google
   - RULE-SET,direct_apple,Apple
   - RULE-SET,hk_personal_priority,♻️ 自动选择
-  - RULE-SET,us_microsoft_store,🇺🇸 美国-自动选择
+  - RULE-SET,us_microsoft_store,Microsoft
   - RULE-SET,direct_outlook,DIRECT
   - DOMAIN-SUFFIX,yikaiying.com,DIRECT
   - RULE-SET,reject_adblock,REJECT
@@ -915,9 +915,9 @@ rules:
   - RULE-SET,us_microsoft,Microsoft
   - RULE-SET,us_macos_update,Apple
   - RULE-SET,hk_telegram,Telegram
-  - RULE-SET,hk_global_media,♻️ 自动选择
+  - RULE-SET,hk_global_media,国际流媒体
   - RULE-SET,direct_github_ssh,DIRECT
-  - RULE-SET,proxy_general,♻️ 自动选择
+  - RULE-SET,proxy_general,🚀 节点选择
   - RULE-SET,proxy_overseas_dns_ipv4,♻️ 自动选择,no-resolve
   - DOMAIN,localhost,DIRECT
   - DOMAIN-SUFFIX,local,DIRECT
@@ -945,7 +945,7 @@ rules:
   - RULE-SET,direct_netease,DIRECT
   - RULE-SET,direct_bilibili,DIRECT
   - RULE-SET,direct_cn,DIRECT
-  - RULE-SET,proxy_gfw,♻️ 自动选择
+  - RULE-SET,proxy_gfw,🚀 节点选择
   - MATCH,DIRECT
 
 # 归并约定：Google Play 复用 hk_google；AI DNS 用上述 DoH 美国代理参数。

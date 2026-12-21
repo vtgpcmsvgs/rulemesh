@@ -1,4 +1,4 @@
-"""防止模板正常、私人配置却遗漏 Notion 香港入口。"""
+"""防止模板正常、私人配置却遗漏 Notion 节点选择入口。"""
 from pathlib import Path
 import sys
 import unittest
@@ -31,17 +31,17 @@ class NotionRoutingTests(unittest.TestCase):
     def test_missing_duplicate_late_or_direct_rule_is_rejected(self):
         for client in ("surge", "mihomo"):
             path, lines, auto = self.fixture(client)
-            index = next(i for i, s in enumerate(lines) if "RULE-SET," in s and ("notion_hk.list," in s or "RULE-SET,hk_notion," in s))
+            index = next(i for i, s in enumerate(lines) if "RULE-SET," in s and ("proxy/notion.list," in s or "RULE-SET,proxy_notion," in s))
             line = lines[index]
             for changed in (lines[:index]+lines[index+1:], lines+[line],
                             lines[:index]+lines[index+1:]+[line],
                             lines[:index]+[line.rsplit(",",1)[0]+",DIRECT"]+lines[index+1:]):
                 self.assertTrue(notion.check(path, changed, auto))
 
-    def test_hong_kong_group_is_required_and_legacy_group_is_rejected(self):
+    def test_node_selector_is_required_and_legacy_group_is_rejected(self):
         path, lines, auto = self.fixture()
-        self.assertEqual(notion.target(lines), notion.HK_GROUP)
-        changed = [line.replace(notion.HK_GROUP, auto, 1) if "RULE-SET,hk_notion," in line else line for line in lines]
+        self.assertEqual(notion.target(lines), notion.SELECTOR)
+        changed = [line.replace(notion.SELECTOR, auto, 1) if "RULE-SET,proxy_notion," in line else line for line in lines]
         self.assertTrue(notion.check(path, changed, auto))
         legacy = lines.copy()
         insert = next(i for i, s in enumerate(legacy) if s.startswith('  - name: "🇭🇰 香港-自动选择"'))
@@ -61,10 +61,10 @@ class NotionRoutingTests(unittest.TestCase):
         for domain in ("notion.com", "app.notion.com", "api.notion.com", "broker-guide.notion.site",
                        "img.notionusercontent.com", "secure.notion-static.com", "www.notion.so", "msgstore.www.notion.so"):
             for network in ("tcp", "udp"):
-                self.assertEqual(common.route(lines,domain,"browser",network),(notion.HK_GROUP,"hk_notion"))
+                self.assertEqual(common.route(lines,domain,"browser",network),(notion.SELECTOR,"proxy_notion"))
         shadowed=lines.copy()
-        shadowed.insert(next(i for i,s in enumerate(lines) if s.startswith('  - RULE-SET,hk_notion,')), '  - DOMAIN-SUFFIX,notion.site,DIRECT')
-        self.assertNotEqual(common.route(shadowed,'broker-guide.notion.site','browser')[0], notion.HK_GROUP)
+        shadowed.insert(next(i for i,s in enumerate(lines) if s.startswith('  - RULE-SET,proxy_notion,')), '  - DOMAIN-SUFFIX,notion.site,DIRECT')
+        self.assertNotEqual(common.route(shadowed,'broker-guide.notion.site','browser')[0], notion.SELECTOR)
 
     def test_work_whitelist_does_not_gain_notion(self):
         _, lines, auto = self.fixture("surge")

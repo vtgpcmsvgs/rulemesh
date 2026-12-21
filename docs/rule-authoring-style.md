@@ -276,3 +276,7 @@ Notion 旧地区路径仅兼容：域名范围维持官方域名族与已授权�
 2026-09-25 新增 proxy/youtube：当上游清单混入其他产品的下载 CDN 或共享 IP 时，应审核提取专用域名，不能因名称相同就整包 INCLUDE。YouTube 使用专用域名加原品牌兜底；gvt1/gvt2、ggpht 和共享地址仍由 Google 承接。正例与共享资源负例一起检查，google_hk 保留旧覆盖兼容。新业务入口须同步七份配置的调用、DNS 依赖和策略组，明确工作白名单边界，见 [重构说明](service-groups-refactor.md)。
 
 香港券商聚合示例：统一 `region/hk/hk_securities` 先 INCLUDE 既有券商主体，再补香港优先兼容规则中的券商品牌兜底；不能为减少 INCLUDE 数量而整包引入含非券商业务的混合文件。客户端统一入口必须前置于兼容项，保留旧规则资产。
+
+## 通用代理业务命名
+
+2026-12-21 起，Notion 与用户优先代理使用 `rules/proxy/notion.list`、`rules/proxy/user_priority.list`，不以旧香港出口命名。迁移源路径时分别同步上游分类键、merge target、客户端 provider、产物引用与回归夹具；尊嘉只在香港券商统一源维护。

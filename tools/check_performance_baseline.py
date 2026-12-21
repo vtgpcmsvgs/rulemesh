@@ -41,22 +41,21 @@ def check_airport_groups(lines: list[str]) -> list[str]:
             included = [item.strip() for item in dns._scalar(match.group(1)).split(",")]
             if not all(name in all_groups for name in included):
                 owner = line.split("=", 1)[0].strip()
-                if owner in {"Google", "YouTube", "AI", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商"}:
+                if owner in {"Google", "国际流媒体", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商"}:
                     continue
                 return ["include-other-group 存在未定义的策略组引用。"]
     return []
 REGIONAL = {
     "region/hk/hk_securities": "hk",
     "region/tw/crypto_tw": "tw", "region/jp/domains_to_jp": "jp",
-    "region/hk/hk_brokers": "hk", "region/hk/hk_user_priority": "hk",
+    "region/hk/hk_brokers": "hk",
     "region/hk/hk_securities_aggressive": "hk",
     "region/hk/android_brokers_aggressive": "hk",
-    "region/us/microsoft_store_us": "us",
 }
 PROVIDER_IDS = {
     "hk_securities": "region/hk/hk_securities",
     "tw_crypto": "region/tw/crypto_tw", "jp_domains": "region/jp/domains_to_jp",
-    "hk_brokers": "region/hk/hk_brokers", "hk_user_priority": "region/hk/hk_user_priority",
+    "hk_brokers": "region/hk/hk_brokers", "proxy_user_priority": "proxy/user_priority",
     "hk_securities_aggressive": "region/hk/hk_securities_aggressive",
     "android_brokers_aggressive": "region/hk/android_brokers_aggressive",
     "hk_wps_kdocs": "region/hk/wps_kdocs", "us_microsoft_store": "region/us/microsoft_store_us",
@@ -148,7 +147,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
     if business:
         errors.extend(service.check(path, lines, groups, rules, auto))
     errors.extend(notion.check(path, lines, auto))
-    notion_target = notion.target(lines) if not surge else notion.HK_GROUP
+    notion_target = notion.target(lines) if not surge else notion.SELECTOR
     android_broker_target = android.broker_target([parts for _, parts in rules]) if android_repair else ""
     if android_repair and android_broker_target:
         require(
@@ -204,7 +203,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
         if identifier.startswith("region/") and identifier != "region/us/microsoft_store_us":
             require(position < selected["google"][0][0], "地区必需入口必须早于 Google 完整 IP 地址空间。")
     broker_key = "region/hk/hk_securities" if business else "region/hk/hk_brokers"
-    require(all(key in fixed_positions for key in ("region/tw/crypto_tw", "region/jp/domains_to_jp", broker_key, "region/us/microsoft_store_us")), "缺少 Crypto、日本、券商或 Store 美国专项规则。")
+    require(all(key in fixed_positions for key in ("region/tw/crypto_tw", "region/jp/domains_to_jp", broker_key)), "缺少 Crypto、日本或券商专项规则。")
     for key in ("douyin", "social", "wps"):
         position, parts = selected[key][0]
         require(parts[2] == "DIRECT", f"{key} 必须直连。")
@@ -227,7 +226,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
                     expected_target = check_desktop_upstream.SELECTOR
                 elif is_ai or is_ai_dns:
                     expected_target = us
-                elif parts[:2] == (["RULE-SET", "hk_notion"] if not surge else ["RULE-SET", BASE + "surge/rules/region/hk/notion_hk.list"]):
+                elif parts[:2] == (["RULE-SET", "proxy_notion"] if not surge else ["RULE-SET", BASE + "surge/rules/proxy/notion.list"]):
                     expected_target = notion_target
                 elif business and service.expected_service(parts, surge):
                     expected_target = service.expected_service(parts, surge)
@@ -251,7 +250,8 @@ def check(path: Path, lines: list[str]) -> list[str]:
     else:
         tail = [parts for _, parts in rules][-3:]
         expected = [BASE + 'surge/rules/direct/cn_direct_light.list', BASE + 'surge/rules/proxy/gfw_precise.list'] if surge else ['direct_cn', 'proxy_gfw']
-        require(len(tail) == 3 and all(tail[i][:2] == ['RULE-SET', expected[i]] for i in range(2)) and tail[0][2] == 'DIRECT' and tail[1][2] == auto, '精简直连表、精确代理表、DIRECT 兜底必须相邻且位于末尾。')
+        tail_proxy = "🚀 节点选择" if business else auto
+        require(len(tail) == 3 and all(tail[i][:2] == ['RULE-SET', expected[i]] for i in range(2)) and tail[0][2] == 'DIRECT' and tail[1][2] == tail_proxy, '精简直连表、精确代理表、DIRECT 兜底必须相邻且位于末尾。')
         if not surge:
             for key, file in zip(expected, ('direct/cn_direct_light', 'proxy/gfw_precise')):
                 require(key in providers and providers[key][1] == BASE + 'mihomo/classical/' + file + '.yaml', '精简兜底 provider 必须引用配套产物。')
@@ -337,8 +337,8 @@ def check(path: Path, lines: list[str]) -> list[str]:
                     # Plain/single-quoted YAML keeps one regex backslash; the
                     # legacy text contract stores the double-quoted spelling.
                     or groups[name].filter_text == chain.front_region_filter("us")
-                    or name in {"AI", "Microsoft"}
-                    or any(name.startswith(prefix + "-") for prefix in ("AI", "Microsoft"))
+                    or name in {"海外AI/中转站", "Microsoft"}
+                    or any(name.startswith(prefix + "-") for prefix in ("海外AI/中转站", "Microsoft"))
                 )
                 require(group.tolerance == ("100" if is_us else "50"), "全地区/美国组切换容差应为 50/100。")
         # 只检查字段和值，不在错误中输出机场标识、订阅地址或 header。

@@ -15,9 +15,9 @@ def document():
     pattern = next(iter(region_filters('us', False))).replace('\\\\', '\\')
     children = [airport.child_name(n) for n in providers]
     return {'proxy-providers': providers, 'proxy-groups': [
-        {'name': 'AI', 'type': 'select', 'proxies': children},
+        {'name': '海外AI/中转站', 'type': 'select', 'proxies': children},
         {'name': 'Microsoft', 'type': 'select', 'proxies': [*children, 'DIRECT']},
-        {'name': airport.US_GROUP, 'type': 'url-test', 'use': list(providers), 'filter': pattern, 'lazy': False},
+        {'name': airport.US_GROUP, 'type': 'url-test', 'use': list(providers), 'filter': pattern, 'lazy': True},
         *[{'name': airport.child_name(n), 'type': 'url-test', 'use': [n], 'filter': pattern,
            'interval': 300, 'tolerance': 100, 'lazy': False, 'exclude-filter': '套餐'} for n in providers]]}
 
@@ -48,19 +48,19 @@ class UsAirportTests(unittest.TestCase):
             self.assertNotIn('fixture-secret', str(errors))
 
     def test_wrong_source_region_and_cycle_are_rejected(self):
-        for field, value in [('use', ['724', 'diidao']), ('filter', '.*'), ('proxies', ['AI']),
+        for field, value in [('use', ['724', 'diidao']), ('filter', '.*'), ('proxies', ['海外AI/中转站']),
                              ('interval', 600), ('tolerance', 50), ('lazy', True),
                              ('dialer-proxy', 'fixture')]:
             bad = copy.deepcopy(document()); bad['proxy-groups'][-1][field] = value
             self.assertTrue(airport.validate(self.path, lines(bad)))
-        bad = document(); bad['proxy-groups'][2]['lazy'] = True
+        bad = document(); bad['proxy-groups'][2]['lazy'] = False
         self.assertTrue(airport.validate(self.path, lines(bad)))
         self.assertTrue(airport.validate(self.path, lines(document())[1:]))
 
     def test_device_uses_real_provider_nodes_and_wifi(self):
         from collect_android_acceptance import airport_runtime, wifi_vpn_observed
         expected = {'us_children': {'美国-724': '724'}, 'us_filter': r'(?i)美国|US'}
-        proxies = {'AI': {'type': 'Selector', 'all': ['美国-724'], 'now': '美国-724'},
+        proxies = {'海外AI/中转站': {'type': 'Selector', 'all': ['美国-724'], 'now': '美国-724'},
                    '美国-724': {'type': 'URLTest', 'all': ['fixture US'], 'now': 'fixture US'}}
         providers = {'724': {'proxies': [{'name': 'fixture US'}]}}
         self.assertTrue(all(airport_runtime(proxies, providers, expected).values()))

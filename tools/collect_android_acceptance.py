@@ -140,7 +140,7 @@ def public_address(value):
 def front_runtime(proxies, providers):
     """六地区入口须逐个匹配真实 provider 节点与地区标签；不输出节点名。"""
     front = proxies.get(FRONT, {})
-    forbidden = {FRONT, LEGACY_FRONT, *FRONT_GROUPS, REGION, HK_REGION, *EXITS, 'DIRECT', 'REJECT', 'AI', 'Google', 'Microsoft'}
+    forbidden = {FRONT, LEGACY_FRONT, *FRONT_GROUPS, REGION, HK_REGION, *EXITS, 'DIRECT', 'REJECT', '海外AI/中转站', 'Google', 'Microsoft'}
     airport_nodes = {node.get('name') for provider in providers.values() for node in provider.get('proxies', [])}
     checks = {
         'front_manual_selector': front.get('type') == 'Selector',
@@ -165,7 +165,7 @@ def quarantine_runtime(providers, quarantine):
             for name, blocked in quarantine.items()))
 
 
-def trace_evidence(raw, previous, name, hostname="chatgpt.com", required_groups=("AI",)):
+def trace_evidence(raw, previous, name, hostname="chatgpt.com", required_groups=("海外AI/中转站",)):
     """快连接结束后会消失；仅使用请求进行中的新返回字节作为链路证据。"""
     observed = False
     for encoded in re.findall(r'(?m)^RM_CONN ([A-Za-z0-9+/=]+)$', raw):
@@ -184,7 +184,7 @@ def trace_evidence(raw, previous, name, hostname="chatgpt.com", required_groups=
     return int(codes[0]), observed
 
 
-def trace_probe(device, controller, previous, name, url="https://chatgpt.com/cdn-cgi/trace", required_groups=("AI",)):
+def trace_probe(device, controller, previous, name, url="https://chatgpt.com/cdn-cgi/trace", required_groups=("海外AI/中转站",)):
     # 在手机内并行观察、在单个 USB shell 会话内顺序交付；不落盘原始连接或出口 IP。
     query = ('curl --noproxy "*" --silent --max-time 2 -H ' +
              shlex.quote('Authorization: Bearer ' + controller['secret']) + ' ' +
@@ -225,7 +225,7 @@ def exit_evidence(raw, code, observed, name, expected):
 def selection_snapshot(proxies):
     # LoadBalance 无 now/fixed，也不实现 SelectAble。只读观测，不 PUT/DELETE 负载均衡组。
     return {name: {key: proxies.get(name, {}).get(key) for key in ('type', 'all', 'now', 'fixed')}
-            for name in (REGION, HK_REGION, FRONT, 'AI', 'Google')}
+            for name in (REGION, HK_REGION, FRONT, '海外AI/中转站', 'Google')}
 
 
 def regional_probes(device, controller, get, expected):
@@ -236,7 +236,7 @@ def regional_probes(device, controller, get, expected):
     # 采用实际 AI / Notion 业务路径观测自然哈希分配；不能为验收修改路由或伪造选中状态。
     for region, targets in TRACE_TARGETS.items():
         names = US_EXITS if region == 'US' else HK_EXITS
-        required = ('AI', REGION) if region == 'US' else (HK_REGION,)
+        required = ('海外AI/中转站', REGION) if region == 'US' else (HK_REGION,)
         for url in targets:
             if all(rows[name]['passed'] for name in names):
                 break
@@ -272,7 +272,7 @@ def wifi_vpn_observed(raw, owner_uid):
 def airport_runtime(proxies, providers, expected):
     """各美国子组只能使用本机场的美国节点，不得混入业务组或链式出口。"""
     mapping = expected['us_children']
-    ai = proxies.get('AI', {})
+    ai = proxies.get('海外AI/中转站', {})
     checks = {'ai_airport_choices': ai.get('type') == 'Selector' and ai.get('all') == list(mapping)
               and ai.get('now') in mapping,
               'no_chain_groups': not any(name.startswith(('RM-US-', 'RM-HK-', '前置-'))
@@ -290,11 +290,11 @@ def airport_runtime(proxies, providers, expected):
 def airport_region_probe(device, controller, get, expected):
     """观测当前 AI 美国机场出口；只验证地区与真实业务链，不固定 IP。"""
     proxies = get('/proxies')['proxies']
-    child = proxies.get('AI', {}).get('now')
+    child = proxies.get('海外AI/中转站', {}).get('now')
     leaf = proxies.get(child, {}).get('now')
     if child not in expected['us_children'] or not leaf:
         return [{'exit': 1, 'region': 'US', 'passed': False, 'state': 'missing_airport_selection'}]
-    required = ('AI', child)
+    required = ('海外AI/中转站', child)
     latest = {'exit': 1, 'region': 'US', 'passed': False, 'state': 'not_observed'}
     for url in TRACE_TARGETS['US']:
         previous = {c.get('id'): c.get('download', 0) for c in get('/connections').get('connections', [])}
@@ -342,9 +342,9 @@ def collect(settings, expected):
             **front_runtime(proxies, provider_data),
             'us_load_balance_candidates': proxies.get(REGION, {}).get('all') == list(US_EXITS)
                 and proxies.get(REGION, {}).get('type') == 'LoadBalance',
-            'ai_uses_us_chain': proxies.get('AI', {}).get('now') == REGION,
+            'ai_uses_us_chain': proxies.get('海外AI/中转站', {}).get('now') == REGION,
             'google_rule': sum(r.get('type') == 'RuleSet' and r.get('payload') == 'hk_google' and r.get('proxy') == 'Google' for r in rules) == 1,
-            'ai_rule': sum(r.get('type') == 'RuleSet' and r.get('payload') == 'us_ai' and r.get('proxy') == 'AI' for r in rules) == 1,
+            'ai_rule': sum(r.get('type') == 'RuleSet' and r.get('payload') == 'us_ai' and r.get('proxy') == '海外AI/中转站' for r in rules) == 1,
         }
         if expected.get('routing_mode') == 'airport-direct':
             result['runtime'] = {k: v for k, v in result['runtime'].items()
@@ -382,9 +382,9 @@ def collect(settings, expected):
             get('/dns/query?name=rm-' + uuid.uuid4().hex + '.' + domain + '&type=A')
             statuses.append(get('/dns/query?name=' + domain + '&type=A').get('Status') == 0)
         after = get('/connections').get('connections', [])
-        ai_leaf = proxies.get('AI', {}).get('now') if expected.get('routing_mode') == 'airport-direct' else REGION
+        ai_leaf = proxies.get('海外AI/中转站', {}).get('now') if expected.get('routing_mode') == 'airport-direct' else REGION
         result['dns'] = {'queries_succeeded': all(statuses), 'google_hk_doh_observed': dns_evidence(before, after, 'Google', hk),
-                         'ai_us_doh_observed': dns_evidence(before, after, 'AI', ai_leaf)}
+                         'ai_us_doh_observed': dns_evidence(before, after, '海外AI/中转站', ai_leaf)}
         result['stage'] = 'regional_exits'
         saved = selection_snapshot(proxies)
         result['regional_exits'] = regional_probes(device, controller, get, expected)

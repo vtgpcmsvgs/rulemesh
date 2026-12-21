@@ -3,10 +3,10 @@ from pathlib import Path
 import re
 
 MARKER = "# RuleMesh 业务策略组：2026-09-25"
-SERVICES = ("Google", "YouTube", "Twitter", "AI", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商")
-FIXED = {"AI": "us", "Crypto": "tw", "Microsoft": "us", "香港券商": "hk"}
-MANUAL = ("Google", "YouTube", "Twitter", "Telegram", "Microsoft", "Apple")
-MANUAL_FIXED_SERVICES = frozenset({"AI", "Crypto", "香港券商"})
+SERVICES = ("Google", "国际流媒体", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商")
+FIXED = {"海外AI/中转站": "us", "Crypto": "tw", "Microsoft": "us", "香港券商": "hk"}
+MANUAL = ("Google", "国际流媒体", "Twitter", "Telegram", "Microsoft", "Apple")
+MANUAL_FIXED_SERVICES = frozenset({"海外AI/中转站", "Crypto", "香港券商"})
 MANUAL_FIXED_PROFILES = frozenset({
     "rulemesh-clashmi-ios.yaml",
     "rulemesh-flclash-desktop.yaml",
@@ -18,12 +18,21 @@ REGIONS = {"🇭🇰 香港-自动选择": "hk", "🇨🇳 台湾-自动选择":
            "🇸🇬 新加坡-自动选择": "sg", "🇺🇸 美国-自动选择": "us"}
 ROUTES = {
     "region/hk/hk_securities": "香港券商",
-    "region/us/ai_us": "AI", "region/us/ai_dns_us": "AI",
-    "region/hk/google_hk": "Google", "proxy/youtube": "YouTube",
+    "region/us/ai_us": "海外AI/中转站", "region/us/ai_dns_us": "海外AI/中转站",
+    "region/hk/google_hk": "Google", "proxy/youtube": "国际流媒体",
     "proxy/twitter": "Twitter",
     "region/hk/telegram": "Telegram", "region/tw/crypto_tw": "Crypto",
     "region/us/microsoft_us": "Microsoft", "direct/apple_direct": "Apple",
     "region/us/macos_update_us": "Apple",
+    "region/multi/ai_relay": "海外AI/中转站",
+    "region/us/microsoft_store_us": "Microsoft",
+    "region/hk/global_media": "国际流媒体",
+    "region/multi/payment_crypto": "🚀 节点选择",
+    "region/multi/residential_proxy": "🚀 节点选择",
+    "proxy/notion": "🚀 节点选择",
+    "proxy/user_priority": "🚀 节点选择",
+    "proxy/general_proxy": "🚀 节点选择",
+    "proxy/gfw_precise": "🚀 节点选择",
 }
 IDS = {
     "hk_securities": "region/hk/hk_securities",
@@ -32,6 +41,12 @@ IDS = {
     "hk_telegram": "region/hk/telegram", "tw_crypto": "region/tw/crypto_tw",
     "us_microsoft": "region/us/microsoft_us", "direct_apple": "direct/apple_direct",
     "us_macos_update": "region/us/macos_update_us",
+    "multi_ai_relay": "region/multi/ai_relay",
+    "us_microsoft_store": "region/us/microsoft_store_us",
+    "multi_payment_crypto": "region/multi/payment_crypto",
+    "multi_residential_proxy": "region/multi/residential_proxy",
+    "proxy_notion": "proxy/notion", "proxy_user_priority": "proxy/user_priority",
+    "proxy_general": "proxy/general_proxy",
 }
 
 
@@ -71,6 +86,9 @@ def identifier(parts, surge):
 
 
 def expected_service(parts, surge):
+    # 私人配置保留 Raw 自举入口；它的优先命中不能绕过通用代理的节点选择。
+    if parts[:2] == ["DOMAIN", "raw.githubusercontent.com"]:
+        return "🚀 节点选择"
     return ROUTES.get(identifier(parts, surge))
 
 
@@ -104,6 +122,7 @@ def check(path: Path, lines, groups, rules, auto):
     definitions = ([parser._scalar(line.split("=", 1)[0]) for _, line in parser._active_surge_section(lines, "Proxy Group") if "=" in line]
                    if surge else [parser._scalar(line.split(":", 1)[1]) for line in lines if line.startswith("  - name:")])
     require(len(definitions) == len(set(definitions)), "策略组定义必须唯一，不能覆盖同名 provider 子组。")
+    require(not ({"AI", "YouTube"} & groups.keys()), "不得残留改名前的 AI 或 YouTube 策略组。")
     require(lines.count(MARKER) == 1, "业务策略组标记必须唯一。")
     # Surge smart 忽略嵌套组；include-other-group 展开节点，不保留子组候选。
     # 两份私人 Mihomo 的 AI、Crypto、香港券商手动选机场；Microsoft 在全部配置中手动选择。
@@ -191,8 +210,8 @@ def check(path: Path, lines, groups, rules, auto):
             else:
                 imported = [source(groups[n]) for n in group.included_members if n in groups]
                 require(set(imported) == expected_sources, "地区自动组必须显式导入全部机场来源并按地区过滤。")
-    if "AI" in groups and "Microsoft" in groups:
-        require(groups['AI'].members == [m for m in groups['Microsoft'].members if m != "DIRECT"], "AI 与 Microsoft 必须复用同一套美国-provider 子组。")
+    if "海外AI/中转站" in groups and "Microsoft" in groups:
+        require(groups['海外AI/中转站'].members == [m for m in groups['Microsoft'].members if m != "DIRECT"], "AI 与 Microsoft 必须复用同一套美国-provider 子组。")
     require(not any(n.startswith(tuple(s + '-' for s in FIXED)) for n in groups), "不得残留业务-provider 旧命名或重复美国组。")
     # 防止多行替换后重复保留原字段，被 YAML 的最后一个值悄悄覆盖。
     if not surge:
@@ -209,7 +228,7 @@ def check(path: Path, lines, groups, rules, auto):
         return group is None or all(acyclic(m, seen | {name}) for m in group.members if m in groups)
 
     require(all(acyclic(s, set()) for s in SERVICES), "业务策略组的候选引用存在循环。")
-    for name in ("Google", "YouTube", "Twitter", "Telegram"):
+    for name in ("Google", "国际流媒体", "Twitter", "Telegram"):
         # 普通 Google 默认香港；线路故障不能以改变用户要求的地区作为修复。
         expected_region = "hk"
         expected_target = next(n for n, region in REGIONS.items() if region == expected_region)
@@ -218,6 +237,8 @@ def check(path: Path, lines, groups, rules, auto):
     positions = {}
     twitter_fallbacks = []
     for pos, (_, parts) in enumerate(rules):
+        if parts[:2] == ["DOMAIN", "raw.githubusercontent.com"]:
+            require(len(parts) >= 3 and parts[2] == "🚀 节点选择", "GitHub Raw 自举入口必须跟随节点选择。")
         ident = identifier(parts, surge)
         if ident in {"region/hk/global_media", "proxy/gfw_precise", "proxy/gfw"}:
             twitter_fallbacks.append(pos)
@@ -226,11 +247,12 @@ def check(path: Path, lines, groups, rules, auto):
             positions.setdefault(ident, []).append(pos)
             require(parts[2] == expected, f"{expected} 规则必须接入对应可见业务组。")
     for ident in ROUTES:
-        if (not surge and ident == "region/us/ai_dns_us") or (work and ident == "direct/apple_direct"):
+        if ((not surge and ident == "region/us/ai_dns_us")
+                or (work and ident in {"direct/apple_direct", "proxy/notion", "proxy/gfw_precise"})):
             continue
         require(len(positions.get(ident, [])) == 1, f"业务入口 {ident} 必须唯一存在。")
     if positions.get("proxy/youtube") and positions.get("region/hk/google_hk"):
-        require(positions["proxy/youtube"][0] < positions["region/hk/google_hk"][0], "YouTube 必须早于 Google 广谱入口。")
+        require(positions["proxy/youtube"][0] < positions["region/hk/google_hk"][0], "国际流媒体必须早于 Google 广谱入口。")
     if positions.get("proxy/twitter"):
         later = twitter_fallbacks + positions.get("region/hk/google_hk", [])
         require(all(positions["proxy/twitter"][0] < pos for pos in later), "Twitter 必须早于 Google、国际媒体和 GFW 入口。")

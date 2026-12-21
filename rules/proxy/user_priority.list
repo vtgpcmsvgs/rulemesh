@@ -1,0 +1,9 @@
+# 用户指定的通用优先代理规则：仅承接 GoDaddy。
+# 维护边界：
+# 1) 本文件不承接券商、广谱金融或其他注册商域名；尊嘉只由香港券商统一入口维护。
+# 2) GoDaddy 使用官方主域后缀与关键词兜底。
+# 3) 客户端须在 Google 广谱、通用代理与最终兜底前调用，并绑定节点选择组。
+
+# GoDaddy 官方域名与品牌关键词。
+DOMAIN-SUFFIX,godaddy.com
+DOMAIN-KEYWORD,godaddy

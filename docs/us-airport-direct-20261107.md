@@ -6,7 +6,7 @@ AI 在 Mihomo/iOS 中使用 select，在 Surge 中继续使用 url-test；候选
 
 删除本地 SOCKS5 节点、单成员 load-balance、美国线路入口、六个地区接入组、dialer-proxy/underlying-proxy、专用 UDP 拒绝和 x-rulemesh-us-chain 登记。不得仅移除登记来绕过静态检查；六份私人配置必须通过机场方案闸门，链式模块只保留历史夹具兼容。
 
-本次出口例外保持：Crypto 台湾、香港券商香港、Google/YouTube/Telegram/Apple/Notion 的既有香港及六地区候选、日本精确入口、国内直连与工作最终 REJECT。DNS 继续默认国内、AI 跟随 AI、安卓 Google/YouTube 各自跟随业务组。
+本次出口例外保持：Crypto 台湾、香港券商香港、Google/国际流媒体/Telegram/Apple 的既有香港及六地区候选；Notion 跟随节点选择、日本精确入口、国内直连与工作最终 REJECT。DNS 继续默认国内、AI 跟随 AI、安卓 Google/YouTube 各自跟随业务组。
 
 手机保持用户指定的直连 Wi-Fi。导入后核对源字节、重启持久性、唯一 FlClash VPN 无系统 HTTP 代理、实际 AI 美国机场节点和新的连接返回字节、Google 普通首页/搜索与 DoH 出口。订阅下载、静态规则和设备验收分开；缺 Chrome、控制器或 Wi-Fi 证据必须标记未验收，不切移动网络掩盖失败。
 

@@ -86,11 +86,11 @@ class AndroidStabilityTests(unittest.TestCase):
         existing = yaml.safe_load(rows[0])['exclude-filter']
         replacement = '    exclude-filter: ' + json.dumps(existing + android.google_hk_exclusion(names), ensure_ascii=False)
         text = text[:start] + block.replace(rows[0], replacement) + text[end:]
-        for name in ("Google", "YouTube"):
+        for name in ("Google", "国际流媒体"):
             anchor = f'  - name: "{name}"\n    type: select\n    hidden: false\n'
             self.assertEqual(text.count(anchor), 1)
         policy = ''.join(f'    "rule-set:{key}":\n' + ''.join(f'      - "{url}#{outbound}"\n' for url in baseline.OVERSEAS)
-                         for key, outbound in (("proxy_youtube", "YouTube"), ("hk_google", "Google")))
+                         for key, outbound in (("proxy_youtube", "国际流媒体"), ("hk_google", "Google")))
         text = text.replace("  fake-ip-filter:\n", policy + "  fake-ip-filter:\n", 1)
         rules = ["RULE-SET,hk_google,Google"]
         rules += [f"PROCESS-NAME,{package},Google" for package in android.PACKAGES]
@@ -120,7 +120,7 @@ class AndroidStabilityTests(unittest.TestCase):
         path, text = self.fixture()
         groups = parser._parse_mihomo_groups(text.splitlines())
         self.assertEqual(service.REGIONS[service.default_target('Google', groups)], 'hk')
-        self.assertEqual(service.REGIONS[service.default_target('YouTube', groups)], 'hk')
+        self.assertEqual(service.REGIONS[service.default_target('国际流媒体', groups)], 'hk')
         self.assertEqual(set(groups['Google'].members), set(service.REGIONS))
         start = text.index('  - name: "Google"\n')
         end = text.index('  - name:', start + 1)
@@ -235,11 +235,11 @@ class AndroidStabilityTests(unittest.TestCase):
         start = policies.index('    "rule-set:hk_google":')
         changed = text.replace(policies, policies[start:] + policies[:start])
         self.assertTrue(android.check(path, changed.splitlines()))
-        for business in ("Google", "YouTube"):
+        for business in ("Google", "国际流媒体"):
             changed = text.replace("#" + business, "#DIRECT")
             self.assertNotEqual(changed, text)
             self.assertTrue(android.check(path, changed.splitlines()))
-        self.assertTrue(baseline.check(path, text.replace("#AI", "#下载稳定").splitlines()))
+        self.assertTrue(baseline.check(path, text.replace("#海外AI/中转站", "#下载稳定").splitlines()))
 
     def test_stable_group_cannot_become_fastest_or_nested_auto(self):
         path, text = self.fixture()

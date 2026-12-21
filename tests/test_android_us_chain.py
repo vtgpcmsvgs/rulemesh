@@ -36,7 +36,7 @@ def document():
                 {'name': chain.FRONT, 'type': 'select', 'hidden': False, 'proxies': list(chain.FRONT_GROUPS)},
                 {'name': chain.REGION, 'type': 'load-balance', 'strategy': 'consistent-hashing', **{k: v for k, v in health.items() if k != 'type'}, 'hidden': True, 'proxies': list(chain.US_EXITS)},
                 {'name': chain.HK_REGION, 'type': 'select', 'hidden': False, 'use': ['fixture'], 'filter': chain.front_region_filter('hk'), 'exclude-filter': '套餐'+google_hk_exclusion(blocked)},
-                {'name': 'AI', 'type': 'select', 'proxies': [chain.REGION]},
+                {'name': '海外AI/中转站', 'type': 'select', 'proxies': [chain.REGION]},
                 {'name': 'Microsoft', 'type': 'select', 'proxies': [chain.REGION, 'DIRECT']},
                 {'name': '香港券商', 'type': 'select', 'proxies': ['香港-fixture']},
                 {'name': 'Google', 'type': 'select', 'proxies': [chain.HK_REGION, chain.REGION]}, *front_groups]}
@@ -69,7 +69,7 @@ class AndroidUsChainTests(unittest.TestCase):
                       '[Proxy Group]', '✈️ fixture = select, policy-path=https://fixture.invalid/sub, include-all-proxies=0',
                       chain.FRONT + ' = select, ' + ', '.join(chain.FRONT_GROUPS) + ', hidden=0',
                       chain.REGION + ' = select, RM-US-Exit, hidden=1',
-                      'AI = url-test, ' + chain.REGION + ', interval=300, hidden=0',
+                      '海外AI/中转站 = url-test, ' + chain.REGION + ', interval=300, hidden=0',
                       'Microsoft = select, ' + chain.REGION + ', DIRECT, hidden=0']
         for code, name in chain.FRONT_REGIONS.items():
             definition.append(name + ' = url-test, include-all-proxies=0, include-other-group="✈️ fixture", policy-regex-filter=' + chain.surge_front_filter(code) + ', interval=300, hidden=1')
@@ -78,8 +78,8 @@ class AndroidUsChainTests(unittest.TestCase):
             if profile.endswith('.conf'):
                 self.assertFalse(chain.check(Path(profile), definition))
         groups = dns._parse_surge_groups(definition)
-        self.assertTrue(dns._group_has_us_semantics('AI', groups, dns.APPROVED_SURGE_US_FILTERS))
-        self.assertFalse(dns._group_has_us_semantics('AI', groups, baseline.region_filters('hk', True)))
+        self.assertTrue(dns._group_has_us_semantics('海外AI/中转站', groups, dns.APPROVED_SURGE_US_FILTERS))
+        self.assertFalse(dns._group_has_us_semantics('海外AI/中转站', groups, baseline.region_filters('hk', True)))
         for old, new in [('underlying-proxy='+chain.FRONT, 'underlying-proxy=' + chain.REGION),
                          ('underlying-proxy='+chain.FRONT, 'underlying-proxy=' + chain.LEGACY_FRONT),
                          ('udp-relay=false', 'udp-relay=true'),
@@ -112,8 +112,8 @@ class AndroidUsChainTests(unittest.TestCase):
         data = document(); text = lines(data)
         self.assertEqual(chain.check(Path(chain.PROFILE), text), [])
         groups = dns._parse_mihomo_groups(text)
-        self.assertTrue(dns._group_has_us_semantics('AI', groups, dns.APPROVED_MIHOMO_US_FILTERS))
-        self.assertFalse(dns._group_has_us_semantics('AI', groups, baseline.region_filters('hk', False)))
+        self.assertTrue(dns._group_has_us_semantics('海外AI/中转站', groups, dns.APPROVED_MIHOMO_US_FILTERS))
+        self.assertFalse(dns._group_has_us_semantics('海外AI/中转站', groups, baseline.region_filters('hk', False)))
         self.assertTrue(chain.check(Path('desktop.yaml'), text))
 
     def test_final_exit_group_is_hidden_but_front_remains_visible(self):

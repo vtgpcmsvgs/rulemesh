@@ -144,9 +144,9 @@ class GoogleHongKongRoutingTests(unittest.TestCase):
         self.assertEqual(surge.count(surge_google), 1)
         self.assertEqual(mihomo.count(mihomo_google), 1)
         self.assertLess(surge.index(surge_google), surge.index("reject/adblock_reject.list,REJECT"))
-        self.assertGreater(surge.index(surge_google), surge.index('region/us/ai_us.list,"AI"'))
+        self.assertGreater(surge.index(surge_google), surge.index('region/us/ai_us.list,"海外AI/中转站"'))
         self.assertLess(mihomo.index(mihomo_google), mihomo.index("RULE-SET,reject_adblock,REJECT"))
-        self.assertGreater(mihomo.index(mihomo_google), mihomo.index("RULE-SET,us_ai,AI"))
+        self.assertGreater(mihomo.index(mihomo_google), mihomo.index("RULE-SET,us_ai,海外AI/中转站"))
 
     def test_us_ai_rule_covers_google_ai_products(self) -> None:
         result = build_rules.build_source(ROOT / "rules" / "region" / "us" / "ai_us.list")
@@ -206,7 +206,7 @@ class AggressivePersonalSourceTests(unittest.TestCase):
             return (ROOT / path).read_text(encoding="utf-8")
 
         priority = source("rules/region/hk/personal_priority_hk.list")
-        notion = source("rules/region/hk/notion_hk.list")
+        notion = source("rules/proxy/notion.list")
         brokers = source("rules/region/hk/hk_securities_aggressive.list")
         apple = source("rules/direct/apple_direct.list")
         outlook = source("rules/direct/outlook_direct.list")
@@ -519,12 +519,12 @@ class RepoInvariantTests(unittest.TestCase):
         surge_needles = (
             "direct/ai_cn_direct.list,DIRECT",
             "direct/bytedance_direct.list,DIRECT",
-            "region/hk/global_media.list,\"♻️ 自动选择\"",
+            "region/hk/global_media.list,\"国际流媒体\"",
         )
         mihomo_needles = (
             "RULE-SET,direct_ai_cn,DIRECT",
             "RULE-SET,direct_bytedance,DIRECT",
-            "RULE-SET,hk_global_media,♻️ 自动选择",
+            "RULE-SET,hk_global_media,国际流媒体",
         )
 
         for content, needles in ((surge, surge_needles), (mihomo, mihomo_needles)):

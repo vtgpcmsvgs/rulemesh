@@ -1,18 +1,17 @@
-"""保护真实配置中的 Notion 香港入口与工作白名单边界。"""
+"""保护 Notion 节点选择入口、公开产物与工作白名单边界。"""
 from pathlib import Path
-import re
 
 import check_private_dns_precedence as parser
 
 BASE = "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/"
-RULE = BASE + "surge/rules/region/hk/notion_hk.list"
-HK_GROUP = "🇭🇰 香港-自动选择"
+RULE = BASE + "surge/rules/proxy/notion.list"
+SELECTOR = "🚀 节点选择"
 LEGACY_GROUP = "📝 Notion-自动选择"
 
 
 def target(lines: list[str]) -> str:
     hits = [p[2] for _, p in parser._parse_mihomo_rules(lines)
-            if len(p) == 3 and p[:2] == ["RULE-SET", "hk_notion"]]
+            if len(p) == 3 and p[:2] == ["RULE-SET", "proxy_notion"]]
     return hits[0] if len(hits) == 1 else ""
 
 
@@ -27,7 +26,7 @@ def check(path: Path, lines: list[str], auto: str) -> list[str]:
         groups = parser._parse_surge_groups(lines)
     else:
         rules = parser._parse_mihomo_rules(lines)
-        identifier, google = "hk_notion", "hk_google"
+        identifier, google = "proxy_notion", "hk_google"
         groups = parser._parse_mihomo_groups(lines)
     hits = [(i, p) for i, p in rules if p[:2] == ["RULE-SET", identifier]]
     if work:
@@ -41,22 +40,16 @@ def check(path: Path, lines: list[str], auto: str) -> list[str]:
     if not before or position >= min(before):
         errors.append("Notion 必须早于 Google 广谱入口。")
     destination = rule[2] if len(rule) == 3 else ""
-    if destination != HK_GROUP:
-        errors.append("Notion 必须绑定香港自动选择组。")
+    if destination != SELECTOR:
+        errors.append("Notion 必须绑定节点选择组。")
     if LEGACY_GROUP in groups:
         errors.append("不得保留 Notion 专用策略组。")
-    hk = groups.get(HK_GROUP)
-    if hk is None or not re.search(r"香港|hong kong|(?:^|[^a-z])hk(?:$|[^a-z])", hk.filter_text, re.IGNORECASE):
-        errors.append("Notion 目标组必须具有香港节点过滤条件。")
+    selector = groups.get(SELECTOR)
+    if selector is None or selector.group_type != "select" or not selector.members:
+        errors.append("Notion 目标必须是有候选的节点选择 select 组。")
     if surge:
-        if hk is None or hk.group_type not in {"smart", "url-test"}:
-            errors.append("Notion 的香港目标组必须是 Surge 自动组。")
         return errors
     providers = parser._parse_mihomo_providers(lines)
-    if identifier not in providers or providers[identifier][1] != BASE + "mihomo/classical/region/hk/notion_hk.yaml":
+    if identifier not in providers or providers[identifier][1] != BASE + "mihomo/classical/proxy/notion.yaml":
         errors.append("Notion provider 必须引用规范公开产物。")
-    import check_android_stability as android
-    manual_hk = path.name == android.PROFILE and any(s.startswith(android.GOOGLE_HK_QUARANTINE + ':') for s in lines)
-    if hk is None or hk.group_type != ('select' if manual_hk else 'url-test'):
-        errors.append("Notion 的香港目标组类型必须符合当前客户端的手动/自动约定。")
     return errors

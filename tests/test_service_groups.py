@@ -66,7 +66,7 @@ class ServiceGroupTests(unittest.TestCase):
             path, text = self.fixture(client)
             self.assertEqual(baseline.check(path, text.splitlines()), [])
             groups = parser._parse_surge_groups(text.splitlines()) if client == 'surge' else parser._parse_mihomo_groups(text.splitlines())
-            self.assertEqual(groups['AI'].members, [m for m in groups['Microsoft'].members if m != 'DIRECT'])
+            self.assertEqual(groups['海外AI/中转站'].members, [m for m in groups['Microsoft'].members if m != 'DIRECT'])
             if client == 'surge':
                 line = text.splitlines()[groups[next(iter(service.REGIONS))].line - 1]
                 changed = text.replace(line, re.sub(r', include-other-group="[^"]+"', '', line))
@@ -90,7 +90,7 @@ class ServiceGroupTests(unittest.TestCase):
         for client in ('surge', 'mihomo'):
             path, text = self.fixture(client)
             self.assertEqual(baseline.check(path, text.splitlines()), [])
-            for name in ('Google', 'YouTube', 'Twitter', 'Telegram'):
+            for name in ('Google', '国际流媒体', 'Twitter', 'Telegram'):
                 if client == 'surge':
                     old = next(s for s in text.splitlines() if s.startswith(name + ' ='))
                     changed = text.replace(old, old.replace(', hidden=0', ', DIRECT, hidden=0'))
@@ -105,7 +105,7 @@ class ServiceGroupTests(unittest.TestCase):
             path, text = self.fixture(client)
             groups = parser._parse_surge_groups(text.splitlines()) if client == 'surge' else parser._parse_mihomo_groups(text.splitlines())
             self.assertIn('DIRECT', groups['Microsoft'].members)
-            self.assertEqual([m for m in groups['Microsoft'].members if m != 'DIRECT'], groups['AI'].members)
+            self.assertEqual([m for m in groups['Microsoft'].members if m != 'DIRECT'], groups['海外AI/中转站'].members)
             self.assertEqual(groups['Microsoft'].group_type, 'select')
             self.assertEqual(baseline.check(path, text.splitlines()), [])
 
@@ -145,7 +145,7 @@ class ServiceGroupTests(unittest.TestCase):
 
     def test_supado_belongs_to_ai_relay_only(self):
         relay_rules = build_rules.build_source(ROOT / 'rules/region/multi/ai_relay.list').outputs['surge_rules']
-        hk_rules = build_rules.build_source(ROOT / 'rules/region/hk/hk_user_priority.list').outputs['surge_rules']
+        hk_rules = build_rules.build_source(ROOT / 'rules/proxy/user_priority.list').outputs['surge_rules']
         for domain in ('supado.com', 'portal.supado.com'):
             self.assertTrue(any(common.matches(r, domain, 'browser') for r in relay_rules))
             self.assertFalse(any(common.matches(r, domain, 'browser') for r in hk_rules))
@@ -292,17 +292,17 @@ class ServiceGroupTests(unittest.TestCase):
 
     def test_dns_follows_ai_selector_and_default_engines_stay_active(self):
         path, text = self.fixture()
-        changed = text.replace('#AI"', '#🇺🇸 美国-自动选择"')
+        changed = text.replace('#海外AI/中转站"', '#🇺🇸 美国-自动选择"')
         self.assertTrue(any('DoH' in e for e in baseline.check(path, changed.splitlines())))
         groups = parser._parse_mihomo_groups(text.splitlines())
-        for name in ('Google', 'YouTube', 'Telegram'):
+        for name in ('Google', '国际流媒体', 'Telegram'):
             self.assertEqual(service.default_target(name, groups), '🇭🇰 香港-自动选择')
         self.assertEqual(service.default_target('Microsoft', groups), '美国-provider_a')
 
     def test_business_groups_expose_only_the_requested_regions(self):
         path, text = self.fixture()
         groups = parser._parse_mihomo_groups(text.splitlines())
-        for name in ('Google', 'YouTube', 'Telegram'):
+        for name in ('Google', '国际流媒体', 'Telegram'):
             self.assertFalse(groups[name].has_external_source)
             self.assertEqual(set(groups[name].members), set(service.REGIONS))
         for name, region in service.FIXED.items():
@@ -328,7 +328,7 @@ class ServiceGroupTests(unittest.TestCase):
             indexes=[i for i,s in enumerate(lines) if (s.startswith('  - RULE-SET,') or s.startswith('RULE-SET,')) and (('proxy_youtube,' in s or '/youtube.list,' in s) or ('hk_google,' in s or '/google_hk.list,' in s))]
             self.assertEqual(len(indexes),2)
             a,b=indexes;lines[a],lines[b]=lines[b],lines[a]
-            self.assertTrue(any('YouTube 必须早于' in e for e in baseline.check(path,lines)))
+            self.assertTrue(any('国际流媒体必须早于' in e for e in baseline.check(path,lines)))
 
     def test_cycles_are_rejected_even_in_non_default_candidates(self):
         path,text=self.fixture()
@@ -349,7 +349,7 @@ class ServiceGroupTests(unittest.TestCase):
 
     def test_selector_does_not_add_periodic_probe_and_ai_leaf_keeps_tolerance(self):
         path, text = self.fixture()
-        anchor = '  - name: "YouTube"\n    type: select\n'
+        anchor = '  - name: "国际流媒体"\n    type: select\n'
         self.assertEqual(text.count(anchor), 1)
         start = text.index(anchor)
         end = text.index('  - name:', start + 1)

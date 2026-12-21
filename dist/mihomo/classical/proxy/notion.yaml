@@ -1,4 +1,4 @@
-# 生成来源：rules/region/hk/notion_hk.list
+# 生成来源：rules/proxy/notion.list
 # 行为：classical
 payload:
   - "DOMAIN-SUFFIX,notion.com"

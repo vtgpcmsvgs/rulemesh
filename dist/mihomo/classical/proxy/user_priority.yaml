@@ -1,0 +1,5 @@
+# 生成来源：rules/proxy/user_priority.list
+# 行为：classical
+payload:
+  - "DOMAIN-SUFFIX,godaddy.com"
+  - "DOMAIN-KEYWORD,godaddy"

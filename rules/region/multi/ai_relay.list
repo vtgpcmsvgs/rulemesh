@@ -1,6 +1,6 @@
 # AI 中转站与第三方模型聚合网关：承接已核实的官网和 API 域名。
 # 边界：不承接模型厂商原生 API、纯推理/算力平台、通用云厂商或共享 CDN 根域。
-# 顺序：官方 AI 美国及国内精选入口之后、Google/直连/代理广谱之前，绑定全地区自动选择。
+# 顺序：官方 AI 美国及国内精选入口之后、Google/直连/代理广谱之前，绑定海外AI/中转站分组。
 # 来源：用户指定、Help AIO 公开评测、截图站点官网与 CC Switch 赞助页/公开供应商预设（2026-10-21）。
 # 分类与核验限制见 docs/ai-relay-classification.md；共享母域只登记确认的服务主机。
 # 维护：站点改域名时先核实官网归属，再更新本文件；不使用 DOMAIN-KEYWORD。
@@ -67,7 +67,7 @@ DOMAIN-SUFFIX,dmxapi.cn
 DOMAIN-SUFFIX,jiekou.ai
 # OpenModel：服务入口。
 DOMAIN-SUFFIX,openmodel.ai
-# OpenRouter：从 ai_us 迁入；业务和 DNS 不再匹配美国专项。
+# OpenRouter：与原生 AI 保留独立源文件，共用海外AI/中转站分组；DNS 仍采用国内默认。
 DOMAIN-SUFFIX,openrouter.ai
 # PatewayAI：服务入口。
 DOMAIN-SUFFIX,pateway.ai

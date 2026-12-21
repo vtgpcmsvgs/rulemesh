@@ -257,6 +257,19 @@
       }
     },
     {
+      "source": "rules/proxy/notion.list",
+      "category": "proxy",
+      "classification": "classical/mixed",
+      "counts": {
+        "surge_rules": 6,
+        "mihomo_classical": 6
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/proxy/notion.list",
+        "mihomo_classical": "dist/mihomo/classical/proxy/notion.yaml"
+      }
+    },
+    {
       "source": "rules/proxy/overseas_dns_ipv4_proxy.list",
       "category": "proxy",
       "classification": "ipcidr-only",
@@ -280,6 +293,19 @@
       "dist": {
         "surge_rules": "dist/surge/rules/proxy/twitter.list",
         "mihomo_classical": "dist/mihomo/classical/proxy/twitter.yaml"
+      }
+    },
+    {
+      "source": "rules/proxy/user_priority.list",
+      "category": "proxy",
+      "classification": "classical/mixed",
+      "counts": {
+        "surge_rules": 2,
+        "mihomo_classical": 2
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/proxy/user_priority.list",
+        "mihomo_classical": "dist/mihomo/classical/proxy/user_priority.yaml"
       }
     },
     {
@@ -371,32 +397,6 @@
       "dist": {
         "surge_rules": "dist/surge/rules/region/hk/hk_securities_aggressive.list",
         "mihomo_classical": "dist/mihomo/classical/region/hk/hk_securities_aggressive.yaml"
-      }
-    },
-    {
-      "source": "rules/region/hk/hk_user_priority.list",
-      "category": "region",
-      "classification": "classical/mixed",
-      "counts": {
-        "surge_rules": 4,
-        "mihomo_classical": 4
-      },
-      "dist": {
-        "surge_rules": "dist/surge/rules/region/hk/hk_user_priority.list",
-        "mihomo_classical": "dist/mihomo/classical/region/hk/hk_user_priority.yaml"
-      }
-    },
-    {
-      "source": "rules/region/hk/notion_hk.list",
-      "category": "region",
-      "classification": "classical/mixed",
-      "counts": {
-        "surge_rules": 6,
-        "mihomo_classical": 6
-      },
-      "dist": {
-        "surge_rules": "dist/surge/rules/region/hk/notion_hk.list",
-        "mihomo_classical": "dist/mihomo/classical/region/hk/notion_hk.yaml"
       }
     },
     {

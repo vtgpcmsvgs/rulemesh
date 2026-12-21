@@ -191,7 +191,7 @@ def validate_surge_personal(path: Path, lines: list[str]) -> list[PerformanceFin
     required_identifiers = (
         "direct/apple_direct",
         "region/hk/personal_priority_hk",
-        "region/hk/notion_hk",
+        "proxy/notion",
         "region/hk/hk_securities_aggressive",
         "region/us/microsoft_store_us",
         "direct/outlook_direct",
@@ -259,7 +259,7 @@ def validate_surge_personal(path: Path, lines: list[str]) -> list[PerformanceFin
     precedence_pairs = (
         ("direct/apple_direct", "reject/os_update_reject"),
         ("region/hk/personal_priority_hk", "reject/adblock_reject"),
-        ("region/hk/notion_hk", "direct/cn_direct"),
+        ("proxy/notion", "direct/cn_direct"),
         ("region/hk/hk_securities_aggressive", "direct/cn_direct"),
         ("region/us/microsoft_store_us", "direct/outlook_direct"),
         ("direct/outlook_direct", "region/us/microsoft_us"),

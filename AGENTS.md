@@ -1,5 +1,7 @@
 # AGENTS.md
 
+2026-12-21 业务路由修订：`AI` 改名为 `海外AI/中转站`，`ai_us` 与 `ai_relay` 共用该组；保留美国机场候选与国内 AI 直连。`YouTube` 改名为 `国际流媒体`，承接 `proxy/youtube` 和 `region/hk/global_media`。Microsoft Store 跟随 Microsoft 的当前选择，允许美国机场子组或 DIRECT。支付、住宅代理网站、Notion、GoDaddy、通用代理与精确 GFW 统一交给 `🚀 节点选择`。Notion 和 GoDaddy 源文件改为 `proxy/notion`、`proxy/user_priority`，provider 改为 `proxy_notion`、`proxy_user_priority`；尊嘉只在 `region/hk/hk_securities` 保留。普通 DNS 与中转默认国内，AI 专用 DNS 只同步组名，安卓视频 DNS 改为跟随国际流媒体；不扩展解析范围。工作白名单只重绑既有规则，仍不增加 Notion/GFW，最终 REJECT。本修订取代下文旧的 Notion 香港、Store 固定美国、中转/通用业务总自动和 YouTube 独立组约定。
+
 ## 仓库重点
 
 - 2026-12-21 用户授权微信/QQ 全流量强制直连。`rules/direct/wechat_qq_direct.list` 为单一源，优先入口在 AI 前、私人桌面 SOCKS5 入站之后；`cn_social_direct` INCLUDE 保留旧入口。同步两份公开模板、六份私人配置，iOS 重派生且仅域名识别。微信/QQ 域名使用国内默认 DNS 与真实 IP；禁止扩成腾讯云 ASN、共享云后缀或通用浏览器进程。FlClash 脚本可能覆盖完整规则，须核对选中脚本、生成配置与实际 `/rules`；`tools/wechat_qq_direct.py` 可对覆盖脚本追加幂等保护，详见 docs/wechat-qq-direct.md。本条覆盖下文 AI 第一条与仅 localhost 微信真实 IP 的历史限制，其他 AI/地区/工作边界保持。
@@ -80,8 +82,8 @@
 - 两份 Mihomo 与公开模板采用国内 nameserver + AI 专用 nameserver-policy + 国内 proxy-server-nameserver bootstrap；ipv6、use-hosts、use-system-hosts、respect-rules 均为 false，开启 tcp-concurrent，保留 ARC 与 fake-ip。
 - 新版静态检查与生产运行态必须分别报告。历史 v1.19.25 查询未命中模拟 resolver；即使静态检查已通过，DNS 路由运行时仍未确认时也不得声称已经生效。
 - 两份 Surge Personal、两份 Mihomo 与公开模板的通用 FINAL/MATCH 按 2026-09-12 用户要求使用 DIRECT；仅工作白名单保持 FINAL,REJECT，前置代理规则继续使用指定组；FlClash 桌面 provider 与 url-test 使用 interval: 300、安卓使用 600；provider 与实际业务组 lazy: false，备用地区组 lazy: true，全地区 tolerance: 50、美国 tolerance: 100。全地区组只排除套餐占位项，不限制地区标签。
-- 全部配置的 ai_us 必须紧随微信/QQ 强制直连并包含 Google AI；仅已授权私人桌面 SOCKS5 7898 入站与微信/QQ 优先入口允许前置；国内精选直连、日本精确入口、Crypto 台湾和香港券商在 google_hk 完整 IP 规则前。google_hk 兼容路径和官方完整地址空间保留；Google、YouTube、Twitter、Telegram、Apple 展示香港、台湾、日本、韩国、新加坡、美国六个地区自动组；Apple 在六地区选项后追加 DIRECT。AI 与 Microsoft 按 provider 保留美国自动子组，Crypto 按 provider 选择台湾节点，香港券商按 provider 选择香港节点，AI、Crypto、香港券商不提供 DIRECT；Microsoft 父组使用 select，手动选择美国子组或 DIRECT。
-- Mihomo 私有文件里的机场 provider `health-check.url` 与纯代理 `url-test` 组测速 URL 使用 HTTPS `https://www.google.com/generate_204`；Microsoft 父组为 select，不设置组级测速字段；Notion 规则复用香港自动选择组，不得恢复独立 Notion 策略组
+- 全部配置的 ai_us 必须紧随微信/QQ 强制直连并包含 Google AI；仅已授权私人桌面 SOCKS5 7898 入站与微信/QQ 优先入口允许前置；国内精选直连、日本精确入口、Crypto 台湾和香港券商在 google_hk 完整 IP 规则前。google_hk 兼容路径和官方完整地址空间保留；Google、国际流媒体、Twitter、Telegram、Apple 展示香港、台湾、日本、韩国、新加坡、美国六个地区自动组；Apple 在六地区选项后追加 DIRECT。AI 与 Microsoft 按 provider 保留美国自动子组，Crypto 按 provider 选择台湾节点，香港券商按 provider 选择香港节点，AI、Crypto、香港券商不提供 DIRECT；Microsoft 父组使用 select，手动选择美国子组或 DIRECT。
+- Mihomo 私有文件里的机场 provider `health-check.url` 与纯代理 `url-test` 组测速 URL 使用 HTTPS `https://www.google.com/generate_204`；Microsoft 父组为 select，不设置组级测速字段；Notion 规则复用节点选择组，不得恢复独立 Notion 策略组
 - `proxy-node-domains` 仅保留为旧聚合模板的兼容方案：必须来自实际节点 server、过滤 IP、每行一个域名，且生产设备可直接访问；不得混入订阅、面板或目标网站。2026-11-25 起私人原生 Surge 不再引用该清单，不恢复 Sub-Store 分享依赖。
 - 涉及代理、旁路由、Surge、Mihomo、Sub-Store、DNS、DoH、fake-ip、mapping、Tun、透明代理或规则分流时，默认同时检查 DNS 出口；不能只验证“网页能打开”
 
@@ -101,11 +103,11 @@
 
 ## 仓库默认流程
 
-- 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 和六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 公开仓库 docs/us-airport-direct-20261107.md。
+- 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 跟随 Microsoft，六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 公开仓库 docs/us-airport-direct-20261107.md。
 
 - 2026-10-24 要求的任务收尾验收（2026-10-30 更新单美国出口结构）：运行 `tools/check_task_acceptance.py --settings <公开仓库外本机JSON>`，先完整 `check.ps1`（含订阅下载/有效期/配额闸门），再在 Wi-Fi 上采集本次安卓 VPN、移动 Google 普通首页/搜索、DNS、美国机场 AI trace 与香港普通机场路径；不再要求匹配旧链式固定 IP，不检测纯净度。无设备或控制器时必须报告未验收并失败，禁止复用旧报告或以节点名称/204 代替。配置导入另验 Chrome、重启、备份源一致性；详见 docs/task-acceptance.md。
 - 此前仅限安卓的授权已由用户明确扩展到六份私人配置；公开模板不带私人链式资产，工作白名单不得扩大。
-- 2026-10-24 冷启动验收发现香港 url-test 的健康失败会触发未验收线路回退。私人安卓共享香港地区组改为可见 select，删除组级测速字段并保存实测线路；保留历史“香港-自动选择”组名兼容引用，其他客户端保持原型。Google/YouTube/Telegram/Apple/Notion 等共享香港选择随之固定；不能只修 Google 检查而漏掉 Notion 的组类型约束。线路失效由本轮设备验收明确报告，不自动跨节点或地区掩盖。
+- 2026-10-24 冷启动验收发现香港 url-test 的健康失败会触发未验收线路回退。私人安卓共享香港地区组改为可见 select，删除组级测速字段并保存实测线路；保留历史“香港-自动选择”组名兼容引用，其他客户端保持原型。Google/国际流媒体/Telegram/Apple 等业务的香港候选共享该选择；Notion 已改用节点选择。线路失效由本轮设备验收明确报告，不自动跨节点或地区掩盖。
 
 - 动手前先按“源规则、上游登记、公开文档/模板、构建与检查脚本、私有同步项”给本次任务分类；高风险联动没分清前，不要直接编辑
 - 对本仓库的任何实际修改，默认同时同步更新解析后的私人当前配置目录中对应文件；除非用户明确说明不要同步
@@ -138,7 +140,7 @@
 - 若本次修改影响使用方式、规则组织、构建方式、产物结构或维护约定，必须同步更新相关文档
 - 2026-05-07 下线的两类激进 `reject` 入口不再恢复到源规则、公开模板或私有配置，除非用户明确要求重新启用
 - 私有 `rulemesh-surge-work.conf` 属于长期特化的工作路由白名单配置；它与两份 Surge Personal、`rulemesh-flclash-desktop.yaml`、`rulemesh-flclash-android.yaml` 从现在起允许永久不一致，不得因为“统一模板”或“对齐 personal 配置”而回滚
-- Surge Personal 固定维护家庭版 `rulemesh-surge-home.conf` 与公司版 `rulemesh-surge-company.conf`；两者只允许用途标识和 MITM 不同，路由与 DNS 结构必须同步。Personal 专用的 `personal_priority_hk`、`notion_hk`、`hk_securities_aggressive`、`apple_direct`、`outlook_direct` 不得同步进工作白名单；2026-09-16 Store 美国专项是已批准例外，在工作配置中必须晚于更新拒绝。
+- Surge Personal 固定维护家庭版 `rulemesh-surge-home.conf` 与公司版 `rulemesh-surge-company.conf`；两者只允许用途标识和 MITM 不同，路由与 DNS 结构必须同步。Personal 专用的 `personal_priority_hk`、`proxy/notion`、`hk_securities_aggressive`、`apple_direct`、`outlook_direct` 不得同步进工作白名单；2026-09-16 Store 专项（出口跟随 Microsoft）是已批准例外，在工作配置中必须晚于更新拒绝。
 - 工作配置也使用默认国内 DNS；可保留小型 cn_dns_domains，不引用性能型清单，DNS 调整不授予流量放行。
 - 维护 `rulemesh-surge-work.conf` 时，默认应维持“仅放行明确白名单入口，其余流量对工作电脑统一 REJECT”的原则；若要恢复广谱放行（如 `proxy/gfw`、广谱 `direct`、`FINAL` 兜底放行），必须得到用户明确确认
 - 工作白名单保留既有精确放行、设备条件与观察规则，新增 cn_social_direct 精确直连；AI 美国、Crypto/RPC 台湾、明确日本入口与香港券商保留地区，其他代理自动择优。AWS 地区 IP、链式 SOCKS5 与阿里系强制代理资产和调用已删除；最终保持 FINAL,REJECT，不恢复 cn_direct 或 gfw 广谱放行。
@@ -146,7 +148,7 @@
 - GitHub 在该工作路由文件中除 `github_ssh_direct` 外，还允许紧随其后保留 `DOMAIN,raw.githubusercontent.com` 下载入口与一条广覆盖 `DOMAIN-KEYWORD,github` 观察兜底；它们用于显式放行 GitHub Raw 规则产物下载，并发现 SSH / Raw 之外的漏网之鱼，不得被“去重”或“收敛”掉
 - GitHub Raw 下载链路默认还应保留独立 `[Host]` 解析例外；当前私有配置使用 `raw.githubusercontent.com = server:https://cloudflare-dns.com/dns-query`，避免规则产物下载回落到本地/国内系统 DNS；但这不是代理节点 bootstrap，不能影响 `proxy-node-domains` 继续使用 AliDNS DoH
 - AdsPower 已按 2026-10-23 用户业务撤销要求删除域名、进程与专用规则资产，检查器继续拒绝恢复这些调用。2026-11-20 用户另行授权私人桌面版复用 SOCKS5 `127.0.0.1:7898`（`socks-port: 7898`、`allow-lan: false`），首条 `IN-PORT,7898` 按 2026-11-22 用户修订必须引用既有 `🚀 节点选择` select 组，出口跟随该组当前选择，不再从 `proxy_gfw` 推导自动组；禁止再创建同端口的 listeners；AdsPower 全局手动配置 SOCKS，不逐个维护环境代理端点，不改普通规则或 DNS。iOS 派生前校验并剥离桌面 SOCKS 端口及首条 IN-PORT 规则；安卓、Surge 和公开通用模板不增加入口。文件构建与用户自行导入、DNS/连接验收分开报告。详见 docs/adspower-desktop-upstream.md。Webshare 网站与其余 24 个住宅代理网站域名保留，网站访问和购买的 IP 必须分别确认；历史清理见 docs/business-rule-cleanup-20261023.md。
-- Outlook 直连覆盖邮件、精确共享登录与认证资源，不扩大到 Microsoft 根域；共享认证也影响其他应用。2026-09-16 Microsoft Store 专项固定美国以满足地区 IP 条件，通用 Microsoft（含中国服务）保留美国代理候选并追加 DIRECT，默认国内 DNS 不变；工作及 FlClash 的既有更新拒绝仍优先。
+- Outlook 直连覆盖邮件、精确共享登录与认证资源，不扩大到 Microsoft 根域；共享认证也影响其他应用。2026-09-16 Microsoft Store 专项按 2026-12-21 修订跟随 Microsoft，通用 Microsoft（含中国服务）保留美国代理候选并追加 DIRECT，默认国内 DNS 不变；工作及 FlClash 的既有更新拒绝仍优先。
 - 上述工作路由白名单特化只适用于工作路由文件本身，不自动扩散到两个 `personal` 配置，也不要把 `personal` 配置的通用结构反向覆盖到该工作路由文件
 - 只要工作路由白名单逻辑、适用范围、维护边界发生变化，必须同步更新 `docs/surge-work-cluster-whitelist.md`、`README.md` 与相关使用说明，避免后续失忆式回滚
 - 若本次任务产生了实际文件变更，且用户没有明确禁止提交，则默认在验证完成后提交 git commit
@@ -238,7 +240,7 @@
 
 - 2026-09-16 出口审计修订：AI 改为审核后的精确域名/后缀，不再整包 INCLUDE 含关键词、共享平台和 IP/ASN 的上游。上游快照继续保留作审核候选；AI 规则同时影响海外解析，负例和真实产品正例须一起通过 `test_scoped_egress.py`。
 - `direct/cn_services_direct` 在七份配置中固定第二条，保护国内 DNS 精确入口和新华三。Surge 停用阿里设备代理及整设备代理；移除通用 DOH/DOH3/DOQ 代理兜底，改按目的端点分流。Personal 删除爱思/Apple 的海外 Host 项，沿用国内 DNS；工作最终仍 REJECT，不增加 cn_direct/gfw 广谱放行。
-- 用户补充业务目的时，必须从实际出口核对地区要求，不能把此前“自动择优”误当作满足固定香港或美国；WPS 直连、Store 美国和既有 AI/Crypto/日本/券商例外由性能检查共同保护。
+- 用户补充业务目的时，必须从实际出口核对地区要求，不能把此前“自动择优”误当作满足固定香港或美国；WPS 直连、Store 跟随 Microsoft 及既有 AI/Crypto/日本/券商例外由性能检查共同保护。
 - 一次补丁不能对同一文件同时 Delete/Add；整文件改写使用唯一预检后原子替换。PowerShell 搜索必须传真实目录并用 `--glob` 筛选，禁止拼接 `tools/check*` 这类未展开路径；所有选项必须放在 `--` 前，之后只能是模式和路径。失败后先纠正该命令再继续。
 
 - 2026-09-16 用户改为国内日常业务直连；2026-10-23 进一步删除阿里系强制代理的源规则、登记和产物。已撤下三个支付宝组件补丁。安卓系统下载管理器按目的地分流，Google 三个专属进程、稳定组、QUIC、DNS 与地区例外保持，Surge 独立配置不机械同步。
@@ -262,15 +264,15 @@
 
 机场端点用途防回归：维护前区分 WEBSITE（官网代理）、SUBSCRIPTION（订阅专用直连）与 SHARED（兼容浏览器代理、客户端更新直连）。不能从订阅 URL 猜官网，也不能把用户确认的订阅专用域名加进浏览器代理例外。Surge 共用端点需覆盖实际使用的浏览器进程，Mihomo 后台更新依靠 provider 的 proxy: DIRECT；中文域名统一转 IDNA，机场组沿用飞机图标格式并校验所有引用。通用同步器源为 tools/sync_private_subscription_direct.ps1，私人副本同步维护；多目标写入前检查全部规则节与标记唯一性。回归夹具必须包含实际参与渲染的规则，不能依赖应被过滤的孤立注释。
 
-2026-09-18 Notion 网页专项：六份适用配置须保留唯一 Notion 入口并早于 Google 广谱；工作白名单不接入。Notion 统一复用香港自动选择组，保留 `hk_notion` provider 与规则集，不再维护独立 Notion 策略组或专用测速 URL；默认国内 DNS 不变。必须检查真实私有配置与香港过滤条件，不能以公开模板推断设备已加载。详见 docs/notion-network-optimization.md。
+2026-09-18 Notion 网页专项：适用配置须保留唯一 Notion 入口并早于 Google 广谱；工作白名单不接入。Notion 统一复用节点选择组，保留 `proxy_notion` provider 与规则集，不再维护独立 Notion 策略组或专用测速 URL；默认国内 DNS 不变。必须检查真实私有配置与节点选择引用，不能以公开模板推断设备已加载。详见 docs/notion-network-optimization.md。
 
 ## 2026-09-25 业务选择层
 
-- 2026-09-27 业务选择约定：Google、YouTube、Twitter、Telegram、Apple 使用 select，手动选择香港、台湾、日本、韩国、新加坡、美国六个地区自动组，Apple 另追加 DIRECT。六地区组均为 url-test，覆盖所有 provider 的对应地区节点。AI 与 Microsoft 共享“美国-provider”自动子组；Microsoft 在所有配置中使用 select，手动选择美国子组或 DIRECT；AI、Crypto、香港券商仅两份私人 Mihomo 的父组使用 select，其余配置保留 url-test；Crypto 引用“台湾-provider”，香港券商引用“香港-provider”。这些子组均为 url-test，逐一对应机场来源；私人配置每个固定地区业务有七个子组。Surge 父组必须用显式成员名称，不能用 include-other-group 代替，否则会展开为节点列表。Surge 隐藏状态不作为功能验收条件；私人 FlClash 必须隐藏逐机场地区子组，见分组展示约定。DNS、规则顺序、Store 美国及工作白名单边界保持。
+- 2026-09-27 业务选择约定：Google、国际流媒体、Twitter、Telegram、Apple 使用 select，手动选择香港、台湾、日本、韩国、新加坡、美国六个地区自动组，Apple 另追加 DIRECT。六地区组均为 url-test，覆盖所有 provider 的对应地区节点。AI 与 Microsoft 共享“美国-provider”自动子组；Microsoft 在所有配置中使用 select，手动选择美国子组或 DIRECT；AI、Crypto、香港券商仅两份私人 Mihomo 的父组使用 select，其余配置保留 url-test；Crypto 引用“台湾-provider”，香港券商引用“香港-provider”。这些子组均为 url-test，逐一对应机场来源；私人配置每个固定地区业务有七个子组。Surge 父组必须用显式成员名称，不能用 include-other-group 代替，否则会展开为节点列表。Surge 隐藏状态不作为功能验收条件；私人 FlClash 必须隐藏逐机场地区子组，见分组展示约定。DNS、规则顺序、Store 跟随 Microsoft，工作白名单边界保持。
 - Surge 保留 `hidden=1/0` 参数兼容写法，但不得以此保证客户端隐藏效果；本轮用户取消隐藏验收。
 - proxy/youtube 使用审核后的专用域名，不能整包 INCLUDE 含 gvt1/gvt2、ggpht 和 IP 的上游；先于 Google 广谱，旧 google_hk 保留完整兼容。新增业务规则须测正例和共享 CDN 负例。
 - 安卓 Google 使用六地区手动选择组，按 2026-10-24 用户要求默认香港自动，三个 Google 专属进程和 QUIC 保留；DNS policy 按 AI、YouTube、Google 顺序分别绑定对应业务组。普通桌面仅 AI policy，不机械扩散安卓策略。
-- Apple 普通配置手动选择六地区及 DIRECT、初始香港；两份 FlClash 的更新拒绝必须先于 Apple。工作只重绑既有 macOS 更新入口，禁止增加 Apple 全域放行。原机场手动组保留，Notion 统一复用香港自动选择。
+- Apple 普通配置手动选择六地区及 DIRECT、初始香港；两份 FlClash 的更新拒绝必须先于 Apple。工作只重绑既有 macOS 更新入口，禁止增加 Apple 全域放行。原机场手动组保留，Notion 统一复用节点选择。
 - 第三方配置的 DNS/hosts 也可能含凭证；只允许 tools/audit_reference_profile.py 白名单统计，不输出整节或解析异常原文。先准备任务专用依赖，不假设系统或捆绑 Python 自带 PyYAML。
 - 详见 docs/service-groups-refactor.md；组默认值、保存选择、文件发布和设备生效必须分开报告。
 

@@ -36,9 +36,11 @@ class PerformanceBaselineTests(unittest.TestCase):
         self.assertFalse(any('必须有且只有一个显式入口' in error for error in errors))
         self.assertFalse(any('第一条业务规则' in error or 'AdsPower 已删除' in error for error in errors))
         self.assertFalse(any('无明确地区要求' in error for error in errors))
-        gfw_index = next(i for i, rule in enumerate(document['rules']) if rule.startswith('RULE-SET,proxy_gfw,'))
+        # 六个获批业务已允许节点选择；负例使用未获批的海外 DNS 基础规则。
+        gfw_index = next(i for i, rule in enumerate(document['rules']) if rule.startswith('RULE-SET,proxy_overseas_dns_ipv4,'))
         original_gfw = document['rules'][gfw_index]
-        document['rules'][gfw_index] = 'RULE-SET,proxy_gfw,' + target
+        document['rules'][gfw_index] = original_gfw.replace('♻️ 自动选择', target)
+        self.assertNotEqual(document['rules'][gfw_index], original_gfw)
         self.assertTrue(any('无明确地区要求' in error for error in baseline.check(Path(upstream.DESKTOP), render())))
         document['rules'][gfw_index] = original_gfw
         # The first business slot now protects chat; identify AI by its rule role.
@@ -164,7 +166,7 @@ class PerformanceBaselineTests(unittest.TestCase):
 
     def test_ai_dns_requires_explicit_us_outbound_and_node_bootstrap(self):
         path, text = self.fixture("mihomo")
-        changed = text.replace("#AI", "")
+        changed = text.replace("#海外AI/中转站", "")
         self.assertTrue(any("DoH" in error for error in baseline.check(path, changed.splitlines())))
         changed = text.replace("  proxy-server-nameserver:", "  ignored-node-dns:")
         self.assertTrue(any("bootstrap" in error for error in baseline.check(path, changed.splitlines())))
@@ -211,7 +213,7 @@ class PerformanceBaselineTests(unittest.TestCase):
         path, text = self.fixture('surge')
         line = next(x for x in text.splitlines() if x.startswith('RULE-SET,' + baseline.AI_DNS_RULE + ','))
         self.assertTrue(baseline.check(path, text.replace(line, '').splitlines()))
-        changed = text.replace(line, line.replace('"AI"', '"♻️ 自动选择"'))
+        changed = text.replace(line, line.replace('"海外AI/中转站"', '"♻️ 自动选择"'))
         self.assertTrue(any('DoH' in error for error in baseline.check(path, changed.splitlines())))
         changed = text.replace(line, 'SRC-IP,192.0.2.1,"♻️ 自动选择"\n' + line)
         self.assertTrue(any('设备' in error for error in baseline.check(path, changed.splitlines())))
@@ -283,16 +285,16 @@ if ($taskLines.Count -ne 2 -or $taskLines[0] -ne '# test' -or $taskLines[1] -ne 
         cases = {
             "download.i4.cn": "DIRECT", "www.i5.cn": "DIRECT",
             "secure-appldnld.apple.com": "Apple", "updates.cdn-apple.com": "Apple",
-            "cloudflare-dns.com": "AI",
+            "cloudflare-dns.com": "海外AI/中转站",
             **{domain: "Google" for domain in ("googleplay.com", "googleusercontent.com", "android.com", "gvt3.com", "xn--ngstr-lra8j.com")},
             "www.douyin.com": "DIRECT", "www.xiaohongshu.com": "DIRECT",
             "sns-webpic-qc.xhscdn.com": "DIRECT", "login.weixin.qq.com": "DIRECT",
-            "servicewechat.com": "DIRECT", "chatgpt.com": "AI",
-            "gemini.google.com": "AI", "notebooklm.google": "AI",
-            "generativelanguage.googleapis.com": "AI",
+            "servicewechat.com": "DIRECT", "chatgpt.com": "海外AI/中转站",
+            "gemini.google.com": "海外AI/中转站", "notebooklm.google": "海外AI/中转站",
+            "generativelanguage.googleapis.com": "海外AI/中转站",
             "www.binance.com": "Crypto", "polymarket.com": "Crypto",
             "opinion.trade": "🇯🇵 日本-自动选择", "futuhk.com": "香港券商",
-            "www.google.com": "Google", "www.youtube.com": "YouTube",
+            "www.google.com": "Google", "www.youtube.com": "国际流媒体",
         }
         for domain, expected in cases.items():
             with self.subTest(domain=domain):

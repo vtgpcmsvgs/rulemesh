@@ -36,7 +36,7 @@ def validate(path: Path, lines):
                         if name.startswith('✈️ ')}
             assert airports
             children = ['美国-' + name for name in airports]
-            ai = groups['AI']
+            ai = groups['海外AI/中转站']
             assert ai[0] == 'url-test' and [p for p in ai[1:] if '=' not in p] == children
             assert groups['Microsoft'] == ['select', *children, 'DIRECT', 'hidden=0']
             assert groups[US_GROUP][0] == 'url-test'
@@ -57,11 +57,12 @@ def validate(path: Path, lines):
             groups = {g['name']: g for g in data['proxy-groups']}
             assert len(groups) == len(data['proxy-groups'])
             children = [child_name(name) for name in providers]
-            assert groups['AI']['type'] == 'select' and groups['AI']['proxies'] == children
+            assert groups['海外AI/中转站']['type'] == 'select' and groups['海外AI/中转站']['proxies'] == children
             assert groups['Microsoft']['type'] == 'select'
             assert groups['Microsoft']['proxies'] == [*children, 'DIRECT']
             assert groups[US_GROUP]['type'] == 'url-test'
-            assert groups[US_GROUP]['lazy'] is False
+            # Store 已跟随 Microsoft，美国汇总组成为备用菜单，按需检测。
+            assert groups[US_GROUP]['lazy'] is True
             assert set(groups[US_GROUP]['use']) == set(providers)
             expected_filter = {s.replace('\\\\', '\\') for s in region_filters('us', False)}
             assert groups[US_GROUP]['filter'] in expected_filter

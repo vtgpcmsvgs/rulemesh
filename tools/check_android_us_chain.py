@@ -154,7 +154,7 @@ def validate(lines, interval=None):
         assert region.get('hidden') is True and region.get('strategy') == 'consistent-hashing'
         assert region.get('lazy') is False and region.get('url') == 'https://www.google.com/generate_204'
         assert set(region) <= {'name', 'type', 'proxies', 'strategy', 'hidden', 'url', 'interval', 'lazy', 'timeout'}
-        assert groups['AI']['proxies'] == [REGION]
+        assert groups['海外AI/中转站']['proxies'] == [REGION]
         assert groups['Microsoft']['proxies'] == [REGION, 'DIRECT']
         # Hong Kong is an ordinary airport path again, never a purchased chain exit.
         hk = groups[HK_REGION]
@@ -211,8 +211,8 @@ def validate_surge(lines):
         assert 'RM-HK-Front' not in groups and LEGACY_FRONT not in groups
         assert groups[REGION] == ['select', EXITS[0], 'hidden=1']
         assert groups['Microsoft'] == ['select', REGION, 'DIRECT', 'hidden=0']
-        assert groups['AI'][0] == 'url-test' and groups['AI'][1] == REGION
-        assert not any('=' not in p for p in groups['AI'][2:])
+        assert groups['海外AI/中转站'][0] == 'url-test' and groups['海外AI/中转站'][1] == REGION
+        assert not any('=' not in p for p in groups['海外AI/中转站'][2:])
         airports = {n for n in groups if n.startswith('✈️ ')}
         assert airports and not any(n.startswith('美国-') for n in groups)
         for name in airports:

@@ -18,19 +18,19 @@ defaults:
 merge_plan:
   - id: multi-ai-relay
     target: rules/region/multi/ai_relay.list
-    purpose: AI 中转站与第三方模型聚合网关走全地区自动选择
+    purpose: AI 中转站与第三方模型聚合网关走海外AI/中转站分组
     strategy:
       - reviewed_explicit_service_domains_only
       - public_directory_candidates_plus_user_requested_domains
     notes:
       - 只保留用户指定及公开评测、官网和公开供应商预设交叉核实的中转/聚合服务，不整包导入供应商类别
       - 不使用关键词、共享 CDN 根域或 IP/ASN；共享母域只登记服务主机，模型厂商原生 API 和纯推理/算力平台不并入
-      - OpenRouter 从 ai_us 迁入，流量使用全地区自动选择，DNS 回到默认国内解析；分类证据见 docs/ai-relay-classification.md
+      - OpenRouter 从 ai_us 迁入，流量使用海外AI/中转站分组，DNS 回到默认国内解析；分类证据见 docs/ai-relay-classification.md
       - CC Switch 赞助页按具体服务核实官网、API 与备用地址，保留旧兼容入口，不整包导入原生平台或开源基础设施项目
 
   - id: multi-payment-crypto
     target: rules/region/multi/payment_crypto.list
-    purpose: 支付网关与加密支付服务入口走全地区自动选择
+    purpose: 支付网关与加密支付服务入口走节点选择
     strategy:
       - explicit_provider_domains_only
       - user_requested_domains_first
@@ -39,7 +39,7 @@ merge_plan:
 
   - id: multi-residential-proxy
     target: rules/region/multi/residential_proxy.list
-    purpose: 住宅代理与住宅代理 API 服务入口走全地区自动选择
+    purpose: 住宅代理与住宅代理 API 服务入口走节点选择
     strategy:
       - reviewed_explicit_provider_domains_only
       - public_benchmark_candidates_plus_user_requested_domains
@@ -239,7 +239,7 @@ merge_plan:
 
   - id: us-microsoft-store
     target: rules/region/us/microsoft_store_us.list
-    purpose: Microsoft Store 与下载基础设施固定美国，满足美国地区应用的 IP 条件
+    purpose: Microsoft Store 与下载基础设施跟随 Microsoft 当前选择
     strategy:
       - manual_only
       - official_windows_store_and_delivery_optimization_endpoints
@@ -277,22 +277,22 @@ merge_plan:
       - 必须放在广告拒绝与中国直连前
       - 不得接入 rulemesh-surge-work.conf
 
-  - id: hk-notion
-    target: rules/region/hk/notion_hk.list
-    purpose: Notion 全域名香港优先入口，复用香港自动选择
+  - id: proxy-notion
+    target: rules/proxy/notion.list
+    purpose: Notion 全域名代理入口，复用节点选择分组
     strategy:
       - official_domains_first
       - legacy_domain_then_brand_keyword_fallback
     notes:
       - notion 品牌关键词是用户批准的激进兜底
 
-  - id: hk-user-priority
-    target: rules/region/hk/hk_user_priority.list
-    purpose: 用户指定 GoDaddy 与尊嘉证券的香港优先入口
+  - id: proxy-user-priority
+    target: rules/proxy/user_priority.list
+    purpose: 用户指定 GoDaddy 的节点选择入口，尊嘉只保留券商规则
     strategy:
       - explicit_domain_suffixes_first
       - brand_keyword_fallbacks
-      - bind_to_hk_auto_only
+      - bind_to_node_selector
     notes:
       - 不替代通用券商规则，也不扩大到注册商或金融行业广谱域名
 
@@ -408,7 +408,7 @@ merge_plan:
     notes:
       - 统一承接 OpenAI / Claude / Gemini / Copilot / Cursor / Grok / Windsurf / Augment 等海外 AI 平台
       - GPTZero 的 gptzero.me 及子域复用本入口与 AI 专用 DNS，不扩展共享登录、支付、统计或 CDN 根域
-      - OpenRouter 等第三方模型聚合网关由 multi/ai_relay 承接，不再参与美国业务和 AI 专用 DNS
+      - OpenRouter 等第三方模型聚合网关由 multi/ai_relay 承接，共用海外AI/中转站分组，保持国内默认 DNS
       - 客户端默认绑定美国地区策略，不再绑定台湾地区策略
       - Trae 只保留明确海外入口；DeepSeek、Trae 中国大陆入口与其他国内 AI 不并入该文件，而是优先交给 rules/direct/ai_cn_direct.list，再由直连兜底规则承接共享基础设施
       - 禁止关键词、通配符、共享云根域与 IP/ASN 兜底；避免相似名称同时被误送美国与海外 DNS

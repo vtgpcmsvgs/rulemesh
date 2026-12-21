@@ -67,7 +67,7 @@ FINAL,自动选择,dns-failed
         for identifier in (
             "apple_direct",
             "personal_priority_hk",
-            "notion_hk",
+            "proxy/notion",
             "hk_securities_aggressive",
             "microsoft_store_us",
             "outlook_direct",
@@ -85,7 +85,7 @@ FINAL,自动选择,dns-failed
 RULE-SET,https://example.com/region/hk/google_hk.list,HK-AUTO
 RULE-SET,https://example.com/direct/apple_direct.list,DIRECT
 RULE-SET,https://example.com/region/hk/personal_priority_hk.list,HK-AUTO
-RULE-SET,https://example.com/region/hk/notion_hk.list,HK-AUTO
+RULE-SET,https://example.com/proxy/notion.list,HK-AUTO
 RULE-SET,https://example.com/region/hk/hk_securities_aggressive.list,HK-AUTO
 RULE-SET,https://example.com/region/us/microsoft_store_us.list,US-AUTO
 RULE-SET,https://example.com/direct/outlook_direct.list,DIRECT
@@ -267,7 +267,7 @@ FINAL,REJECT
 RULE-SET,https://example.com/region/hk/google_hk.list,HK-AUTO
 RULE-SET,https://example.com/direct/apple_direct.list,DIRECT
 RULE-SET,https://example.com/region/hk/personal_priority_hk.list,HK-AUTO
-RULE-SET,https://example.com/region/hk/notion_hk.list,HK-AUTO
+RULE-SET,https://example.com/proxy/notion.list,HK-AUTO
 RULE-SET,https://example.com/region/hk/hk_securities_aggressive.list,HK-AUTO
 RULE-SET,https://example.com/region/us/microsoft_store_us.list,US-AUTO
 RULE-SET,https://example.com/direct/outlook_direct.list,DIRECT

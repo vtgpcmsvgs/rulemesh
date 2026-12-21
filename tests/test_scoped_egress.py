@@ -86,13 +86,14 @@ class ScopedEgressTests(unittest.TestCase):
         path = ROOT / 'docs/examples' / ('surge-public.conf' if client == 'surge' else 'mihomo-public.yaml')
         return path, path.read_text('utf-8')
 
-    def test_store_us_cannot_fall_back_to_auto(self):
+    def test_store_must_follow_microsoft_instead_of_bypassing_the_business_group(self):
         for client in ('surge', 'mihomo'):
             path, text = self.fixture(client)
             for suffix, alias in [('microsoft_store_us', 'us_microsoft_store')]:
                 line = next(s for s in text.splitlines() if (s.startswith('RULE-SET,') and '/' + suffix + '.list,' in s) or s.startswith('  - RULE-SET,' + alias + ','))
                 changed = text.replace(line, line.rsplit(',', 1)[0] + ',"♻️ 自动选择"')
-                self.assertTrue(any('地区出口' in e for e in baseline.check(path, changed.splitlines())))
+                self.assertNotEqual(changed, text)
+                self.assertTrue(any('Microsoft 规则必须接入' in e for e in baseline.check(path, changed.splitlines())))
 
     def test_wps_direct_unique_and_before_google(self):
         for client in ('surge', 'mihomo'):
