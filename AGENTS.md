@@ -4,17 +4,19 @@
 
 ## 仓库重点
 
+- 2026-12-21 私人 FlClash 桌面/安卓删除 `👋 手动切换`、`♻️ 自动选择`，iOS 从桌面重派生。`🚀 节点选择` 保留六地区相对顺序并直接复用原手动组的全部 provider 与套餐排除条件；原总自动的普通规则及 rule-provider 下载出站改到节点选择。机场检查从节点选择复用过滤，不再依赖已删组；六地区、固定业务、GLOBAL、国内 DNS 与机场 provider 的 DIRECT 保持。仅适用于私人 Mihomo/iOS，不扩散到 Surge 或公开模板；维护与回归见 docs/flclash-group-display.md。
+
 - 2026-12-21 用户授权微信/QQ 全流量强制直连。`rules/direct/wechat_qq_direct.list` 为单一源，优先入口在 AI 前、私人桌面 SOCKS5 入站之后；`cn_social_direct` INCLUDE 保留旧入口。同步两份公开模板、六份私人配置，iOS 重派生且仅域名识别。微信/QQ 域名使用国内默认 DNS 与真实 IP；禁止扩成腾讯云 ASN、共享云后缀或通用浏览器进程。FlClash 脚本可能覆盖完整规则，须核对选中脚本、生成配置与实际 `/rules`；`tools/wechat_qq_direct.py` 可对覆盖脚本追加幂等保护，详见 docs/wechat-qq-direct.md。本条覆盖下文 AI 第一条与仅 localhost 微信真实 IP 的历史限制，其他 AI/地区/工作边界保持。
 
 - 2026-12-13 私人 GLOBAL 必须是 proxy-groups 第一组，其他组相对顺序保持；由 tools/flclash_group_display.py 生成并检查，桌面、安卓同步并重新派生 iOS。客户端默认分组排序与实际导入另验，不通过改名或改变候选实现置顶。
 
 - 2026-12-12 私人 FlClash 显式定义 GLOBAL select，按当前 proxy-providers 与既有地区子组关系重建美国、台湾、香港候选，不按 provider id 拼接显示别名。禁止业务组、汇总组、原始节点、DIRECT/REJECT、额外订阅源或测速字段进入 GLOBAL；GLOBAL 不接入规则或其他组，规则模式 hidden: true。FlClash 0.9.4 全局模式忽略 hidden 并显示全部组，不能声称配置实现仅显示 GLOBAL；用户本轮选择只改配置。桌面、安卓同步并重新派生 iOS，详见 docs/flclash-group-display.md。
 
-- 2026-11-26 私人 FlClash 增加“机场检查”可见 select 总组，逐 provider 的“机场-名称”select 子组 hidden: true，复用全量手动组套餐排除条件与内嵌图标。不增加定时测速，不接入业务路由；机场清单变化时重建管理组，桌面更新后重新派生 iOS。按需入口 tools/check_flclash_providers.ps1，仅读实际生成配置登记的控制器；未配置即存活未知。详见 docs/flclash-provider-management.md。
+- 2026-11-26 私人 FlClash 增加“机场检查”可见 select 总组，逐 provider 的“机场-名称”select 子组 hidden: true，复用节点选择套餐排除条件与内嵌图标。不增加定时测速，不接入业务路由；机场清单变化时重建管理组，桌面更新后重新派生 iOS。按需入口 tools/check_flclash_providers.ps1，仅读实际生成配置登记的控制器；未配置即存活未知。详见 docs/flclash-provider-management.md。
 
 - 2026-11-25 私人三份 Surge 改为机场原生直属订阅，取消 Sub-Store 依赖。七个机场组及逐机场地区子组使用已验证的原生 policy-path；聚合手动、全地区与六地区组仅通过 include-other-group 展开七个机场。节点 bootstrap 复用默认国内双 DoH，删除旧 proxy-node-domains 分享清单；在线闸门须核实实际节点 server 不命中 AI/Raw 海外 Host 例外。AI、Crypto、券商父组继续显式嵌套，工作白名单不扩展。仅改 Surge，不同步改变三份 Mihomo/iOS；详见 docs/surge-direct-subscriptions.md。
 
-- 2026-11-22 私人 FlClash 分组展示：总 `♻️ 自动选择` 为 url-test，仅引用六地区组；美国/台湾/香港逐机场子组必须 hidden: true。全部组使用内嵌 SVG icon 替换首字图标，保留原名与引用；安卓香港 select 与固定线路不变。桌面更改后重新派生 iOS；Surge 与公开通用模板不扩散此 UI 约束。隐藏状态不作为验收条件的历史说明仅适用于 Surge。详见 docs/flclash-group-display.md。
+- 私人 FlClash 分组展示：美国/台湾/香港逐机场子组必须 hidden: true。全部组使用内嵌 SVG icon；安卓香港 select 与固定线路不变。总自动与全量手动入口已按 2026-12-21 修订合并进节点选择，不得恢复旧展示结构。桌面更改后重新派生 iOS；Surge 与公开通用模板不扩散此 UI 约束。隐藏状态不作为验收条件的历史说明仅适用于 Surge。详见 docs/flclash-group-display.md。
 
 - 私人主配置统一按“rulemesh + 客户端 + 用途/平台”使用固定文件名：`rulemesh-surge-home.conf`、`rulemesh-surge-company.conf`、`rulemesh-surge-work.conf`、`rulemesh-flclash-desktop.yaml`、`rulemesh-flclash-android.yaml`、`rulemesh-clashmi-ios.yaml`。版本信息由 Git 历史记录；前两份是 Personal 家庭/公司版，`rulemesh-surge-work.conf` 仍为独立工作白名单。改名时同步检查清单、同步器、派生器与文档；检查器按明确文件清单识别私有配置。
 

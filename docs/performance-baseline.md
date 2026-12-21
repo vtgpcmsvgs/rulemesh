@@ -1,5 +1,7 @@
 # 2026-09-09 性能基线
 
+2026-12-21 私人 FlClash 精简例外：桌面、安卓及派生 iOS 的通用出口改用 `🚀 节点选择`，删除总自动与全量手动两组，六地区与原始节点在节点选择内选择。规则下载同步跟随节点选择；机场 provider 下载仍 DIRECT。该例外不改变 Surge 或公开模板的总自动组，详见 [分组展示](flclash-group-display.md)。
+
 2026-12-21 业务路由修订：`AI` 改名为 `海外AI/中转站`，`ai_us` 与 `ai_relay` 共用该组；保留美国机场候选与国内 AI 直连。`YouTube` 改名为 `国际流媒体`，承接 `proxy/youtube` 和 `region/hk/global_media`。Microsoft Store 跟随 Microsoft 的当前选择，允许美国机场子组或 DIRECT。支付、住宅代理网站、Notion、GoDaddy、通用代理与精确 GFW 统一交给 `🚀 节点选择`。Notion 和 GoDaddy 源文件改为 `proxy/notion`、`proxy/user_priority`，provider 改为 `proxy_notion`、`proxy_user_priority`；尊嘉只在 `region/hk/hk_securities` 保留。普通 DNS 与中转默认国内，AI 专用 DNS 只同步组名，安卓视频 DNS 改为跟随国际流媒体；不扩展解析范围。工作白名单只重绑既有规则，仍不增加 Notion/GFW，最终 REJECT。本修订取代下文旧的 Notion 香港、Store 固定美国、中转/通用业务总自动和 YouTube 独立组约定。
 
 2026-12-21 当前修订：[微信/QQ 强制直连](wechat-qq-direct.md) 是 AI 前的明确业务例外。专用进程和聊天媒体域名使用 DIRECT，国内 DNS 与真实 IP；私人桌面专用 SOCKS5 入站仍在最前。原“微信精选、不覆盖 qq.com”的限制由本次授权取代；不扩大腾讯云 ASN 或共享云后缀，其他业务与工作最终 REJECT 保持。

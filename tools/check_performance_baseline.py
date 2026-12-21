@@ -82,6 +82,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
     import check_notion_routing as notion
     import check_service_groups as service
     import check_android_us_chain as chain
+    import flclash_group_display as display
 
     errors: list[str] = []
 
@@ -141,8 +142,9 @@ def check(path: Path, lines: list[str]) -> list[str]:
     require(bool(auto_groups), "缺少全地区自动组。")
     if not auto_groups:
         return errors
-    # 子组可以排在全地区组前；不得依赖文件中的首个自动组。
-    auto = "♻️ 自动选择" if "♻️ 自动选择" in auto_groups else auto_groups[0]
+    # 精简私人 FlClash 后通用出口是节点选择，不能误取首个地区自动组。
+    compact = not surge and path.name in (*display.PROFILES, display.DERIVED) and display.COMPACT_MARKER in lines
+    auto = display.SELECTOR if compact else "♻️ 自动选择" if "♻️ 自动选择" in auto_groups else auto_groups[0]
     business = service.MARKER in lines
     if business:
         errors.extend(service.check(path, lines, groups, rules, auto))
@@ -238,7 +240,8 @@ def check(path: Path, lines: list[str]) -> list[str]:
                     expected_target = "Google" if business else google_stable
                 else:
                     expected_target = auto
-                require(target == expected_target, "无明确地区要求的代理规则仍绑定地区或手动组。")
+                require(target == expected_target, "代理规则必须跟随节点选择或已登记的业务/地区例外。" if compact
+                        else "无明确地区要求的代理规则仍绑定地区或手动组。")
         else:
             require(target in {"DIRECT", "REJECT", "REJECT-DROP", "REJECT-TINYGIF"}, "规则引用未知策略。")
         if "REJECT" in target:

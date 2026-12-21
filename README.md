@@ -1,12 +1,14 @@
 # RuleMesh
 
+2026-12-21 私人 FlClash 精简：删除“👋 手动切换”和“♻️ 自动选择”，六地区菜单与手动节点合并到“🚀 节点选择”；原总自动引用同步迁移。桌面、安卓与派生 iOS 同步，Surge 和公开模板保持各自结构，详见 [分组展示](docs/flclash-group-display.md)。
+
 2026-12-21 业务路由修订：`AI` 改名为 `海外AI/中转站`，`ai_us` 与 `ai_relay` 共用该组；保留美国机场候选与国内 AI 直连。`YouTube` 改名为 `国际流媒体`，承接 `proxy/youtube` 和 `region/hk/global_media`。Microsoft Store 跟随 Microsoft 的当前选择，允许美国机场子组或 DIRECT。支付、住宅代理网站、Notion、GoDaddy、通用代理与精确 GFW 统一交给 `🚀 节点选择`。Notion 和 GoDaddy 源文件改为 `proxy/notion`、`proxy/user_priority`，provider 改为 `proxy_notion`、`proxy_user_priority`；尊嘉只在 `region/hk/hk_securities` 保留。普通 DNS 与中转默认国内，AI 专用 DNS 只同步组名，安卓视频 DNS 改为跟随国际流媒体；不扩展解析范围。工作白名单只重绑既有规则，仍不增加 Notion/GFW，最终 REJECT。本修订取代下文旧的 Notion 香港、Store 固定美国、中转/通用业务总自动和 YouTube 独立组约定。
 
 2026-12-21 [微信与 QQ 强制直连](docs/wechat-qq-direct.md)：专用应用进程与媒体域名优先于 AI、代理和拒绝；默认国内 DNS，相关域名返回真实 IP。FlClash 脚本扩展也须保留这层保护，验收以生成配置和实际连接为准。
 
 三份私人 Surge 按 2026-11-25 用户要求改为 [机场原生直属订阅](docs/surge-direct-subscriptions.md)，取消 Sub-Store；机场组、地区及业务候选保留，默认国内双 DoH 同时承担节点引导，工作最终 REJECT 不变。FlClash 与 Clash Mi 的订阅和派生关系保持。
 
-私人 FlClash 的总自动选择按六地区展示、隐藏机场子组并使用内嵌图标，维护与导入验收见 [分组展示](docs/flclash-group-display.md)。
+私人 FlClash 的节点选择合并六地区菜单与手动节点，隐藏机场子组并使用内嵌图标，维护与导入验收见 [分组展示](docs/flclash-group-display.md)。
 
 2026-12-12 私人 GLOBAL 改为显式 select，只包含当前美国、台湾、香港的逐机场地区子组，不包含业务组、汇总组、原始节点、DIRECT 或 REJECT。规则模式隐藏 GLOBAL；FlClash 0.9.4 全局模式仍显示全部分组，配置无法改变这一客户端行为。本轮只改配置，详见 [分组展示](docs/flclash-group-display.md)。
 

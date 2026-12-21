@@ -9,7 +9,11 @@ from pathlib import Path
 import re
 
 MARKER = '# RuleMesh FlClash 分组展示：2026-11-22'
+COMPACT_MARKER = '# RuleMesh FlClash 精简分组：2026-12-21'
 AUTO = '♻️ 自动选择'
+MANUAL = '👋 手动切换'
+SELECTOR = '🚀 节点选择'
+REMOVED = frozenset((AUTO, MANUAL))
 PROFILES = ('rulemesh-flclash-desktop.yaml', 'rulemesh-flclash-android.yaml')
 DERIVED = 'rulemesh-clashmi-ios.yaml'
 INSPECT = '机场检查'
@@ -29,12 +33,11 @@ SHAPES = {
     'Apple': '<path d="M12 7c-5-4-10 1-8 7 1 4 3 7 5 6 2-1 3-1 5 0 2 1 4-2 5-5-4-2-4-5 0-7-2-2-5-2-7-1Zm0-2c0-2 2-4 4-4 0 3-2 5-4 4Z"/>',
     '香港券商': '<path d="M4 3v17h17M7 15l5-5 4 3 5-7m-5 0h5v5"/>',
     '🚀 节点选择': '<path d="m14 5 5-2 2 5-8 8-5-5Zm-6 6-4 1-2 5 6-1m5 0-1 6 5-2 1-4M5 19l-2 2"/><circle cx="16" cy="8" r="1"/>',
-    '👋 手动切换': '<path d="M8 12V5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6a6 6 0 0 1-10 4l-6-6a2 2 0 0 1 3-3l3 3"/>',
 }
 
 
 def icon(name):
-    color = '#34d399' if name == AUTO else '#60a5fa'
+    color = '#60a5fa'
     shape = SHAPES.get(name, SHAPES['refresh'])
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
            f'fill="none" stroke="{color}" stroke-width="1.8" '
@@ -42,16 +45,41 @@ def icon(name):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
+def metadata_filter(document):
+    """旧手动组仅供迁移；精简后从节点选择读取套餐过滤条件。"""
+    groups = {g['name']: g for g in document['proxy-groups']}
+    source = groups.get(MANUAL, groups.get(SELECTOR, {}))
+    assert source.get('exclude-filter')
+    return source['exclude-filter']
+
+
+def selector_group(document):
+    """六地区菜单与全量手动节点合并到既有节点选择，保留当前顺序。"""
+    from check_service_groups import REGIONS
+    groups = {g['name']: g for g in document['proxy-groups']}
+    selector = dict(groups[SELECTOR])
+    assert selector['type'] == 'select'
+    candidates = [name for name in selector['proxies'] if name not in REMOVED]
+    assert len(candidates) == len(REGIONS) and set(candidates) == set(REGIONS)
+    manual = groups.get(MANUAL, selector)
+    providers = list(document['proxy-providers'])
+    assert len(manual.get('use', [])) == len(providers) and set(manual['use']) == set(providers)
+    assert not any(key in selector for key in ('filter', 'include-all', 'include-all-providers', 'include-all-proxies'))
+    selector.update(proxies=candidates, use=list(manual['use']),
+                    **{'exclude-filter': metadata_filter(document)})
+    selector['icon'] = icon(SELECTOR)
+    return selector
+
+
 def inspection_groups(document):
-    """仅增加管理入口，候选过滤复用现有全量手动组，不触碰 provider。"""
+    """仅增加管理入口，候选过滤复用节点选择，不触碰 provider。"""
     providers = document.get('proxy-providers', {})
     assert providers
-    manual = [g for g in document['proxy-groups'] if g['name'] == '👋 手动切换']
-    assert len(manual) == 1 and manual[0].get('exclude-filter')
+    exclusions = metadata_filter(document)
     children = [INSPECT_PREFIX + name for name in providers]
     groups = [{'name': INSPECT, 'type': 'select', 'hidden': False, 'proxies': children}]
     groups += [{'name': INSPECT_PREFIX + name, 'type': 'select', 'hidden': True,
-                'use': [name], 'exclude-filter': manual[0]['exclude-filter']} for name in providers]
+                'use': [name], 'exclude-filter': exclusions} for name in providers]
     for group in groups:
         group['icon'] = icon(group['name'])
     return groups
@@ -91,6 +119,45 @@ def preserve_lines(original, updated):
     return ''.join(output)
 
 
+def render_group(group, *, block_lists=False):
+    """使用块式列表，兼容正式 YAML 与既有客户端字段检查器。"""
+    block = ''
+    for index, (key, value) in enumerate(group.items()):
+        prefix = '  - ' if index == 0 else '    '
+        if isinstance(value, list) and block_lists:
+            block += prefix + key + ':\n'
+            block += ''.join('      - ' + json.dumps(v, ensure_ascii=False) + '\n' for v in value)
+        else:
+            block += prefix + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
+    return block + '\n'
+
+
+def retarget_references(text):
+    """只替换规则目标与规则下载出站，不改域名、URL、DNS 或订阅内容。"""
+    from check_private_dns_precedence import _scalar
+    output = []
+    section = ''
+    for line in text.splitlines(keepends=True):
+        top = re.match(r'^([a-zA-Z][\w-]*):', line)
+        if top:
+            section = top[1]
+        if section == 'rule-providers':
+            field = re.fullmatch(r'(    proxy:\s*)([^\n]+)\n', line)
+            if field and _scalar(field[2]) in REMOVED:
+                line = field[1] + json.dumps(SELECTOR, ensure_ascii=False) + '\n'
+        elif section == 'rules':
+            match = re.fullmatch(r'(  -\s*)([^\n]+)\n', line)
+            if match:
+                value = _scalar(match[2])
+                parts = value.split(',')
+                index = -2 if parts[-1] in {'no-resolve', 'dns-failed'} else -1
+                if _scalar(parts[index]) in REMOVED:
+                    parts[index] = SELECTOR
+                    line = match[1] + ','.join(parts) + '\n'
+        output.append(line)
+    return ''.join(output)
+
+
 def transform(text):
     from check_private_subscriptions import load_yaml
     from check_service_groups import REGIONS
@@ -100,13 +167,14 @@ def transform(text):
     # 性能基线检查依赖文件头前三行；展示标记放在分组节内，
     # 避免新增注释将基线挤出识别范围，误走旧版 DNS 检查。
     text = re.sub(r'(?m)^' + re.escape(MARKER) + r'\r?\n', '', text)
+    text = re.sub(r'(?m)^' + re.escape(COMPACT_MARKER) + r'\r?\n', '', text)
     document = load_yaml(text)
     groups = document['proxy-groups']
     inspections = inspection_groups(document)
     generated = [global_group(document), *inspections]
     generated_names = {g['name'] for g in generated}
     assert len({g['name'] for g in groups}) == len(groups)
-    assert sum(g['name'] == AUTO for g in groups) == 1
+    selector = selector_group(document)
     assert set(REGIONS) <= {g['name'] for g in groups}
     # 只匹配唯一的分组节，避免误改订阅来源或业务规则。
     sections = list(re.finditer(r'(?m)^proxy-groups:[^\n]*\n(.*?)(?=^[a-zA-Z][\w-]*:|\Z)', text, re.S))
@@ -117,54 +185,60 @@ def transform(text):
     assert len(blocks) == len(groups)
     for match, group in reversed(list(zip(blocks, groups))):
         name = group['name']
-        if name in generated_names or name.startswith(INSPECT_PREFIX):
+        if name in generated_names or name.startswith(INSPECT_PREFIX) or name in REMOVED:
             # GLOBAL 和管理组从当前关系重建，清除旧候选或失效引用。
             body = body[:match.start()] + body[match.end():]
+            continue
+        if name == SELECTOR:
+            body = body[:match.start()] + render_group(selector, block_lists=True) + body[match.end():]
             continue
         block = match[0]
         block = re.sub(r'(?m)^    icon:[^\n]*\n', '', block)
         first = block.index('\n') + 1
         block = block[:first] + f'    icon: "{icon(name)}"\n' + block[first:]
-        if name.startswith(('美国-', '台湾-', '香港-')) or name == AUTO:
+        if name.startswith(('美国-', '台湾-', '香港-')):
             block = re.sub(r'(?m)^    hidden:[^\n]*\n', '', block)
             first = block.index('\n') + 1
-            block = block[:first] + f'    hidden: {str(name != AUTO).lower()}\n' + block[first:]
-        if name == AUTO:
-            for key in ('use', 'proxies', 'include-all', 'include-all-providers', 'include-all-proxies', 'filter', 'exclude-filter'):
-                block = re.sub(r'(?m)^    ' + key + r':[^\n]*\n(?:^      [^\n]*\n)*', '', block)
-            block = block.rstrip('\n') + '\n    proxies:\n' + ''.join(f'      - "{n}"\n' for n in REGIONS) + '\n'
+            block = block[:first] + '    hidden: true\n' + block[first:]
         body = body[:match.start()] + block + body[match.end():]
     body = body.rstrip('\r\n') + '\n\n'
     generated_blocks = []
     for group in generated:
-        block = ''
-        for index, (key, value) in enumerate(group.items()):
-            block += ('  - ' if index == 0 else '    ') + key + ': ' + json.dumps(value, ensure_ascii=False) + '\n'
-        generated_blocks.append(block + '\n')
+        generated_blocks.append(render_group(group))
     # 节前注释必须留在首组之前，否则重复生成删除 GLOBAL 块时会吞掉业务标记。
     first_group = re.search(r'(?m)^  - name:', body)
     assert first_group
     body = (body[:first_group.start()] + generated_blocks[0]
             + body[first_group.start():] + ''.join(generated_blocks[1:]))
-    result = text[:section.start(1)] + MARKER + '\n' + body + text[section.end(1):]
+    result = retarget_references(text[:section.start(1)] + MARKER + '\n' + COMPACT_MARKER + '\n' + body + text[section.end(1):])
     updated = load_yaml(result)
-    assert {k: v for k, v in document.items() if k != 'proxy-groups'} == {k: v for k, v in updated.items() if k != 'proxy-groups'}
+    expected = load_yaml(retarget_references(text))
+    assert {k: v for k, v in expected.items() if k != 'proxy-groups'} == {k: v for k, v in updated.items() if k != 'proxy-groups'}
     assert not validate(updated)
     return result
 
 
 def validate(document):
-    from check_service_groups import REGIONS
+    from check_private_dns_precedence import _scalar
     errors = []
     groups = document.get('proxy-groups', [])
     by_name = {g.get('name'): g for g in groups}
     if not groups or groups[0].get('name') != GLOBAL:
         errors.append('GLOBAL 必须位于 proxy-groups 第一位。')
-    auto = by_name.get(AUTO, {})
-    if (auto.get('type') != 'url-test' or auto.get('proxies') != list(REGIONS)
-            or auto.get('hidden') is not False
-            or any(k in auto for k in ('use', 'include-all', 'include-all-providers', 'include-all-proxies', 'filter', 'exclude-filter'))):
-        errors.append('FlClash 总自动选择必须仅引用六地区组，禁止展平机场节点。')
+    if REMOVED.intersection(by_name):
+        errors.append('FlClash 已删除总自动选择与手动切换分组，不得重新引入。')
+    try:
+        selector = by_name.get(SELECTOR, {})
+        if selector != selector_group(document) or any(k in selector for k in ('url', 'interval', 'tolerance', 'timeout', 'lazy')):
+            errors.append('节点选择必须为六地区菜单与全部机场手动节点，保留套餐过滤且不新增测速。')
+    except (AssertionError, KeyError, TypeError):
+        errors.append('节点选择缺少六地区候选、全部机场来源或套餐过滤条件。')
+    if (any(REMOVED.intersection(g.get('proxies', [])) for g in groups)
+            or any(REMOVED.intersection(_scalar(part) for part in rule.split(',')) for rule in document.get('rules', []))
+            or any(p.get('proxy') in REMOVED for p in document.get('rule-providers', {}).values())):
+        errors.append('规则、下载或策略组不得引用已删除的总自动选择与手动切换。')
+    if any(p.get('type') == 'http' and p.get('proxy') != SELECTOR for p in document.get('rule-providers', {}).values()):
+        errors.append('规则下载必须跟随节点选择，避免旧分组引用或其他隐式出口。')
     for group in groups:
         name = group.get('name', '')
         if name.startswith(('美国-', '台湾-', '香港-')) and group.get('hidden') is not True:
@@ -190,7 +264,7 @@ def validate(document):
         if any(names.intersection(g.get('proxies', [])) for g in groups if g['name'] not in names):
             errors.append('机场检查组不能接入既有业务候选。')
     except (AssertionError, KeyError, TypeError):
-        errors.append('机场检查缺少 provider 或全量手动组过滤基线。')
+        errors.append('机场检查缺少 provider 或节点选择过滤基线。')
     return list(dict.fromkeys(errors))
 
 
