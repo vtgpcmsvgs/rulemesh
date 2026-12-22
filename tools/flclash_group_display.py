@@ -29,6 +29,7 @@ SHAPES = {
     '海外AI/中转站': '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM20 2v4m-2-2h4"/>',
     'Telegram': '<path d="m3 10 18-7-5 18-5-7-8-4Zm8 4L21 3"/>',
     '支付与虚拟卡': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
+    '海外云服务器': '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h1M7 16.5h1M12 7.5h5M12 16.5h5"/>',
     'Crypto': '<circle cx="12" cy="12" r="9"/><path d="M9 7h5a2.5 2.5 0 0 1 0 5H9h6a2.5 2.5 0 0 1 0 5H9V7Zm2-2v2m3-2v2m-3 10v2m3-2v2"/>',
     'Microsoft': '<path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/>',
     'Apple': '<path d="M12 7c-5-4-10 1-8 7 1 4 3 7 5 6 2-1 3-1 5 0 2 1 4-2 5-5-4-2-4-5 0-7-2-2-5-2-7-1Zm0-2c0-2 2-4 4-4 0 3-2 5-4 4Z"/>',

@@ -3,9 +3,11 @@ from pathlib import Path
 import re
 
 MARKER = "# RuleMesh 业务策略组：2026-09-25"
-SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "国际券商", "支付与虚拟卡")
+CLOUD = "海外云服务器"
+CLOUD_RULE = "region/multi/overseas_cloud"
+SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "国际券商", "支付与虚拟卡", CLOUD)
 FIXED = {"海外AI/中转站": "us", "Crypto": "tw", "Microsoft": "us"}
-MANUAL = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "Microsoft", "Apple", "国际券商", "支付与虚拟卡")
+MANUAL = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "Microsoft", "Apple", "国际券商", "支付与虚拟卡", CLOUD)
 MANUAL_FIXED_SERVICES = frozenset({"海外AI/中转站", "Crypto"})
 MANUAL_FIXED_PROFILES = frozenset({
     "rulemesh-clashmi-ios.yaml",
@@ -28,6 +30,7 @@ ROUTES = {
     "region/us/microsoft_store_us": "Microsoft",
     "region/hk/global_media": "国际流媒体｜YouTube·Netflix等",
     "region/multi/payment_services": "支付与虚拟卡",
+    CLOUD_RULE: CLOUD,
     "region/multi/residential_proxy": "🚀 节点选择",
     "proxy/notion": "🚀 节点选择",
     "proxy/user_priority": "🚀 节点选择",
@@ -44,6 +47,7 @@ IDS = {
     "multi_ai_relay": "region/multi/ai_relay",
     "us_microsoft_store": "region/us/microsoft_store_us",
     "multi_payment_services": "region/multi/payment_services",
+    "multi_overseas_cloud": CLOUD_RULE,
     "multi_residential_proxy": "region/multi/residential_proxy",
     "proxy_notion": "proxy/notion", "proxy_user_priority": "proxy/user_priority",
     "proxy_general": "proxy/general_proxy",
@@ -126,7 +130,10 @@ def check(path: Path, lines, groups, rules, auto):
     require(lines.count(MARKER) == 1, "业务策略组标记必须唯一。")
     # Surge smart 忽略嵌套组；include-other-group 展开节点，不保留子组候选。
     # 私人 Mihomo 的 AI、Crypto 手动选机场；国际券商与支付手动选六地区；Microsoft 在全部配置中手动选择。
-    for name in SERVICES:
+    services = tuple(name for name in SERVICES if not (work and name == CLOUD))
+    if work:
+        require(CLOUD not in groups, "工作白名单不得扩展海外云服务器业务组。")
+    for name in services:
         group = groups.get(name)
         manual = name in MANUAL or (name in MANUAL_FIXED_SERVICES and path.name in MANUAL_FIXED_PROFILES)
         expected_type = "select" if manual else "url-test"
@@ -190,7 +197,7 @@ def check(path: Path, lines, groups, rules, auto):
         else:
             candidates = list(REGIONS) + (["DIRECT"] if name == "Apple" else [])
             require(len(group.members) == len(candidates) and set(group.members) == set(candidates), f"{name} 必须完整展示六个地区自动组。")
-            if name in {"国际券商", "支付与虚拟卡"}:
+            if name in {"国际券商", "支付与虚拟卡", CLOUD}:
                 require(group.members == candidates, f"{name} 候选必须按香港、台湾、日本、韩国、新加坡、美国排序。")
 
     for name, region in REGIONS.items():
@@ -229,8 +236,10 @@ def check(path: Path, lines, groups, rules, auto):
         group = groups.get(name)
         return group is None or all(acyclic(m, seen | {name}) for m in group.members if m in groups)
 
-    require(all(acyclic(s, set()) for s in SERVICES), "业务策略组的候选引用存在循环。")
-    for name in ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "国际券商", "支付与虚拟卡"):
+    require(all(acyclic(s, set()) for s in services), "业务策略组的候选引用存在循环。")
+    for name in ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "国际券商", "支付与虚拟卡", CLOUD):
+        if name not in services:
+            continue
         # 普通 Google 默认香港；线路故障不能以改变用户要求的地区作为修复。
         expected_region = "hk"
         expected_target = next(n for n, region in REGIONS.items() if region == expected_region)
@@ -250,10 +259,10 @@ def check(path: Path, lines, groups, rules, auto):
             require(parts[2] == expected, f"{expected} 规则必须接入对应可见业务组。")
     for ident in ROUTES:
         if ((not surge and ident == "region/us/ai_dns_us")
-                or (work and ident in {"direct/apple_direct", "proxy/notion", "proxy/gfw_precise"})):
+                or (work and ident in {"direct/apple_direct", "proxy/notion", "proxy/gfw_precise", CLOUD_RULE})):
             continue
         require(len(positions.get(ident, [])) == 1, f"业务入口 {ident} 必须唯一存在。")
-    for ident in ("region/multi/international_brokers", "region/multi/payment_services"):
+    for ident in ("region/multi/international_brokers", "region/multi/payment_services", CLOUD_RULE):
         if positions.get(ident) and positions.get("region/hk/google_hk"):
             require(positions[ident][0] < positions["region/hk/google_hk"][0], f"{ident} 必须早于 Google 广谱入口。")
     if positions.get("proxy/youtube") and positions.get("region/hk/google_hk"):
@@ -263,7 +272,11 @@ def check(path: Path, lines, groups, rules, auto):
         require(all(positions["proxy/twitter"][0] < pos for pos in later), "Twitter 必须早于 Google、国际媒体和 GFW 入口。")
     if work:
         require("direct/apple_direct" not in positions, "工作白名单不得引入 Personal 的 Apple 全域放行。")
-    elif not surge:
+        require(CLOUD_RULE not in positions, "工作白名单不得扩展海外云服务器入口。")
+    else:
+        domestic = [i for i, (_, p) in enumerate(rules) if p[0] == "RULE-SET" and (p[1] == "direct_cn_services" or p[1].endswith("/direct/cn_services_direct.list"))]
+        require(bool(positions.get(CLOUD_RULE)) and bool(domestic) and domestic[0] < positions[CLOUD_RULE][0], "海外云服务器必须保留国内 DNS 精选直连的前置顺序。")
+    if not work and not surge:
         # 两份 FlClash 的既有更新拒绝不能被新增 Apple 入口绕过；公开模板沿用已有前置 Apple。
         if path.name in parser.MIHOMO_PROFILES:
             reject = [i for i, (_, p) in enumerate(rules) if p[:2] == ["RULE-SET", "reject_os_update"]]
@@ -272,7 +285,7 @@ def check(path: Path, lines, groups, rules, auto):
         require(not any(re.match(r"^\s+-\s+(['\"])(['\"]).+\2\1\s*$", line) for line in lines), "Mihomo provider 引用不得嵌套两层 YAML 引号。")
         providers = parser._parse_mihomo_providers(lines)
         require(not ({"hk_securities", "multi_payment_crypto", "hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"} & providers.keys()), "券商统一入口不得残留旧 provider 注册。")
-        for name, ident in (("proxy_youtube", "proxy/youtube"), ("proxy_twitter", "proxy/twitter"), ("direct_apple", "direct/apple_direct"), ("multi_international_brokers", "region/multi/international_brokers"), ("multi_payment_services", "region/multi/payment_services")):
+        for name, ident in (("proxy_youtube", "proxy/youtube"), ("proxy_twitter", "proxy/twitter"), ("direct_apple", "direct/apple_direct"), ("multi_international_brokers", "region/multi/international_brokers"), ("multi_payment_services", "region/multi/payment_services"), ("multi_overseas_cloud", CLOUD_RULE)):
             require(name in providers and providers[name][1] == baseline.BASE + "mihomo/classical/" + ident + ".yaml", f"{name} 必须引用配套公开产物。")
     retired = ("region/hk/hk_securities", "region/multi/payment_crypto", "region/hk/hk_brokers", "region/hk/hk_securities_aggressive", "region/hk/android_brokers_aggressive")
     require(not any(p[0] == "RULE-SET" and (p[1].removeprefix(baseline.BASE + "surge/rules/").removesuffix(".list") in retired if surge else p[1] in {"hk_securities", "multi_payment_crypto", "hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"}) for _, p in rules if len(p) >= 3), "券商统一入口不得重复调用旧规则集。")

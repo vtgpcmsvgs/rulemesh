@@ -1,5 +1,7 @@
 # RuleMesh
 
+2026-12-22 新增“海外云服务器”六地区 select，默认香港，对应 `region/multi/overseas_cloud`。收录亿速云、Vultr、搬瓦工、腾讯云国际站、阿里云国际站、AWS、Google Cloud、Azure 等云厂商官网及控制台；优先于通用直连与代理规则。公开模板与私人 Personal 配置使用该入口，普通 DNS 使用默认国内双 DoH。
+
 2026-12-22 支付与券商修订：`region/multi/payment_crypto` 改名为 `region/multi/payment_services`（支付、加密支付、虚拟卡卡台），provider 为 `multi_payment_services`，绑定“支付与虚拟卡”；新增用户指定五个卡台域名。“香港券商”改为“国际券商”，客户端入口改用 `region/multi/international_brokers` / `multi_international_brokers`，INCLUDE 旧香港入口并增加美、日、韩各五家主要券商。两个父组均为可见 select，按香港、台湾、日本、韩国、新加坡、美国顺序展示六地区候选，默认香港且无 DIRECT，不带测速字段。同步公开模板与六份私人配置，iOS 从桌面重派生；安卓既有香港 select、AI/Crypto 地区、国内默认 DNS 与工作最终 REJECT 保持。工作仅授权本次支付/券商扩展。本条取代下文支付走节点选择、券商固定香港/逐机场候选的旧约定；维护及官方域名依据见 docs/payment-brokers.md。
 
 2026-12-21 私人 FlClash 精简：删除“👋 手动切换”和“♻️ 自动选择”，六地区菜单与手动节点合并到“🚀 节点选择”；原总自动引用同步迁移。桌面、安卓与派生 iOS 同步，Surge 和公开模板保持各自结构，详见 [分组展示](docs/flclash-group-display.md)。

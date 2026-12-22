@@ -1,0 +1,42 @@
+# 海外云服务器厂商官网、账户与控制台，绑定海外云服务器六地区分组。
+# 位于既有 AI、国内 DNS 精选和安卓 ChatGPT 包名兜底之后，优先于 Google、Microsoft 与通用规则；普通 DNS 使用默认国内双 DoH。
+# 独立厂商域名使用后缀，共享集团母域仅登记云服务入口；租户资源后缀和服务器 IP 不纳入。
+
+# 用户指定厂商
+DOMAIN-SUFFIX,yisu.com
+DOMAIN-SUFFIX,vultr.com
+DOMAIN-SUFFIX,bandwagonhost.com
+DOMAIN,kiwivm.64clouds.com
+DOMAIN-SUFFIX,tencentcloud.com
+DOMAIN-SUFFIX,intl.cloud.tencent.com
+DOMAIN-SUFFIX,alibabacloud.com
+
+# 全球主要公有云
+DOMAIN-SUFFIX,aws.amazon.com
+DOMAIN-SUFFIX,cloud.google.com
+DOMAIN-SUFFIX,azure.microsoft.com
+DOMAIN,portal.azure.com
+DOMAIN,management.azure.com
+DOMAIN-SUFFIX,cloud.oracle.com
+DOMAIN-SUFFIX,cloud.ibm.com
+
+# 国际 VPS 与独立服务器厂商
+DOMAIN-SUFFIX,digitalocean.com
+DOMAIN-SUFFIX,linode.com
+DOMAIN-SUFFIX,hetzner.com
+DOMAIN-SUFFIX,hetzner.de
+DOMAIN-SUFFIX,ovhcloud.com
+DOMAIN-SUFFIX,ovh.com
+DOMAIN-SUFFIX,contabo.com
+DOMAIN-SUFFIX,scaleway.com
+DOMAIN-SUFFIX,upcloud.com
+DOMAIN-SUFFIX,kamatera.com
+DOMAIN-SUFFIX,leaseweb.com
+DOMAIN-SUFFIX,netcup.com
+DOMAIN-SUFFIX,netcup.eu
+DOMAIN-SUFFIX,hostwinds.com
+DOMAIN-SUFFIX,racknerd.com
+DOMAIN-SUFFIX,hosthatch.com
+DOMAIN-SUFFIX,buyvm.net
+DOMAIN-SUFFIX,lightnode.com
+DOMAIN-SUFFIX,cloudcone.com

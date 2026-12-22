@@ -37,6 +37,16 @@ merge_plan:
     notes:
       - 收录用户指定的 Infini/Stripe、五个虚拟卡卡台与经官方站点交叉核对的支付、加密支付、法币入金服务主域
 
+  - id: multi-overseas-cloud
+    target: rules/region/multi/overseas_cloud.list
+    purpose: 海外云服务器厂商官网及服务控制台走海外云服务器六地区分组
+    strategy:
+      - explicit_provider_domains_only
+      - user_requested_domains_first
+    notes:
+      - 保留 AI、国内 DNS 精选和安卓 ChatGPT 包名兜底的紧邻顺序，优先于 Google、Microsoft 与通用规则；仅 Personal 与公开模板调用
+      - 共享集团母域仅登记云服务入口，租户资源后缀、IP 和 ASN 不纳入
+
   - id: multi-residential-proxy
     target: rules/region/multi/residential_proxy.list
     purpose: 住宅代理与住宅代理 API 服务入口走节点选择

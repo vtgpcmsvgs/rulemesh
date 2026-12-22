@@ -302,6 +302,17 @@ proxy-groups:
       - "🇸🇬 新加坡-自动选择"
       - "🇺🇸 美国-自动选择"
 
+  - name: "海外云服务器"
+    type: select
+    hidden: false
+    proxies:
+      - "🇭🇰 香港-自动选择"
+      - "🇨🇳 台湾-自动选择"
+      - "🇯🇵 日本-自动选择"
+      - "🇰🇷 韩国-自动选择"
+      - "🇸🇬 新加坡-自动选择"
+      - "🇺🇸 美国-自动选择"
+
   - name: "国际券商"
     type: select
     hidden: false
@@ -656,6 +667,15 @@ rule-providers:
     interval: 86400
     proxy: "♻️ 自动选择"
 
+  multi_overseas_cloud:
+    type: http
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/multi/overseas_cloud.yaml"
+    path: ./ruleset/region/multi/overseas_cloud.yaml
+    interval: 86400
+    proxy: "♻️ 自动选择"
+
   multi_residential_proxy:
     type: http
     behavior: classical
@@ -899,6 +919,7 @@ rules:
   - RULE-SET,direct_cn_services,DIRECT
   # 第三方中转/模型网关含 OpenRouter、EasyAPI、CCAPI 及 CC Switch 赞助页核实的官网/API/备用入口；默认国内 DNS，分类见 docs/ai-relay-classification.md。
   - RULE-SET,multi_ai_relay,海外AI/中转站
+  - RULE-SET,multi_overseas_cloud,海外云服务器
   - RULE-SET,multi_payment_services,支付与虚拟卡
   # 住宅代理与 Webshare 网站保留；购买的代理 IP 和链式拨号另行处理。
   - RULE-SET,multi_residential_proxy,🚀 节点选择

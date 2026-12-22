@@ -1,0 +1,37 @@
+# 生成来源：rules/region/multi/overseas_cloud.list
+# 类型：rules
+# 请勿直接编辑 dist。
+
+DOMAIN-SUFFIX,yisu.com
+DOMAIN-SUFFIX,vultr.com
+DOMAIN-SUFFIX,bandwagonhost.com
+DOMAIN,kiwivm.64clouds.com
+DOMAIN-SUFFIX,tencentcloud.com
+DOMAIN-SUFFIX,intl.cloud.tencent.com
+DOMAIN-SUFFIX,alibabacloud.com
+DOMAIN-SUFFIX,aws.amazon.com
+DOMAIN-SUFFIX,cloud.google.com
+DOMAIN-SUFFIX,azure.microsoft.com
+DOMAIN,portal.azure.com
+DOMAIN,management.azure.com
+DOMAIN-SUFFIX,cloud.oracle.com
+DOMAIN-SUFFIX,cloud.ibm.com
+DOMAIN-SUFFIX,digitalocean.com
+DOMAIN-SUFFIX,linode.com
+DOMAIN-SUFFIX,hetzner.com
+DOMAIN-SUFFIX,hetzner.de
+DOMAIN-SUFFIX,ovhcloud.com
+DOMAIN-SUFFIX,ovh.com
+DOMAIN-SUFFIX,contabo.com
+DOMAIN-SUFFIX,scaleway.com
+DOMAIN-SUFFIX,upcloud.com
+DOMAIN-SUFFIX,kamatera.com
+DOMAIN-SUFFIX,leaseweb.com
+DOMAIN-SUFFIX,netcup.com
+DOMAIN-SUFFIX,netcup.eu
+DOMAIN-SUFFIX,hostwinds.com
+DOMAIN-SUFFIX,racknerd.com
+DOMAIN-SUFFIX,hosthatch.com
+DOMAIN-SUFFIX,buyvm.net
+DOMAIN-SUFFIX,lightnode.com
+DOMAIN-SUFFIX,cloudcone.com

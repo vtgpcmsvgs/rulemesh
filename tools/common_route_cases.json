@@ -263,5 +263,19 @@
   {"service":"国际券商","domain":"samsungpop.com","expected":"multi_international_brokers"},
   {"service":"国际券商","domain":"truefriend.com","expected":"multi_international_brokers"},
   {"service":"国际券商","domain":"kiwoom.com","expected":"multi_international_brokers"},
-  {"service":"国际券商","domain":"nhsec.com","expected":"multi_international_brokers"}
+  {"service":"国际券商","domain":"nhsec.com","expected":"multi_international_brokers"},
+  {"service":"海外云服务器","domain":"yisu.com","expected":"multi_overseas_cloud"},
+  {"service":"海外云服务器","domain":"my.vultr.com","expected":"multi_overseas_cloud"},
+  {"service":"海外云服务器","domain":"bandwagonhost.com","expected":"multi_overseas_cloud"},
+  {"service":"海外云服务器","domain":"kiwivm.64clouds.com","expected":"multi_overseas_cloud"},
+  {"service":"腾讯云国际站","domain":"console.tencentcloud.com","expected":"multi_overseas_cloud"},
+  {"service":"腾讯云国际站","domain":"intl.cloud.tencent.com","expected":"multi_overseas_cloud"},
+  {"service":"阿里云国际站","domain":"www.alibabacloud.com","expected":"multi_overseas_cloud"},
+  {"service":"AWS","domain":"console.aws.amazon.com","expected":"multi_overseas_cloud"},
+  {"service":"Google Cloud","domain":"console.cloud.google.com","expected":"multi_overseas_cloud"},
+  {"service":"Azure","domain":"portal.azure.com","expected":"multi_overseas_cloud"},
+  {"service":"Azure","domain":"azure.microsoft.com","expected":"multi_overseas_cloud"},
+  {"service":"海外云服务器","domain":"cloud.digitalocean.com","expected":"multi_overseas_cloud"},
+  {"service":"腾讯云国内站","domain":"cloud.tencent.com","expected":"DIRECT"},
+  {"service":"阿里云国内站","domain":"www.aliyun.com","expected":"DIRECT"}
 ]

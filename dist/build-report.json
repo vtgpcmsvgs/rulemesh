@@ -1,11 +1,11 @@
 {
   "summary": {
-    "domain-only": 17,
+    "domain-only": 18,
     "ipcidr-only": 1,
     "classical/mixed": 28,
     "dns-domain-set": 2,
     "empty": 0,
-    "total_sources": 48,
+    "total_sources": 49,
     "total_warnings": 0
   },
   "sources": [
@@ -475,6 +475,19 @@
       "dist": {
         "surge_rules": "dist/surge/rules/region/multi/international_brokers.list",
         "mihomo_classical": "dist/mihomo/classical/region/multi/international_brokers.yaml"
+      }
+    },
+    {
+      "source": "rules/region/multi/overseas_cloud.list",
+      "category": "region",
+      "classification": "domain-only",
+      "counts": {
+        "surge_rules": 33,
+        "mihomo_classical": 33
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/region/multi/overseas_cloud.list",
+        "mihomo_classical": "dist/mihomo/classical/region/multi/overseas_cloud.yaml"
       }
     },
     {
