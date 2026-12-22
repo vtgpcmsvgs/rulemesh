@@ -2,7 +2,7 @@
 
 2026-12-22：支付入口从 `region/multi/payment_crypto` 改为 `region/multi/payment_services`，含支付、加密支付、法币入金、虚拟卡卡台；客户端 provider 为 `multi_payment_services`，绑定“支付与虚拟卡”。新增用户指定的 `79card.com`、`youcardx.com`、`coinepay.net`、`longfungx.com`、`speedreachvcc.com`，均覆盖主域与子域。
 
-同日按用户追加要求加入 `zovocard.com`，以 `DOMAIN-SUFFIX` 覆盖主域和子域，复用“支付与虚拟卡”与默认国内 DNS。此类域名增补只维护共享源并重建产物；六份私人配置已引用该入口时，核对引用和 iOS 派生一致性即可，无需重复增加内联规则。
+同日按用户追加要求加入 `zovocard.com`、`orbitcard.cc`，以 `DOMAIN-SUFFIX` 覆盖主域和子域，复用“支付与虚拟卡”与默认国内 DNS。此类域名增补只维护共享源并重建产物；六份私人配置已引用该入口时，核对引用和 iOS 派生一致性即可，无需重复增加内联规则。
 
 券商客户端入口改用 `region/multi/international_brokers` / `multi_international_brokers`，绑定“国际券商”。新源 INCLUDE 既有 `region/hk/hk_securities`，完整保留香港券商、港交所参与者、尊嘉和既有安卓券商后端覆盖。旧香港子源和产物保留兼容维护，当前模板不再直接调用旧入口。
 

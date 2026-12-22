@@ -246,6 +246,8 @@
   {"service":"虚拟卡卡台","domain":"speedreachvcc.com","expected":"multi_payment_services"},
   {"service":"虚拟卡卡台","domain":"zovocard.com","expected":"multi_payment_services"},
   {"service":"虚拟卡卡台子域","domain":"api.zovocard.com","expected":"multi_payment_services"},
+  {"service":"虚拟卡卡台","domain":"orbitcard.cc","expected":"multi_payment_services"},
+  {"service":"虚拟卡卡台子域","domain":"api.orbitcard.cc","expected":"multi_payment_services"},
   {"service":"国际券商","domain":"schwab.com","expected":"multi_international_brokers"},
   {"service":"国际券商","domain":"fidelity.com","expected":"multi_international_brokers"},
   {"service":"国际券商","domain":"interactivebrokers.com","expected":"multi_international_brokers"},
