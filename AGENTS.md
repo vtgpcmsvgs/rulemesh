@@ -1,6 +1,6 @@
 # AGENTS.md
 
-2026-12-22 新增「代理服务」可见六地区 select，默认香港。公开及日用配置通过 `region/multi/proxy_services` / `multi_proxy_services` 统一收录机场官网、动态 IP、住宅/ISP/移动代理，INCLUDE 原住宅代理清单。工作配置仅重绑原住宅代理清单和原有机场官网/浏览器例外。私有同步器从规则锚点提取策略名，订阅专用端点和 Mihomo provider 下载保留 DIRECT。扩充公开清单时按产品核实域名，并在本机比对私人 SUBSCRIPTION/SHARED 端点的精确和后缀重叠。iOS 从桌面派生，普通 DNS 使用国内双 DoH。详见 docs/proxy-services.md。
+2026-12-22 新增「机场｜动态IP·住宅代理」可见六地区 select，默认香港。公开及日用配置通过 `region/multi/proxy_services` / `multi_proxy_services` 统一收录机场官网、动态 IP、住宅/ISP/移动代理，INCLUDE 原住宅代理清单。工作配置仅重绑原住宅代理清单和原有机场官网/浏览器例外。私有同步器从规则锚点提取策略名，订阅专用端点和 Mihomo provider 下载保留 DIRECT。扩充公开清单时按产品核实域名，并在本机比对私人 SUBSCRIPTION/SHARED 端点的精确和后缀重叠。iOS 从桌面派生，普通 DNS 使用国内双 DoH。详见 docs/proxy-services.md。
 
 2026-12-22 新增“海外云服务器”可见 select，`region/multi/overseas_cloud` / `multi_overseas_cloud` 绑定六地区，默认香港。官网、控制台与明确国际站域名优先于通用直连和 Google/Microsoft 广谱规则，保留 AI、国内 DNS 精选直连及安卓 ChatGPT 包名兜底的紧邻顺序（检查器强制要求）。普通 DNS 使用国内双 DoH。同步公开模板、私人 Personal Surge 与 FlClash，iOS 从桌面派生；工作白名单不扩展。共享集团母域仅登记云服务入口，云租户资源后缀、服务器 IP 和 ASN 不纳入。域名清单详见 rules/region/multi/overseas_cloud.list。
 
@@ -69,7 +69,7 @@
 - 运行上述私有订阅同步脚本时必须显式传入 `-Target surge`、`-Target mihomo` 或 `-Target all`；用户明确要求只改某一客户端时，只运行对应目标，不得用共享源文件为理由顺带改动另一客户端
 - 上述私有订阅同步脚本在生成 Surge 的 `AND,((PROCESS-NAME,...),(...)),策略名` 逻辑规则时，末尾策略名必须裸写，不要再套双引号；`RULE-SET,...,"🚀 节点选择"` 这类普通规则允许带引号，但 `AND` 规则若写成 `...,"🚀 节点选择"`，Surge 会把引号算进策略名并报 `unknown policy`
 - 维护解析后的私人当前配置目录里的私有机场 provider 时，如果某个机场同时存在“入口域名”和“真实落地主机”，默认两者都要加入私有订阅端点源；优先使用精确 `DOMAIN` / `IP-CIDR`，不要用无必要的宽后缀覆盖，也不要只保留入口域名，否则 FlClash 桌面端 / Mihomo 可能在刷新 provider 时走偏、报 EOF，或把本地缓存刷成不完整内容
-- 维护两份 Mihomo 私有配置里的机场 `proxy-providers` 时，默认每个机场 provider 都要显式保留 `proxy: DIRECT`，表示 Mihomo 后台下载 / 更新订阅 URL 直连；普通流量按已确认用途区分：官网与官网/订阅共用端点由精确规则交给代理服务，订阅专用端点为 DIRECT；不使用 Surge 的 `PROCESS-NAME + 域名` 逻辑规则，也不要把 `rule-providers` 拉 GitHub 规则集用的代理出站逻辑套到机场订阅 provider 上
+- 维护两份 Mihomo 私有配置里的机场 `proxy-providers` 时，默认每个机场 provider 都要显式保留 `proxy: DIRECT`，表示 Mihomo 后台下载 / 更新订阅 URL 直连；普通流量按已确认用途区分：官网与官网/订阅共用端点由精确规则交给「机场｜动态IP·住宅代理」，订阅专用端点为 DIRECT；不使用 Surge 的 `PROCESS-NAME + 域名` 逻辑规则，也不要把 `rule-providers` 拉 GitHub 规则集用的代理出站逻辑套到机场订阅 provider 上
 - 对会按请求头协商响应格式的私有机场 provider，先实际探测返回内容；若通用 Mihomo 标识不能稳定返回 Clash YAML，可在该 provider 上显式使用已验证的 `header.User-Agent`，并让两份 Mihomo 配置保持一致
 - 检查当前全部机场 provider 的有效期与可用性时，默认采用 30 秒目标、60 秒上限的只读快速路径：
   - 仅以两份 Mihomo 配置 `proxy-providers` 下的二级键为当前清单，并先核对名称、直属 `url`、`proxy: DIRECT` 与 `header.User-Agent` 是否一致；任一不一致时停止外部探测并先报告配置漂移。解析直属四空格 `url`，不得把六空格的 `health-check.url` 当成订阅地址，也不得用运行目录中的旧缓存反推当前清单

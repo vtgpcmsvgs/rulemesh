@@ -107,23 +107,23 @@ class PrivateSubscriptionSyncTests(unittest.TestCase):
     def test_dedicated_proxy_services_group_takes_precedence_over_general_policy(self):
         for name in SURGE_NAMES:
             source = "residential_proxy" if name.endswith("-work.conf") else "proxy_services"
-            anchor = f'RULE-SET,https://raw.githubusercontent.com/example/repo/main/region/multi/{source}.list,"代理服务"'
-            self.write(name, SURGE.replace("[Rule]\n", "代理服务 = select, 自动组\n[Rule]\n" + anchor + "\n"))
+            anchor = f'RULE-SET,https://raw.githubusercontent.com/example/repo/main/region/multi/{source}.list,"机场｜动态IP·住宅代理"'
+            self.write(name, SURGE.replace("[Rule]\n", "机场｜动态IP·住宅代理 = select, 自动组\n[Rule]\n" + anchor + "\n"))
         for name in MIHOMO_NAMES:
-            self.write(name, MIHOMO.replace("\nrules:\n", "\nrules:\n  - RULE-SET,multi_proxy_services,代理服务\n"))
+            self.write(name, MIHOMO.replace("\nrules:\n", "\nrules:\n  - RULE-SET,multi_proxy_services,机场｜动态IP·住宅代理\n"))
 
         result = self.run_sync()
         self.assertEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
         for name in SURGE_NAMES:
             text = (self.directory / name).read_text("utf-8")
-            self.assertIn('DOMAIN,website.example,"代理服务"', text)
-            self.assertIn("AND,((PROCESS-NAME,Safari),(DOMAIN,shared.example)),代理服务", text)
+            self.assertIn('DOMAIN,website.example,"机场｜动态IP·住宅代理"', text)
+            self.assertIn("AND,((PROCESS-NAME,Safari),(DOMAIN,shared.example)),机场｜动态IP·住宅代理", text)
             self.assertIn("DOMAIN,shared.example,DIRECT", text)
             self.assertIn("DOMAIN,subscription.example,DIRECT", text)
         for name in MIHOMO_NAMES:
             text = (self.directory / name).read_text("utf-8")
-            self.assertIn("DOMAIN,website.example,代理服务", text)
-            self.assertIn("DOMAIN,shared.example,代理服务", text)
+            self.assertIn("DOMAIN,website.example,机场｜动态IP·住宅代理", text)
+            self.assertIn("DOMAIN,shared.example,机场｜动态IP·住宅代理", text)
             self.assertIn("DOMAIN,subscription.example,DIRECT", text)
             self.assertIn("    proxy: DIRECT", text)
 

@@ -17,7 +17,7 @@ EXPECTED = {
     "region/multi/ai_relay": AI,
     "region/us/microsoft_store_us": "Microsoft",
     "region/multi/payment_services": "支付与虚拟卡",
-    "region/multi/proxy_services": "代理服务",
+    "region/multi/proxy_services": "机场｜动态IP·住宅代理",
     "proxy/notion": SELECTOR,
     "proxy/user_priority": SELECTOR,
     "proxy/general_proxy": SELECTOR,
@@ -63,9 +63,9 @@ class BusinessRoutingRevisionTests(unittest.TestCase):
     def test_representative_domains_use_the_new_routes_for_tcp_and_udp(self):
         lines = (ROOT / "docs/examples/mihomo-public.yaml").read_text("utf-8").splitlines()
         cases = {"chatgpt.com": AI, "openrouter.ai": AI,
-                 "stripe.com": "支付与虚拟卡", "webshare.io": "代理服务",
-                 "justmysocks.net": "代理服务", "api.kuaidaili.com": "代理服务",
-                 "www.thordata.com": "代理服务",
+                 "stripe.com": "支付与虚拟卡", "webshare.io": "机场｜动态IP·住宅代理",
+                 "justmysocks.net": "机场｜动态IP·住宅代理", "api.kuaidaili.com": "机场｜动态IP·住宅代理",
+                 "www.thordata.com": "机场｜动态IP·住宅代理",
                  "notion.so": SELECTOR, "godaddy.com": SELECTOR,
                  "github.com": SELECTOR, "raw.githubusercontent.com": SELECTOR, "1password.com": SELECTOR,
                  "apps.microsoft.com": "Microsoft", "zvsthk.com": "国际券商",
@@ -77,7 +77,7 @@ class BusinessRoutingRevisionTests(unittest.TestCase):
             for network in ("tcp", "udp"):
                 with self.subTest(domain=domain, network=network):
                     self.assertEqual(common.route(lines, domain, "browser", network)[0], expected)
-        self.assertNotEqual(common.route(lines, "unlisted.cordcloud.biz", "browser")[0], "代理服务")
+        self.assertNotEqual(common.route(lines, "unlisted.cordcloud.biz", "browser")[0], "机场｜动态IP·住宅代理")
 
     def test_zun_jia_is_maintained_only_in_the_unified_broker_source(self):
         files = [p for category in ("direct", "proxy", "region", "reject")

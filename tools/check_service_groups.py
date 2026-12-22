@@ -5,7 +5,7 @@ import re
 MARKER = "# RuleMesh 业务策略组：2026-09-25"
 CLOUD = "海外云服务器"
 CLOUD_RULE = "region/multi/overseas_cloud"
-PROXY_SERVICES = "代理服务"
+PROXY_SERVICES = "机场｜动态IP·住宅代理"
 PROXY_SERVICES_RULE = "region/multi/proxy_services"
 WORK_RESIDENTIAL_RULE = "region/multi/residential_proxy"
 SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "国际券商", "支付与虚拟卡", CLOUD, PROXY_SERVICES)
@@ -286,7 +286,7 @@ def check(path: Path, lines, groups, rules, auto):
         require(bool(positions.get(CLOUD_RULE)) and bool(domestic) and domestic[0] < positions[CLOUD_RULE][0], "海外云服务器必须保留国内 DNS 精选直连的前置顺序。")
         if positions.get(PROXY_SERVICES_RULE):
             later = positions.get("region/hk/google_hk", []) + positions.get("proxy/general_proxy", []) + positions.get("proxy/gfw_precise", [])
-            require(all(positions[PROXY_SERVICES_RULE][0] < pos for pos in later), "代理服务必须早于 Google、通用代理与 GFW 入口。")
+            require(all(positions[PROXY_SERVICES_RULE][0] < pos for pos in later), f"{PROXY_SERVICES} 必须早于 Google、通用代理与 GFW 入口。")
     if not work and not surge:
         # 两份 FlClash 的既有更新拒绝不能被新增 Apple 入口绕过；公开模板沿用已有前置 Apple。
         if path.name in parser.MIHOMO_PROFILES:
@@ -297,7 +297,7 @@ def check(path: Path, lines, groups, rules, auto):
         providers = parser._parse_mihomo_providers(lines)
         require(not ({"hk_securities", "multi_payment_crypto", "hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"} & providers.keys()), "券商统一入口不得残留旧 provider 注册。")
         require("multi_residential_proxy" not in providers, "日用配置不得单独注册旧住宅代理 provider。")
-        require("multi_proxy_services" in providers and providers["multi_proxy_services"][1] == baseline.BASE + "mihomo/classical/" + PROXY_SERVICES_RULE + ".yaml", "代理服务必须引用配套公开产物。")
+        require("multi_proxy_services" in providers and providers["multi_proxy_services"][1] == baseline.BASE + "mihomo/classical/" + PROXY_SERVICES_RULE + ".yaml", f"{PROXY_SERVICES} 必须引用配套公开产物。")
         for name, ident in (("proxy_youtube", "proxy/youtube"), ("proxy_twitter", "proxy/twitter"), ("direct_apple", "direct/apple_direct"), ("multi_international_brokers", "region/multi/international_brokers"), ("multi_payment_services", "region/multi/payment_services"), ("multi_overseas_cloud", CLOUD_RULE)):
             require(name in providers and providers[name][1] == baseline.BASE + "mihomo/classical/" + ident + ".yaml", f"{name} 必须引用配套公开产物。")
     retired = ("region/hk/hk_securities", "region/multi/payment_crypto", "region/hk/hk_brokers", "region/hk/hk_securities_aggressive", "region/hk/android_brokers_aggressive")

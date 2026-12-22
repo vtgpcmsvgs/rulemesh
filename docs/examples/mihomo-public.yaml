@@ -313,7 +313,7 @@ proxy-groups:
       - "🇸🇬 新加坡-自动选择"
       - "🇺🇸 美国-自动选择"
 
-  - name: "代理服务"
+  - name: "机场｜动态IP·住宅代理"
     type: select
     hidden: false
     proxies:
@@ -933,7 +933,7 @@ rules:
   - RULE-SET,multi_overseas_cloud,海外云服务器
   - RULE-SET,multi_payment_services,支付与虚拟卡
   # 代理服务网站、面板与 API 分流。
-  - RULE-SET,multi_proxy_services,代理服务
+  - RULE-SET,multi_proxy_services,机场｜动态IP·住宅代理
   - RULE-SET,direct_ai_cn,DIRECT
   - RULE-SET,direct_bytedance,DIRECT
   - RULE-SET,direct_cn_social,DIRECT

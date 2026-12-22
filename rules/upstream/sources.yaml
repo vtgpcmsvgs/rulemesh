@@ -175,7 +175,7 @@ sources:
     multi/proxy_services.list:
       preferred:
         - repo: self
-          note: INCLUDE 既有住宅代理规则，补充从官网和公开产品页核实的机场、动态 IP、住宅、ISP 与移动代理服务入口；绑定代理服务六地区分组
+          note: INCLUDE 既有住宅代理规则，补充从官网和公开产品页核实的机场、动态 IP、住宅、ISP 与移动代理服务入口；绑定「机场｜动态IP·住宅代理」六地区分组
     multi/residential_proxy.list:
       preferred:
         - repo: self

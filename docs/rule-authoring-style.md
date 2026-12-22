@@ -265,7 +265,7 @@ IP 类源规则可以只写主体字段；构建产物会自动补 `no-resolve`�
 
 规则停用保留资产；明确删除业务时清理完整依赖图，包括节点、组成员、dialer-proxy / underlying-proxy、DNS、同步与构建入口。网站访问与购买的代理端点分别确认。2026-10-23：Webshare 网站与其他 24 个住宅代理网站域名保留；删除 ips5 专项直连、五份 AWS 地区 IP、链式 SOCKS5 与阿里系强制代理的源规则、登记、专用同步代码及产物。私有链式节点、负载均衡池和拨号引用一起清理。1Password 官方快照合并到 proxy/general_proxy，Polygon/BSC RPC 快照合并到 region/tw/crypto_tw，继续上游更新；通用代理与 Crypto 台湾出口、默认国内 DNS 保持。AdsPower 资产继续保持删除。 细则见[规则停用与删除](rule-deactivation.md)。
 
-「代理服务」总清单通过 INCLUDE 复用原住宅代理清单。公开机场官网按精确主机名收录，专用代理服务可用后缀。新增规则须核对私人订阅专用和共用端点是否被更早的公开规则覆盖。详见 [代理服务规则](proxy-services.md)。
+「机场｜动态IP·住宅代理」总清单通过 INCLUDE 复用原住宅代理清单。公开机场官网按精确主机名收录，专用代理服务可用后缀。新增规则须核对私人订阅专用和共用端点是否被更早的公开规则覆盖。详见 [代理服务规则](proxy-services.md)。
 
 精简兜底由完整 cn_direct 与仅含 DOMAIN/DOMAIN-SUFFIX 的 gfw_precise 自动推导；保留双向域名重叠与全部 IP 规则，不手写上游镜像。cn_direct_light → gfw_precise → DIRECT 三项必须相邻，工作白名单不适用；规则语法扩展必须先补等价证明与检查。
 

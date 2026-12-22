@@ -49,7 +49,7 @@ merge_plan:
 
   - id: multi-proxy-services
     target: rules/region/multi/proxy_services.list
-    purpose: 机场官网、动态 IP、住宅、ISP 和移动代理服务走代理服务六地区分组
+    purpose: 机场官网、动态 IP、住宅、ISP 和移动代理服务走「机场｜动态IP·住宅代理」六地区分组
     strategy:
       - include_existing_residential_rules
       - reviewed_explicit_provider_domains_only

@@ -14,9 +14,9 @@
 
 | 用途字段 | 含义 | Surge | Mihomo 普通访问 | Mihomo 订阅更新 |
 | --- | --- | --- | --- | --- |
-| WEBSITE | 已确认的官网专用域名 | 代理服务 | 代理服务 | 不作为订阅来源 |
+| WEBSITE | 已确认的官网专用域名 | 机场｜动态IP·住宅代理 | 机场｜动态IP·住宅代理 | 不作为订阅来源 |
 | SUBSCRIPTION | 已确认的订阅专用端点 | DIRECT，无浏览器代理例外 | DIRECT | provider `proxy: DIRECT` |
-| SHARED | 官网/订阅共用或保留既有浏览器兼容行为 | 浏览器进程使用代理服务，其他进程 DIRECT | 代理服务 | provider `proxy: DIRECT` |
+| SHARED | 官网/订阅共用或保留既有浏览器兼容行为 | 浏览器进程使用「机场｜动态IP·住宅代理」，其他进程 DIRECT | 机场｜动态IP·住宅代理 | provider `proxy: DIRECT` |
 
 旧端点未提供官网映射时保留 SHARED 兼容行为，不表示已实测确认它就是官网。新机场必须结合用户提供的实际用途登记，不根据域名长相自动分类。
 
