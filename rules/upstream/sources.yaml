@@ -162,10 +162,10 @@ sources:
           note: 2026-10-21 赞助说明与 Claude/Codex/Gemini 公开预设交叉核对官网、API 和备用域名；已覆盖项不重复，原生平台与开源项目不因类别标签纳入
         - repo: 服务官网及公开文档
           note: 分类、证据和访问限制记录在 docs/ai-relay-classification.md；OpenRouter 从 ai_us 迁入并退出美国专项 DNS
-    multi/payment_crypto.list:
+    multi/payment_services.list:
       preferred:
         - repo: self
-          note: 用户指定的 Infini/Stripe 与主流支付、加密支付服务主域，统一绑定节点选择；不使用关键词泛匹配
+          note: 用户指定的 Infini/Stripe、五个虚拟卡卡台与主流支付、加密支付服务主域，绑定支付与虚拟卡六地区分组；不使用关键词泛匹配
         - repo: official payment provider websites
           note: 仅收录支付网关、加密支付和法币入金服务的官方主域，维护时先核对归属再更新
     multi/residential_proxy.list:
@@ -184,10 +184,16 @@ sources:
           note: 参考 WPS 开放平台公开的云文档存储网关根域与 openapi.wps.cn 等官方连接入口
         - repo: Loyalsoldier/surge-rules
           note: 仅用于交叉核对既有 WPS/Kingsoft 专用域名族；客户端仍应先命中本直连规则，再进入 cn_direct
+    multi/international_brokers.list:
+      preferred:
+        - repo: self
+          note: INCLUDE 既有香港券商，新增美国、日本、韩国主要券商官方服务域名，绑定国际券商六地区 select
+        - repo: official broker websites
+          note: 具体主域、官网核实依据与边界见 docs/payment-brokers.md；不扩展银行、集团根域或共享基础设施
     hk/hk_securities.list:
       preferred:
         - repo: self
-          note: 香港券商统一规则入口，聚合公开券商、港交所参与者与安卓券商后端，客户端统一绑定香港券商策略组
+          note: 既有香港券商子源，聚合公开券商、港交所参与者与安卓券商后端；当前由 international_brokers INCLUDE 后绑定国际券商六地区分组
     hk/hk_brokers.list:
       preferred:
         - repo: self

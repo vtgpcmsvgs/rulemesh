@@ -293,7 +293,7 @@ if ($taskLines.Count -ne 2 -or $taskLines[0] -ne '# test' -or $taskLines[1] -ne 
             "gemini.google.com": "海外AI/中转站", "notebooklm.google": "海外AI/中转站",
             "generativelanguage.googleapis.com": "海外AI/中转站",
             "www.binance.com": "Crypto", "polymarket.com": "Crypto",
-            "opinion.trade": "🇯🇵 日本-自动选择", "futuhk.com": "香港券商",
+            "opinion.trade": "🇯🇵 日本-自动选择", "futuhk.com": "国际券商",
             "www.google.com": "Google", "www.youtube.com": "国际流媒体｜YouTube·Netflix等",
         }
         for domain, expected in cases.items():

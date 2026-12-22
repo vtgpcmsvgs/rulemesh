@@ -1,0 +1,43 @@
+# 国际券商统一入口：保留既有香港券商覆盖，并补充美国、日本、韩国主要券商。
+# 客户端绑定国际券商 select，候选为香港、台湾、日本、韩国、新加坡、美国；默认香港。
+# 仅新增经官网核对的证券服务域名；不包含泛金融关键词、共享 CDN、银行或集团根域。
+# 维护依据与范围见 docs/payment-brokers.md；默认国内 DNS，不新增专项 DNS policy。
+INCLUDE,region/hk/hk_securities.list
+
+# 美国主要券商。
+# 嘉信理财（Charles Schwab）。
+DOMAIN-SUFFIX,schwab.com
+# 富达投资（Fidelity）。
+DOMAIN-SUFFIX,fidelity.com
+# 盈透证券（Interactive Brokers）。
+DOMAIN-SUFFIX,interactivebrokers.com
+# Interactive Brokers 短域。
+DOMAIN-SUFFIX,ibkr.com
+# 亿创理财（E*TRADE）。
+DOMAIN-SUFFIX,etrade.com
+# 罗宾汉证券（Robinhood）。
+DOMAIN-SUFFIX,robinhood.com
+
+# 日本主要券商。
+# SBI 证券。
+DOMAIN-SUFFIX,sbisec.co.jp
+# 乐天证券。
+DOMAIN-SUFFIX,rakuten-sec.co.jp
+# Monex 证券。
+DOMAIN-SUFFIX,monex.co.jp
+# 松井证券。
+DOMAIN-SUFFIX,matsui.co.jp
+# 野村证券。
+DOMAIN-SUFFIX,nomura.co.jp
+
+# 韩国主要券商。
+# 未来资产证券。
+DOMAIN-SUFFIX,securities.miraeasset.com
+# 三星证券。
+DOMAIN-SUFFIX,samsungpop.com
+# 韩国投资证券。
+DOMAIN-SUFFIX,truefriend.com
+# Kiwoom / 英雄门。
+DOMAIN-SUFFIX,kiwoom.com
+# NH 投资证券。
+DOMAIN-SUFFIX,nhsec.com

@@ -2,10 +2,10 @@
   "summary": {
     "domain-only": 17,
     "ipcidr-only": 1,
-    "classical/mixed": 27,
+    "classical/mixed": 28,
     "dns-domain-set": 2,
     "empty": 0,
-    "total_sources": 47,
+    "total_sources": 48,
     "total_warnings": 0
   },
   "sources": [
@@ -465,16 +465,29 @@
       }
     },
     {
-      "source": "rules/region/multi/payment_crypto.list",
+      "source": "rules/region/multi/international_brokers.list",
+      "category": "region",
+      "classification": "classical/mixed",
+      "counts": {
+        "surge_rules": 553,
+        "mihomo_classical": 553
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/region/multi/international_brokers.list",
+        "mihomo_classical": "dist/mihomo/classical/region/multi/international_brokers.yaml"
+      }
+    },
+    {
+      "source": "rules/region/multi/payment_services.list",
       "category": "region",
       "classification": "domain-only",
       "counts": {
-        "surge_rules": 31,
-        "mihomo_classical": 31
+        "surge_rules": 36,
+        "mihomo_classical": 36
       },
       "dist": {
-        "surge_rules": "dist/surge/rules/region/multi/payment_crypto.list",
-        "mihomo_classical": "dist/mihomo/classical/region/multi/payment_crypto.yaml"
+        "surge_rules": "dist/surge/rules/region/multi/payment_services.list",
+        "mihomo_classical": "dist/mihomo/classical/region/multi/payment_services.yaml"
       }
     },
     {

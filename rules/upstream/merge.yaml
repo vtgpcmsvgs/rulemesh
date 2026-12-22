@@ -28,14 +28,14 @@ merge_plan:
       - OpenRouter 从 ai_us 迁入，流量使用海外AI/中转站分组，DNS 回到默认国内解析；分类证据见 docs/ai-relay-classification.md
       - CC Switch 赞助页按具体服务核实官网、API 与备用地址，保留旧兼容入口，不整包导入原生平台或开源基础设施项目
 
-  - id: multi-payment-crypto
-    target: rules/region/multi/payment_crypto.list
-    purpose: 支付网关与加密支付服务入口走节点选择
+  - id: multi-payment-services
+    target: rules/region/multi/payment_services.list
+    purpose: 支付、加密支付、虚拟卡卡台走支付与虚拟卡六地区分组
     strategy:
       - explicit_provider_domains_only
       - user_requested_domains_first
     notes:
-      - 收录用户指定的 Infini/Stripe 与经官方站点交叉核对的支付、加密支付、法币入金服务主域
+      - 收录用户指定的 Infini/Stripe、五个虚拟卡卡台与经官方站点交叉核对的支付、加密支付、法币入金服务主域
 
   - id: multi-residential-proxy
     target: rules/region/multi/residential_proxy.list
@@ -309,6 +309,17 @@ merge_plan:
       - DNS 保持已批准的 2026-09-09 默认国内双 DoH 基线，Mihomo 不增加本业务专项 policy；按 2026-09-18 用户要求统一直连，历史路径与 provider 名仅作兼容，不恢复海外解析例外
       - 不使用 DOMAIN-KEYWORD,wps，避免误伤 jwpsrv.com 等无关域名；ksyun.com 是为旧文件和对象存储完整性接受的共享基础设施边界
 
+  - id: international-brokers
+    target: rules/region/multi/international_brokers.list
+    purpose: 国际券商统一入口，手动选择六地区
+    strategy:
+      - include_existing_hk_securities
+      - reviewed_us_jp_kr_broker_domains_only
+      - bind_to_international_brokers_select
+    notes:
+      - 保留香港子规则兼容资产，仅统一客户端入口；不新增券商进程或泛金融匹配
+      - 官网依据与候选见 docs/payment-brokers.md；DNS 沿用国内默认，工作最终 REJECT
+
   - id: hk-securities
     target: rules/region/hk/hk_securities.list
     purpose: 香港券商统一规则入口
@@ -316,9 +327,9 @@ merge_plan:
       - include_hk_brokers
       - include_hkex_and_tiger_securities
       - include_android_broker_backends
-      - bind_to_hk_securities_group
+      - included_by_international_brokers
     notes:
-      - 公开客户端与私有客户端统一调用此规则集；子规则保留独立维护与来源登记
+      - 当前公开和私人客户端统一调用 international_brokers，本香港子源保留兼容资产、独立维护与来源登记
       - 规则集只承接香港券商，不扩展到通用金融或其他地区业务
 
   - id: hk-brokers

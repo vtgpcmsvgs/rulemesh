@@ -79,8 +79,8 @@ PACKAGES = (
     "com.android.providers.downloads.ui",
 )
 
-# 安卓券商进程级香港兜底：覆盖硬编码 IP、未登记 API 与静态资源。
-# 这些包名只允许在安卓私有配置中绑定香港券商组，不得扩散到桌面或 Surge。
+# 安卓既有券商进程兜底：覆盖硬编码 IP、未登记 API 与静态资源。
+# 当前跟随国际券商六地区组；历史配置保留香港限制，包名不扩散到桌面或 Surge。
 BROKER_PACKAGES = (
     "com.tigerbrokers.stock",
     "com.ruifusoft.finance.app",
@@ -95,7 +95,7 @@ BROKER_PACKAGES = (
 
 
 def allowed_hk_broker_rule(parts: list[str]) -> bool:
-    """判断是否为已登记的安卓券商进程香港兜底。"""
+    """判断是否为已登记的安卓券商进程兜底。"""
     return (
         len(parts) == 3
         and parts[0] == "PROCESS-NAME"
@@ -109,7 +109,7 @@ def broker_target(rules: list[list[str]]) -> str:
         parts[2]
         for parts in rules
         if len(parts) >= 3
-        and parts[0] == "RULE-SET" and parts[1] in {"hk_securities", "android_brokers_aggressive"}
+        and parts[0] == "RULE-SET" and parts[1] in {"multi_international_brokers", "hk_securities", "android_brokers_aggressive"}
     ]
     return targets[0] if len(targets) == 1 else ""
 
@@ -208,19 +208,19 @@ def check(path: Path, lines: list[str]) -> list[str]:
         broker_group = groups.get(broker)
         hk_filters = baseline.region_filters("hk", False)
         require(
-            len([parts for parts in rules if parts[0] == "RULE-SET" and parts[1] in {"hk_securities", "android_brokers_aggressive"}]) == 1,
-            "安卓券商香港规则集必须保留唯一入口。",
+            len([parts for parts in rules if parts[0] == "RULE-SET" and parts[1] in {"multi_international_brokers", "hk_securities", "android_brokers_aggressive"}]) == 1,
+            "安卓券商规则集必须保留唯一入口。",
         )
         require(
             bool(broker_group)
-            and parser._group_has_us_semantics(broker, groups, hk_filters),
-            "安卓券商进程兜底必须绑定香港节点组。",
+            and (broker == "国际券商" if business else parser._group_has_us_semantics(broker, groups, hk_filters)),
+            "安卓券商进程兜底必须跟随券商业务组。",
         )
         for package in BROKER_PACKAGES:
             rule = f"PROCESS-NAME,{package},{broker}"
             require(
                 codes.count(rule) == 1,
-                "安卓券商进程兜底必须逐项保留并统一绑定香港组。",
+                "安卓券商进程兜底必须逐项保留并统一跟随券商业务组。",
             )
     google = next((i for i, p in enumerate(rules) if p[:2] == ["RULE-SET", "hk_google"]), -1)
     reject = next((i for i, p in enumerate(rules) if p[:2] == ["RULE-SET", "reject_adblock"]), len(rules))

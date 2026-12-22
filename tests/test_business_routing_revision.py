@@ -16,7 +16,7 @@ EXPECTED = {
     "region/us/ai_us": AI,
     "region/multi/ai_relay": AI,
     "region/us/microsoft_store_us": "Microsoft",
-    "region/multi/payment_crypto": SELECTOR,
+    "region/multi/payment_services": "支付与虚拟卡",
     "region/multi/residential_proxy": SELECTOR,
     "proxy/notion": SELECTOR,
     "proxy/user_priority": SELECTOR,
@@ -63,10 +63,10 @@ class BusinessRoutingRevisionTests(unittest.TestCase):
     def test_representative_domains_use_the_new_routes_for_tcp_and_udp(self):
         lines = (ROOT / "docs/examples/mihomo-public.yaml").read_text("utf-8").splitlines()
         cases = {"chatgpt.com": AI, "openrouter.ai": AI,
-                 "stripe.com": SELECTOR, "webshare.io": SELECTOR,
+                 "stripe.com": "支付与虚拟卡", "webshare.io": SELECTOR,
                  "notion.so": SELECTOR, "godaddy.com": SELECTOR,
                  "github.com": SELECTOR, "raw.githubusercontent.com": SELECTOR, "1password.com": SELECTOR,
-                 "apps.microsoft.com": "Microsoft", "zvsthk.com": "香港券商",
+                 "apps.microsoft.com": "Microsoft", "zvsthk.com": "国际券商",
                  "youtube.com": MEDIA, "netflix.com": MEDIA,
                  "spotify.com": MEDIA, "x.com": "Twitter",
                  "gemini.google.com": AI, "api.deepseek.com": "DIRECT",

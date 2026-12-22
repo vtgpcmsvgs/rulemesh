@@ -291,18 +291,27 @@ proxy-groups:
       - "🇺🇸 美国-自动选择"
       - "DIRECT"
 
-  - name: "香港券商"
-    type: url-test
+  - name: "支付与虚拟卡"
+    type: select
     hidden: false
-    url: "https://www.google.com/generate_204"
-    interval: 300
-    tolerance: 50
-    timeout: 5000
-    lazy: false
     proxies:
-      - "香港-provider_a"
-      - "香港-provider_b"
-      - "香港-provider_c"
+      - "🇭🇰 香港-自动选择"
+      - "🇨🇳 台湾-自动选择"
+      - "🇯🇵 日本-自动选择"
+      - "🇰🇷 韩国-自动选择"
+      - "🇸🇬 新加坡-自动选择"
+      - "🇺🇸 美国-自动选择"
+
+  - name: "国际券商"
+    type: select
+    hidden: false
+    proxies:
+      - "🇭🇰 香港-自动选择"
+      - "🇨🇳 台湾-自动选择"
+      - "🇯🇵 日本-自动选择"
+      - "🇰🇷 韩国-自动选择"
+      - "🇸🇬 新加坡-自动选择"
+      - "🇺🇸 美国-自动选择"
 
   - name: "🚀 节点选择"
     type: select
@@ -513,7 +522,7 @@ proxy-groups:
     interval: 300
     tolerance: 50
     timeout: 5000
-    lazy: false
+    lazy: true
     use:
       - provider_a
     filter: "(?i)🇭🇰|香港|hong kong|\\bhk\\b"
@@ -526,7 +535,7 @@ proxy-groups:
     interval: 300
     tolerance: 50
     timeout: 5000
-    lazy: false
+    lazy: true
     use:
       - provider_b
     filter: "(?i)🇭🇰|香港|hong kong|\\bhk\\b"
@@ -539,7 +548,7 @@ proxy-groups:
     interval: 300
     tolerance: 50
     timeout: 5000
-    lazy: false
+    lazy: true
     use:
       - provider_c
     filter: "(?i)🇭🇰|香港|hong kong|\\bhk\\b"
@@ -638,12 +647,12 @@ rule-providers:
     interval: 86400
     proxy: "♻️ 自动选择"
 
-  multi_payment_crypto:
+  multi_payment_services:
     type: http
     behavior: classical
     format: yaml
-    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/multi/payment_crypto.yaml"
-    path: ./ruleset/region/multi/payment_crypto.yaml
+    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/multi/payment_services.yaml"
+    path: ./ruleset/region/multi/payment_services.yaml
     interval: 86400
     proxy: "♻️ 自动选择"
 
@@ -719,12 +728,12 @@ rule-providers:
     interval: 86400
     proxy: "♻️ 自动选择"
 
-  hk_securities:
+  multi_international_brokers:
     type: http
     behavior: classical
     format: yaml
-    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/hk/hk_securities.yaml"
-    path: ./ruleset/region/hk/hk_securities.yaml
+    url: "https://raw.githubusercontent.com/vtgpcmsvgs/rulemesh/main/dist/mihomo/classical/region/multi/international_brokers.yaml"
+    path: ./ruleset/region/multi/international_brokers.yaml
     interval: 86400
     proxy: "♻️ 自动选择"
 
@@ -882,7 +891,7 @@ rule-providers:
     proxy: "♻️ 自动选择"
 
 rules:
-  # AI 美国、Crypto 台湾；已登记日本入口与香港券商保留地区，其余代理自动择优。
+  # AI 美国、Crypto 台湾；已登记日本入口保留地区；支付与国际券商手动选择六地区。
 # RuleMesh 微信与 QQ 强制直连：2026-12-21
   - RULE-SET,direct_wechat_qq,DIRECT
   - RULE-SET,us_ai,海外AI/中转站
@@ -890,7 +899,7 @@ rules:
   - RULE-SET,direct_cn_services,DIRECT
   # 第三方中转/模型网关含 OpenRouter、EasyAPI、CCAPI 及 CC Switch 赞助页核实的官网/API/备用入口；默认国内 DNS，分类见 docs/ai-relay-classification.md。
   - RULE-SET,multi_ai_relay,海外AI/中转站
-  - RULE-SET,multi_payment_crypto,🚀 节点选择
+  - RULE-SET,multi_payment_services,支付与虚拟卡
   # 住宅代理与 Webshare 网站保留；购买的代理 IP 和链式拨号另行处理。
   - RULE-SET,multi_residential_proxy,🚀 节点选择
   - RULE-SET,direct_ai_cn,DIRECT
@@ -898,7 +907,7 @@ rules:
   - RULE-SET,direct_cn_social,DIRECT
   - RULE-SET,jp_domains,🇯🇵 日本-自动选择
   - RULE-SET,tw_crypto,Crypto
-  - RULE-SET,hk_securities,香港券商
+  - RULE-SET,multi_international_brokers,国际券商
   - RULE-SET,proxy_user_priority,🚀 节点选择
   - RULE-SET,hk_wps_kdocs,DIRECT
   - RULE-SET,proxy_notion,🚀 节点选择

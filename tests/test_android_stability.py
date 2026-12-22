@@ -64,9 +64,9 @@ class AndroidStabilityTests(unittest.TestCase):
         text = text.replace("interval: 300", "interval: 600")
         text = text.replace("\n", "\n" + android.MARKER + "\n", 1)
         text += "\n# PRIVATE_SUBSCRIPTION_DIRECT_START\n# PRIVATE_SUBSCRIPTION_DIRECT_END\n"
-        broker_rule = '  - RULE-SET,hk_securities,香港券商\n'
+        broker_rule = '  - RULE-SET,multi_international_brokers,国际券商\n'
         self.assertEqual(text.count(broker_rule), 1)
-        text = text.replace(broker_rule, broker_rule + ''.join(f'  - PROCESS-NAME,{p},香港券商\n' for p in android.BROKER_PACKAGES))
+        text = text.replace(broker_rule, broker_rule + ''.join(f'  - PROCESS-NAME,{p},国际券商\n' for p in android.BROKER_PACKAGES))
         # 普通 Google 默认香港；修复可用性时同样必须遵守用户地区要求。
         import json
         import yaml
@@ -277,7 +277,7 @@ class AndroidStabilityTests(unittest.TestCase):
         self.assertEqual(android.check(path, text.splitlines()), [])
         changed = text
         for package in android.BROKER_PACKAGES:
-            changed = changed.replace(f'  - PROCESS-NAME,{package},香港券商\n', '')
+            changed = changed.replace(f'  - PROCESS-NAME,{package},国际券商\n', '')
         self.assertNotEqual(changed, text)
         self.assertTrue(any('逐项保留' in e for e in android.check(path, changed.splitlines())))
 

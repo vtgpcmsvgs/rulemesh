@@ -207,11 +207,11 @@ class ServiceGroupTests(unittest.TestCase):
 
     def test_unified_broker_rule_is_unique_and_canonical(self):
         path, text = self.fixture()
-        rule = '  - RULE-SET,hk_securities,香港券商\n'
+        rule = '  - RULE-SET,multi_international_brokers,国际券商\n'
         self.assertEqual(text.count(rule), 1)
         for changed in (text.replace(rule, ''), text.replace(rule, rule * 2),
-                        text.replace('/hk_securities.yaml', '/hk_brokers.yaml')):
-            self.assertTrue(any('hk_securities' in e for e in baseline.check(path, changed.splitlines())))
+                        text.replace('/international_brokers.yaml', '/hk_brokers.yaml')):
+            self.assertTrue(any('international_brokers' in e for e in baseline.check(path, changed.splitlines())))
 
     def test_business_marker_does_not_bypass_baseline_guards(self):
         for client in ('mihomo', 'surge'):

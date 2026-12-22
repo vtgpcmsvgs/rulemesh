@@ -41,7 +41,7 @@ def check_airport_groups(lines: list[str]) -> list[str]:
             included = [item.strip() for item in dns._scalar(match.group(1)).split(",")]
             if not all(name in all_groups for name in included):
                 owner = line.split("=", 1)[0].strip()
-                if owner in {"Google", "国际流媒体｜YouTube·Netflix等", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商"}:
+                if owner in {"Google", "国际流媒体｜YouTube·Netflix等", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "国际券商", "支付与虚拟卡"}:
                     continue
                 return ["include-other-group 存在未定义的策略组引用。"]
     return []
@@ -54,6 +54,7 @@ REGIONAL = {
 }
 PROVIDER_IDS = {
     "hk_securities": "region/hk/hk_securities",
+    "multi_international_brokers": "region/multi/international_brokers",
     "tw_crypto": "region/tw/crypto_tw", "jp_domains": "region/jp/domains_to_jp",
     "hk_brokers": "region/hk/hk_brokers", "proxy_user_priority": "proxy/user_priority",
     "hk_securities_aggressive": "region/hk/hk_securities_aggressive",
@@ -153,12 +154,9 @@ def check(path: Path, lines: list[str]) -> list[str]:
     android_broker_target = android.broker_target([parts for _, parts in rules]) if android_repair else ""
     if android_repair and android_broker_target:
         require(
-            dns._group_has_us_semantics(
-                android_broker_target,
-                groups,
-                region_filters("hk", surge),
-            ),
-            "安卓券商进程兜底必须绑定香港节点组。",
+            (android_broker_target == "国际券商" if business else
+             dns._group_has_us_semantics(android_broker_target, groups, region_filters("hk", surge))),
+            "安卓券商进程兜底必须跟随已登记的券商业务组。",
         )
     # 多个组可能复用美国过滤器；从实际 AI 路由解析目标，不能假定美国组唯一。
     selected: dict[str, list[tuple[int, list[str]]]] = {}
@@ -204,7 +202,12 @@ def check(path: Path, lines: list[str]) -> list[str]:
         require(dns._group_has_us_semantics(parts[2], groups, filters), f"{identifier} 必须保留已登记地区出口。")
         if identifier.startswith("region/") and identifier != "region/us/microsoft_store_us":
             require(position < selected["google"][0][0], "地区必需入口必须早于 Google 完整 IP 地址空间。")
-    broker_key = "region/hk/hk_securities" if business else "region/hk/hk_brokers"
+    broker_key = "region/multi/international_brokers" if business else "region/hk/hk_brokers"
+    if business:
+        positions = [i for i, (_, p) in enumerate(rules) if service.identifier(p, surge) == broker_key]
+        require(len(positions) == 1 and positions[0] < selected["google"][0][0], "国际券商必须唯一且早于 Google 完整 IP 地址空间。")
+        if len(positions) == 1:
+            fixed_positions[broker_key] = positions[0]
     require(all(key in fixed_positions for key in ("region/tw/crypto_tw", "region/jp/domains_to_jp", broker_key)), "缺少 Crypto、日本或券商专项规则。")
     for key in ("douyin", "social", "wps"):
         position, parts = selected[key][0]

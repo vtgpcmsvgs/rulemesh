@@ -1,8 +1,13 @@
-# 生成来源：rules/region/multi/payment_crypto.list
+# 生成来源：rules/region/multi/payment_services.list
 # 行为：classical
 payload:
   - "DOMAIN-SUFFIX,infini.money"
   - "DOMAIN-SUFFIX,stripe.com"
+  - "DOMAIN-SUFFIX,79card.com"
+  - "DOMAIN-SUFFIX,youcardx.com"
+  - "DOMAIN-SUFFIX,coinepay.net"
+  - "DOMAIN-SUFFIX,longfungx.com"
+  - "DOMAIN-SUFFIX,speedreachvcc.com"
   - "DOMAIN-SUFFIX,checkout.com"
   - "DOMAIN-SUFFIX,paypal.com"
   - "DOMAIN-SUFFIX,paypalobjects.com"

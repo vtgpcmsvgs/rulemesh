@@ -3,10 +3,10 @@ from pathlib import Path
 import re
 
 MARKER = "# RuleMesh 业务策略组：2026-09-25"
-SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "香港券商")
-FIXED = {"海外AI/中转站": "us", "Crypto": "tw", "Microsoft": "us", "香港券商": "hk"}
-MANUAL = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "Microsoft", "Apple")
-MANUAL_FIXED_SERVICES = frozenset({"海外AI/中转站", "Crypto", "香港券商"})
+SERVICES = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "海外AI/中转站", "Telegram", "Crypto", "Microsoft", "Apple", "国际券商", "支付与虚拟卡")
+FIXED = {"海外AI/中转站": "us", "Crypto": "tw", "Microsoft": "us"}
+MANUAL = ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "Microsoft", "Apple", "国际券商", "支付与虚拟卡")
+MANUAL_FIXED_SERVICES = frozenset({"海外AI/中转站", "Crypto"})
 MANUAL_FIXED_PROFILES = frozenset({
     "rulemesh-clashmi-ios.yaml",
     "rulemesh-flclash-desktop.yaml",
@@ -17,7 +17,7 @@ REGIONS = {"🇭🇰 香港-自动选择": "hk", "🇨🇳 台湾-自动选择":
            "🇯🇵 日本-自动选择": "jp", "🇰🇷 韩国-自动选择": "kr",
            "🇸🇬 新加坡-自动选择": "sg", "🇺🇸 美国-自动选择": "us"}
 ROUTES = {
-    "region/hk/hk_securities": "香港券商",
+    "region/multi/international_brokers": "国际券商",
     "region/us/ai_us": "海外AI/中转站", "region/us/ai_dns_us": "海外AI/中转站",
     "region/hk/google_hk": "Google", "proxy/youtube": "国际流媒体｜YouTube·Netflix等",
     "proxy/twitter": "Twitter",
@@ -27,7 +27,7 @@ ROUTES = {
     "region/multi/ai_relay": "海外AI/中转站",
     "region/us/microsoft_store_us": "Microsoft",
     "region/hk/global_media": "国际流媒体｜YouTube·Netflix等",
-    "region/multi/payment_crypto": "🚀 节点选择",
+    "region/multi/payment_services": "支付与虚拟卡",
     "region/multi/residential_proxy": "🚀 节点选择",
     "proxy/notion": "🚀 节点选择",
     "proxy/user_priority": "🚀 节点选择",
@@ -35,7 +35,7 @@ ROUTES = {
     "proxy/gfw_precise": "🚀 节点选择",
 }
 IDS = {
-    "hk_securities": "region/hk/hk_securities",
+    "multi_international_brokers": "region/multi/international_brokers",
     "us_ai": "region/us/ai_us", "hk_google": "region/hk/google_hk", "proxy_youtube": "proxy/youtube",
     "proxy_twitter": "proxy/twitter", "hk_global_media": "region/hk/global_media", "proxy_gfw": "proxy/gfw_precise",
     "hk_telegram": "region/hk/telegram", "tw_crypto": "region/tw/crypto_tw",
@@ -43,7 +43,7 @@ IDS = {
     "us_macos_update": "region/us/macos_update_us",
     "multi_ai_relay": "region/multi/ai_relay",
     "us_microsoft_store": "region/us/microsoft_store_us",
-    "multi_payment_crypto": "region/multi/payment_crypto",
+    "multi_payment_services": "region/multi/payment_services",
     "multi_residential_proxy": "region/multi/residential_proxy",
     "proxy_notion": "proxy/notion", "proxy_user_priority": "proxy/user_priority",
     "proxy_general": "proxy/general_proxy",
@@ -122,10 +122,10 @@ def check(path: Path, lines, groups, rules, auto):
     definitions = ([parser._scalar(line.split("=", 1)[0]) for _, line in parser._active_surge_section(lines, "Proxy Group") if "=" in line]
                    if surge else [parser._scalar(line.split(":", 1)[1]) for line in lines if line.startswith("  - name:")])
     require(len(definitions) == len(set(definitions)), "策略组定义必须唯一，不能覆盖同名 provider 子组。")
-    require(not ({"AI", "YouTube"} & groups.keys()), "不得残留改名前的 AI 或 YouTube 策略组。")
+    require(not ({"AI", "YouTube", "香港券商"} & groups.keys()), "不得残留改名前的 AI、YouTube 或香港券商策略组。")
     require(lines.count(MARKER) == 1, "业务策略组标记必须唯一。")
     # Surge smart 忽略嵌套组；include-other-group 展开节点，不保留子组候选。
-    # 两份私人 Mihomo 的 AI、Crypto、香港券商手动选机场；Microsoft 在全部配置中手动选择。
+    # 私人 Mihomo 的 AI、Crypto 手动选机场；国际券商与支付手动选六地区；Microsoft 在全部配置中手动选择。
     for name in SERVICES:
         group = groups.get(name)
         manual = name in MANUAL or (name in MANUAL_FIXED_SERVICES and path.name in MANUAL_FIXED_PROFILES)
@@ -190,6 +190,8 @@ def check(path: Path, lines, groups, rules, auto):
         else:
             candidates = list(REGIONS) + (["DIRECT"] if name == "Apple" else [])
             require(len(group.members) == len(candidates) and set(group.members) == set(candidates), f"{name} 必须完整展示六个地区自动组。")
+            if name in {"国际券商", "支付与虚拟卡"}:
+                require(group.members == candidates, f"{name} 候选必须按香港、台湾、日本、韩国、新加坡、美国排序。")
 
     for name, region in REGIONS.items():
         group = groups.get(name)
@@ -228,7 +230,7 @@ def check(path: Path, lines, groups, rules, auto):
         return group is None or all(acyclic(m, seen | {name}) for m in group.members if m in groups)
 
     require(all(acyclic(s, set()) for s in SERVICES), "业务策略组的候选引用存在循环。")
-    for name in ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram"):
+    for name in ("Google", "国际流媒体｜YouTube·Netflix等", "Twitter", "Telegram", "国际券商", "支付与虚拟卡"):
         # 普通 Google 默认香港；线路故障不能以改变用户要求的地区作为修复。
         expected_region = "hk"
         expected_target = next(n for n, region in REGIONS.items() if region == expected_region)
@@ -251,6 +253,9 @@ def check(path: Path, lines, groups, rules, auto):
                 or (work and ident in {"direct/apple_direct", "proxy/notion", "proxy/gfw_precise"})):
             continue
         require(len(positions.get(ident, [])) == 1, f"业务入口 {ident} 必须唯一存在。")
+    for ident in ("region/multi/international_brokers", "region/multi/payment_services"):
+        if positions.get(ident) and positions.get("region/hk/google_hk"):
+            require(positions[ident][0] < positions["region/hk/google_hk"][0], f"{ident} 必须早于 Google 广谱入口。")
     if positions.get("proxy/youtube") and positions.get("region/hk/google_hk"):
         require(positions["proxy/youtube"][0] < positions["region/hk/google_hk"][0], "国际流媒体｜YouTube·Netflix等必须早于 Google 广谱入口。")
     if positions.get("proxy/twitter"):
@@ -266,9 +271,9 @@ def check(path: Path, lines, groups, rules, auto):
     if not surge:
         require(not any(re.match(r"^\s+-\s+(['\"])(['\"]).+\2\1\s*$", line) for line in lines), "Mihomo provider 引用不得嵌套两层 YAML 引号。")
         providers = parser._parse_mihomo_providers(lines)
-        require(not ({"hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"} & providers.keys()), "券商统一入口不得残留旧 provider 注册。")
-        for name, ident in (("proxy_youtube", "proxy/youtube"), ("proxy_twitter", "proxy/twitter"), ("direct_apple", "direct/apple_direct"), ("hk_securities", "region/hk/hk_securities")):
+        require(not ({"hk_securities", "multi_payment_crypto", "hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"} & providers.keys()), "券商统一入口不得残留旧 provider 注册。")
+        for name, ident in (("proxy_youtube", "proxy/youtube"), ("proxy_twitter", "proxy/twitter"), ("direct_apple", "direct/apple_direct"), ("multi_international_brokers", "region/multi/international_brokers"), ("multi_payment_services", "region/multi/payment_services")):
             require(name in providers and providers[name][1] == baseline.BASE + "mihomo/classical/" + ident + ".yaml", f"{name} 必须引用配套公开产物。")
-    retired = ("region/hk/hk_brokers", "region/hk/hk_securities_aggressive", "region/hk/android_brokers_aggressive")
-    require(not any(p[0] == "RULE-SET" and (p[1].removeprefix(baseline.BASE + "surge/rules/").removesuffix(".list") in retired if surge else p[1] in {"hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"}) for _, p in rules if len(p) >= 3), "券商统一入口不得重复调用旧规则集。")
+    retired = ("region/hk/hk_securities", "region/multi/payment_crypto", "region/hk/hk_brokers", "region/hk/hk_securities_aggressive", "region/hk/android_brokers_aggressive")
+    require(not any(p[0] == "RULE-SET" and (p[1].removeprefix(baseline.BASE + "surge/rules/").removesuffix(".list") in retired if surge else p[1] in {"hk_securities", "multi_payment_crypto", "hk_brokers", "hk_securities_aggressive", "android_brokers_aggressive"}) for _, p in rules if len(p) >= 3), "券商统一入口不得重复调用旧规则集。")
     return errors

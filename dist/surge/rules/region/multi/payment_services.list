@@ -1,13 +1,14 @@
-# 支付与加密支付服务入口：承接结账、支付网关、法币入金与加密支付服务主域。
-# 边界：仅承接已登记的支付及入金服务主域；客户端绑定节点选择分组。
-# 来源：用户明确指定域名，及主流支付/加密支付服务的官方主域交叉核对结果。
-# 维护：仅保留明确服务主域，不使用 payment/crypto 关键词泛匹配。
+# 生成来源：rules/region/multi/payment_services.list
+# 类型：rules
+# 请勿直接编辑 dist。
 
-# 用户明确指定。
 DOMAIN-SUFFIX,infini.money
 DOMAIN-SUFFIX,stripe.com
-
-# 通用支付网关与账单平台。
+DOMAIN-SUFFIX,79card.com
+DOMAIN-SUFFIX,youcardx.com
+DOMAIN-SUFFIX,coinepay.net
+DOMAIN-SUFFIX,longfungx.com
+DOMAIN-SUFFIX,speedreachvcc.com
 DOMAIN-SUFFIX,checkout.com
 DOMAIN-SUFFIX,paypal.com
 DOMAIN-SUFFIX,paypalobjects.com
@@ -21,8 +22,6 @@ DOMAIN-SUFFIX,payoneer.com
 DOMAIN-SUFFIX,paddle.com
 DOMAIN-SUFFIX,lemonsqueezy.com
 DOMAIN-SUFFIX,fastspring.com
-
-# 加密支付、法币入金与商户结算。
 DOMAIN-SUFFIX,coinbase.com
 DOMAIN-SUFFIX,coinbasecommerce.com
 DOMAIN-SUFFIX,bitpay.com
