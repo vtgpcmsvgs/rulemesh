@@ -63,7 +63,14 @@ class AndroidStabilityTests(unittest.TestCase):
             text = text[:match.start()] + block + text[match.end():]
         text = text.replace("interval: 300", "interval: 600")
         text = text.replace("\n", "\n" + android.MARKER + "\n", 1)
-        text += "\n# PRIVATE_SUBSCRIPTION_DIRECT_START\n# PRIVATE_SUBSCRIPTION_DIRECT_END\n"
+        rules_header = "\nrules:\n"
+        self.assertEqual(text.count(rules_header), 1)
+        text = text.replace(
+            rules_header,
+            rules_header
+            + "  # >>> PRIVATE_SUBSCRIPTION_DIRECT_START\n"
+            + "  # <<< PRIVATE_SUBSCRIPTION_DIRECT_END\n",
+        )
         broker_rule = '  - RULE-SET,multi_international_brokers,国际券商\n'
         self.assertEqual(text.count(broker_rule), 1)
         text = text.replace(broker_rule, broker_rule + ''.join(f'  - PROCESS-NAME,{p},国际券商\n' for p in android.BROKER_PACKAGES))

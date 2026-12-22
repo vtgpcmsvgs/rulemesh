@@ -172,10 +172,14 @@ sources:
       preferred:
         - repo: self
           note: 用户指定的云厂商与主要国际云、VPS 厂商官网和控制台；共享集团域仅登记云服务入口
+    multi/proxy_services.list:
+      preferred:
+        - repo: self
+          note: INCLUDE 既有住宅代理规则，补充从官网和公开产品页核实的机场、动态 IP、住宅、ISP 与移动代理服务入口；绑定代理服务六地区分组
     multi/residential_proxy.list:
       preferred:
         - repo: self
-          note: 用户指定的住宅代理服务与公开基准中的住宅/ISP 代理主域，统一绑定节点选择；不使用关键词泛匹配
+          note: 用户指定的住宅代理服务与公开基准中的住宅/ISP 代理主域，供代理服务总入口 INCLUDE 及既有工作白名单直接调用
         - repo: AIMultiple residential proxy benchmark
           note: 交叉核对公开住宅代理基准中的 Bright Data、Decodo、Oxylabs、DataImpulse、NodeMaven、Byteful、SOAX 与 Infatica；Webshare 网站保留
         - repo: official residential proxy provider websites

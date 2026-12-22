@@ -244,12 +244,15 @@ function Get-EndpointProxyPolicy {
     $ruleContent = $sections[0].Groups['body'].Value
     $patterns = if ($Mode -eq "surge") {
         @(
+            '(?m)^RULE-SET,https://raw\.githubusercontent\.com/.*/region/multi/proxy_services\.list,"([^"]+)"',
+            '(?m)^RULE-SET,https://raw\.githubusercontent\.com/.*/region/multi/residential_proxy\.list,"([^"]+)"',
             '(?m)^RULE-SET,https://raw\.githubusercontent\.com/.*/proxy/general_proxy\.list,"([^"]+)"',
             '(?m)^RULE-SET,https://raw\.githubusercontent\.com/.*/proxy/gfw(?:_precise)?\.list,"([^"]+)"'
         )
     }
     else {
         @(
+            '(?m)^\s*-\s*RULE-SET,multi_proxy_services,(.+?)\s*$',
             '(?m)^\s*-\s*RULE-SET,proxy_general,(.+?)\s*$',
             '(?m)^\s*-\s*RULE-SET,proxy_gfw(?:_precise)?,(.+?)\s*$'
         )

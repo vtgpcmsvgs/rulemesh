@@ -1,11 +1,11 @@
 {
   "summary": {
-    "domain-only": 18,
+    "domain-only": 19,
     "ipcidr-only": 1,
     "classical/mixed": 28,
     "dns-domain-set": 2,
     "empty": 0,
-    "total_sources": 49,
+    "total_sources": 50,
     "total_warnings": 0
   },
   "sources": [
@@ -501,6 +501,19 @@
       "dist": {
         "surge_rules": "dist/surge/rules/region/multi/payment_services.list",
         "mihomo_classical": "dist/mihomo/classical/region/multi/payment_services.yaml"
+      }
+    },
+    {
+      "source": "rules/region/multi/proxy_services.list",
+      "category": "region",
+      "classification": "domain-only",
+      "counts": {
+        "surge_rules": 85,
+        "mihomo_classical": 85
+      },
+      "dist": {
+        "surge_rules": "dist/surge/rules/region/multi/proxy_services.list",
+        "mihomo_classical": "dist/mihomo/classical/region/multi/proxy_services.yaml"
       }
     },
     {

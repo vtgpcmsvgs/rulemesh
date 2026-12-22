@@ -101,9 +101,15 @@ def check(path: Path, lines: list[str]) -> list[str]:
     import surge_direct_subscriptions as surge_direct
     errors.extend(surge_direct.check(path, lines))
     google_stable = android.stable_target(lines) if android_repair else ""
+    endpoint_start = endpoint_end = 0
     if path.name in dns.PRIVATE_PROFILE_NAMES:
-        for marker in ("PRIVATE_SUBSCRIPTION_DIRECT_START", "PRIVATE_SUBSCRIPTION_DIRECT_END"):
-            require(sum(marker in line for line in lines) == 1, "私有订阅同步块的起止标记必须完整保留。")
+        starts = [index for index, line in enumerate(lines, 1)
+                  if line.strip() == "# >>> PRIVATE_SUBSCRIPTION_DIRECT_START"]
+        ends = [index for index, line in enumerate(lines, 1)
+                if line.strip() == "# <<< PRIVATE_SUBSCRIPTION_DIRECT_END"]
+        if len(starts) == len(ends) == 1 and starts[0] < ends[0]:
+            endpoint_start, endpoint_end = starts[0], ends[0]
+        require(endpoint_start > 0, "私有订阅同步块的起止标记必须完整保留。")
     if surge:
         if path.name in dns.PRIVATE_PROFILE_NAMES:
             errors.extend(check_airport_groups(lines))
@@ -216,7 +222,7 @@ def check(path: Path, lines: list[str]) -> list[str]:
     # 2026-11-20: only the desktop loopback upstream is reauthorized;
     # retired destination/process assets remain blocked on every client.
     errors.extend(check_desktop_upstream.check(path, lines))
-    for position, (_, parts) in enumerate(rules):
+    for position, (line_number, parts) in enumerate(rules):
         if not parts:
             continue
         policy_index = -2 if parts[-1] in {"no-resolve", "dns-failed"} else -1
@@ -235,6 +241,14 @@ def check(path: Path, lines: list[str]) -> list[str]:
                     expected_target = notion_target
                 elif business and service.expected_service(parts, surge):
                     expected_target = service.expected_service(parts, surge)
+                elif business and endpoint_start < line_number < endpoint_end and (
+                    parts[0] in {"DOMAIN", "DOMAIN-SUFFIX", "IP-CIDR", "IP-CIDR6"}
+                    or (surge and re.fullmatch(
+                        r'AND,\(\(PROCESS-NAME,[^,()]+\),\((?:DOMAIN(?:-SUFFIX)?|IP-CIDR6?),[^,()]+\)\),[^,()]+',
+                        lines[line_number - 1].strip(),
+                    ))
+                ):
+                    expected_target = service.PROXY_SERVICES
                 elif android_repair and android.allowed_hk_broker_rule(parts):
                     expected_target = android_broker_target
                 elif android_repair and android.allowed_chatgpt_rule(parts):

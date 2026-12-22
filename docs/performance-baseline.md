@@ -34,7 +34,8 @@
 | 微信、QQ | DIRECT，专用进程与媒体域名前置于 AI、代理和拒绝 | 国内双 DoH、真实 IP |
 | 抖音、小红书 | DIRECT，前置于 Google 广谱与广告拒绝 | 国内双 DoH |
 | 其他既有直连业务 | 保持 DIRECT | 国内双 DoH |
-| 住宅代理网站、Notion、GoDaddy、通用代理与精确 GFW | 节点选择 | 默认国内双 DoH |
+| 代理服务网站、面板、API 及私人订阅同步块中的官网访问 | 代理服务，默认香港 | 默认国内双 DoH |
+| Notion、GoDaddy、通用代理与精确 GFW | 节点选择 | 默认国内双 DoH |
 | 第三方 AI 中转/模型网关 | 海外AI/中转站 | 默认国内双 DoH |
 | YouTube 与 global_media | 国际流媒体｜YouTube·Netflix等当前选择 | 默认国内双 DoH；安卓 YouTube 专项跟随该组 |
 | 命中其他前置规则的海外代理业务 | 既有目标组 | 默认国内 DNS；Surge 代理连接继续允许代理侧解析 |

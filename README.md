@@ -230,7 +230,7 @@ ai_us 同时承接 OpenAI、Claude、Copilot、Cursor、Grok、Windsurf、Augmen
 
 2026-10-21 按 [CC Switch 赞助页](https://ccswitch.io/zh/sponsors)与公开预设补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的官网/API/备用入口，共新增 11 条中转规则；已覆盖服务不重复，原生平台及 new-api 开源项目不因赞助类别纳入。出口和 DNS 沿用既有中转配置，设备更新远程规则后使用新增内容。
 
-`region/multi/residential_proxy` 承接用户指定的 cliproxy.com、decodo.com，以及公开住宅代理基准和厂商官网确认的住宅/ISP 代理与住宅代理 API 主域，统一绑定全地区自动选择。
+`region/multi/proxy_services` 对应「代理服务」六地区选择组，默认香港。覆盖公开机场官网、动态 IP、住宅、ISP、移动代理及代理 API 的服务域名。旧住宅代理清单供总入口复用，工作配置只重绑原白名单中的住宅代理和已登记机场入口。详见 [代理服务规则](docs/proxy-services.md)。
 
 ## 上游维护方式
 
