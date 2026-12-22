@@ -14,7 +14,7 @@ import check_performance_baseline as baseline
 import check_private_dns_precedence as parser
 import check_service_groups as service
 
-PAYMENTS = ("79card.com", "youcardx.com", "coinepay.net", "longfungx.com", "speedreachvcc.com")
+PAYMENTS = ("79card.com", "youcardx.com", "coinepay.net", "longfungx.com", "speedreachvcc.com", "zovocard.com")
 BROKERS = ("schwab.com", "fidelity.com", "interactivebrokers.com", "ibkr.com", "etrade.com", "robinhood.com",
            "sbisec.co.jp", "rakuten-sec.co.jp", "monex.co.jp", "matsui.co.jp", "nomura.co.jp",
            "securities.miraeasset.com", "samsungpop.com", "truefriend.com", "kiwoom.com", "nhsec.com")

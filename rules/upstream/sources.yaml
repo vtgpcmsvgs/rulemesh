@@ -165,7 +165,7 @@ sources:
     multi/payment_services.list:
       preferred:
         - repo: self
-          note: 用户指定的 Infini/Stripe、五个虚拟卡卡台与主流支付、加密支付服务主域，绑定支付与虚拟卡六地区分组；不使用关键词泛匹配
+          note: 用户指定的 Infini/Stripe、含 zovocard.com 的虚拟卡卡台与主流支付、加密支付服务主域，绑定支付与虚拟卡六地区分组；不使用关键词泛匹配
         - repo: official payment provider websites
           note: 仅收录支付网关、加密支付和法币入金服务的官方主域，维护时先核对归属再更新
     multi/residential_proxy.list:
