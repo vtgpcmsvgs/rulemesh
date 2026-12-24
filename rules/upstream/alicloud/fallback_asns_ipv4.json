@@ -1,5 +1,5 @@
 {
-  "syncToken": "2026-12-23T07:43:41+00:00",
+  "syncToken": "2026-12-24T07:47:42+00:00",
   "source": {
     "api": "RIPEstat announced-prefixes",
     "docUrl": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes",
@@ -13,17 +13,17 @@
   "perAsn": [
     {
       "asn": 45102,
-      "queryStartTime": "2026-12-08T16:00:00",
-      "queryEndTime": "2026-12-22T16:00:00",
-      "reportedPrefixCount": 1442,
-      "reportedIpv4PrefixCount": 1296,
-      "uniqueIpv4PrefixCount": 1296,
+      "queryStartTime": "2026-12-10T00:00:00",
+      "queryEndTime": "2026-12-24T00:00:00",
+      "reportedPrefixCount": 1431,
+      "reportedIpv4PrefixCount": 1285,
+      "uniqueIpv4PrefixCount": 1285,
       "collapsedIpv4PrefixCount": 201
     },
     {
       "asn": 134963,
-      "queryStartTime": "2026-12-08T16:00:00",
-      "queryEndTime": "2026-12-22T16:00:00",
+      "queryStartTime": "2026-12-10T00:00:00",
+      "queryEndTime": "2026-12-24T00:00:00",
       "reportedPrefixCount": 273,
       "reportedIpv4PrefixCount": 268,
       "uniqueIpv4PrefixCount": 268,
@@ -31,17 +31,17 @@
     },
     {
       "asn": 24429,
-      "queryStartTime": "2026-12-08T16:00:00",
-      "queryEndTime": "2026-12-22T16:00:00",
-      "reportedPrefixCount": 1370,
-      "reportedIpv4PrefixCount": 930,
-      "uniqueIpv4PrefixCount": 930,
-      "collapsedIpv4PrefixCount": 258
+      "queryStartTime": "2026-12-10T00:00:00",
+      "queryEndTime": "2026-12-24T00:00:00",
+      "reportedPrefixCount": 1372,
+      "reportedIpv4PrefixCount": 931,
+      "uniqueIpv4PrefixCount": 931,
+      "collapsedIpv4PrefixCount": 259
     }
   ],
-  "collapsedIpv4PrefixCount": 473,
-  "uniqueIpv4AddressCount": 6157060,
-  "syncedAt": "2026-12-23T07:43:41+00:00",
+  "collapsedIpv4PrefixCount": 474,
+  "uniqueIpv4AddressCount": 6157316,
+  "syncedAt": "2026-12-24T07:47:42+00:00",
   "ipv4Prefix": [
     "5.181.224.0/23",
     "8.25.82.0/24",
@@ -194,6 +194,7 @@
     "43.109.224.0/22",
     "43.109.228.0/23",
     "43.109.232.0/21",
+    "43.109.240.0/24",
     "43.109.244.0/22",
     "43.110.0.0/15",
     "43.112.0.0/14",
