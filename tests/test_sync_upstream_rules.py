@@ -508,21 +508,64 @@ class BuildOnepasswordSnapshotTextTests(unittest.TestCase):
 
 
 class GeodataSnapshotTests(unittest.TestCase):
+    DOWNLOADS = (
+        "| `country.mmdb` | [下载](https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb) "
+        "| [下载](https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb) "
+        "| [下载](https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb) |"
+    )
+    SOURCE = (
+        "- **`country.mmdb`、`geoip.dat`、`geoip.db`、`geoip.metadb`**："
+        "上游来自 [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip)"
+    )
+
     def test_build_geodata_snapshot_text_uses_direct_upstream(self) -> None:
         text = sync_upstream_rules.build_geodata_snapshot_text()
 
         self.assertIn(sync_upstream_rules.META_RULES_DAT_REPO_URL, text)
         self.assertIn(sync_upstream_rules.META_RULES_DAT_COUNTRY_MMDB_GITHUB_RELEASE_URL, text)
+        self.assertIn("content_reference: Loyalsoldier/geoip", text.splitlines())
         self.assertIn("distribution: direct-upstream", text)
         self.assertNotIn("rulemesh_release_mirror:", text)
 
-    def test_validate_meta_rules_dat_readme_requires_known_markers(self) -> None:
-        readme_text = "\n".join(sync_upstream_rules.META_RULES_DAT_REQUIRED_MARKERS)
+    def test_accepts_current_geoip_source_independent_of_wording(self) -> None:
+        for source in (self.SOURCE, self.SOURCE.replace("上游来自", "数据来源为")):
+            with self.subTest(source=source):
+                sync_upstream_rules.validate_meta_rules_dat_readme(f"{self.DOWNLOADS}\n{source}")
 
-        sync_upstream_rules.validate_meta_rules_dat_readme(readme_text)
+    def test_requires_both_country_downloads(self) -> None:
+        for domain in ("github.com", "cdn.jsdelivr.net"):
+            with self.subTest(domain=domain):
+                downloads = self.DOWNLOADS.replace(domain, "example.org")
+                self.assertNotEqual(downloads, self.DOWNLOADS)
+                with self.assertRaises(ValueError):
+                    sync_upstream_rules.validate_meta_rules_dat_readme(f"{downloads}\n{self.SOURCE}")
 
-        with self.assertRaises(ValueError):
-            sync_upstream_rules.validate_meta_rules_dat_readme("missing markers")
+    def test_unrelated_or_wrong_source_keeps_previous_snapshot(self) -> None:
+        credits = "## 致谢\n- [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip)"
+        invalid_sources = (
+            "",
+            self.SOURCE.replace("country.mmdb", "country-lite.mmdb"),
+            self.SOURCE.replace("/geoip)", "/geoip-fork)"),
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(sync_upstream_rules, "UPSTREAM_ROOT", Path(tmp)),
+            mock.patch.object(sys, "stdout", io.StringIO()),
+        ):
+            snapshot = Path(tmp) / sync_upstream_rules.META_RULES_DAT_GEODATA_SNAPSHOT_PATH
+            snapshot.parent.mkdir()
+            snapshot.write_bytes(b"previous snapshot")
+            for source in invalid_sources:
+                readme = f"{self.DOWNLOADS}\n{source}\n{credits}"
+                with (
+                    self.subTest(source=source),
+                    mock.patch.object(sync_upstream_rules, "fetch_text", return_value=readme),
+                ):
+                    failures = []
+                    self.assertEqual(sync_upstream_rules.sync_geodata_snapshot(failures), (0, 1))
+                    self.assertEqual(len(failures), 1)
+                    self.assertEqual(failures[0].category, "返回内容异常")
+                    self.assertEqual(snapshot.read_bytes(), b"previous snapshot")
 
 
 class HkexParticipantHelpersTests(unittest.TestCase):

@@ -135,10 +135,10 @@ META_RULES_DAT_COUNTRY_MMDB_JSDELIVR_URL = (
 META_RULES_DAT_COUNTRY_MMDB_JSDELIVR_CF_URL = (
     "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
 )
-META_RULES_DAT_REQUIRED_MARKERS = (
+META_RULES_DAT_COUNTRY_MMDB_SOURCE = "Loyalsoldier/geoip"
+META_RULES_DAT_REQUIRED_DOWNLOADS = (
     META_RULES_DAT_COUNTRY_MMDB_GITHUB_RELEASE_URL,
     META_RULES_DAT_COUNTRY_MMDB_JSDELIVR_URL,
-    "同 [Loyalsoldier/v2ray-rules-dat]",
 )
 ONEPASSWORD_RULE_ORDER = (
     ("DOMAIN-SUFFIX", "1password.com"),
@@ -1035,10 +1035,18 @@ def build_chainlist_rpc_snapshot_text(
 
 
 def validate_meta_rules_dat_readme(readme_text: str) -> None:
-    missing = [marker for marker in META_RULES_DAT_REQUIRED_MARKERS if marker not in readme_text]
-    if not missing:
-        return
-    raise ValueError("MetaCubeX README 缺少关键下载入口或同源说明: " + ", ".join(missing))
+    links = set(re.findall(r"\]\((https://[^\s)]+)\)", readme_text))
+    missing = [url for url in META_RULES_DAT_REQUIRED_DOWNLOADS if url not in links]
+    if missing:
+        raise ValueError("MetaCubeX README 缺少 country.mmdb 下载入口: " + ", ".join(missing))
+
+    # 致谢也会列出来源仓库，必须在完整版文件的说明中核对链接目标。
+    source_url = f"https://github.com/{META_RULES_DAT_COUNTRY_MMDB_SOURCE}"
+    if not any(
+        f"]({source_url})" in line and re.search(r"(?<![\w./-])country\.mmdb(?![\w.-])", line)
+        for line in readme_text.splitlines()
+    ):
+        raise ValueError(f"MetaCubeX README 未标明 country.mmdb 来源为 {source_url}")
 
 
 def build_geodata_snapshot_text() -> str:
@@ -1048,7 +1056,7 @@ def build_geodata_snapshot_text() -> str:
         f"# 来源 README: {META_RULES_DAT_README_URL}",
         "# 作用: 统一登记 Surge geoip-maxmind-url 与 Mihomo geox-url.mmdb 的共享 GeoIP 上游。",
         "# 选择原因: Mihomo 官方文档的 geox-url 默认示例指向 MetaCubeX/meta-rules-dat；同时提供 mmdb/dat/db/lite 多格式。",
-        "# 交叉验证: 上游 README 明确标注 country.mmdb / geoip.dat / geoip.db 内容同 Loyalsoldier/v2ray-rules-dat。",
+        f"# 数据来源: 上游 README 标明完整版 country.mmdb 来自 {META_RULES_DAT_COUNTRY_MMDB_SOURCE}。",
         "# 维护边界: 这里只登记上游选择与下载入口，不把大体积 mmdb 二进制直接提交进仓库。",
         f"# 同步时间: {synced_at}",
         "",
@@ -1059,7 +1067,7 @@ def build_geodata_snapshot_text() -> str:
         f"jsdelivr_cf: {META_RULES_DAT_COUNTRY_MMDB_JSDELIVR_CF_URL}",
         "recommended_endpoint: github_release",
         "recommended_for: surge, mihomo-mmdb",
-        "content_reference: Loyalsoldier/v2ray-rules-dat",
+        f"content_reference: {META_RULES_DAT_COUNTRY_MMDB_SOURCE}",
         "distribution: direct-upstream",
         "",
     ]
