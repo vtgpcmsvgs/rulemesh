@@ -196,7 +196,7 @@ python tools/build_rules.py
 - 工作白名单保持最终 `FINAL,REJECT` 和既有设备条件，只补充微信、小红书精选直连，不增加 cn_direct / gfw 广谱放行；Personal 专项入口不得复制进去。
 - 家庭和公司两份 Surge Personal 只允许用途说明与 MITM 不同，路由与 DNS 同步；两份 Mihomo 的 provider 和地区策略同步。
 - GitHub SSH 精确直连先于 Core / gfw；Raw 自举入口与海外 Host 解析独立保留。工作文件已有 GitHub 观察规则保留；AdsPower 观察规则已删除。
-- Outlook 邮件、精确共享认证与资源直连，不放宽 Microsoft 根域。WPS 统一直连、Microsoft Store 跟随 Microsoft，Notion 与 GoDaddy 复用节点选择，尊嘉仅由香港券商统一规则接管；supado.com 归入海外AI/中转站。详见 [Notion 网页优化](docs/notion-network-optimization.md)。
+- Outlook 邮件、精确共享认证与资源直连，不放宽 Microsoft 根域。WPS 统一直连、Microsoft Store 跟随 Microsoft，Notion 与 GoDaddy 复用节点选择，尊嘉仅由香港券商统一规则接管。详见 [Notion 网页优化](docs/notion-network-optimization.md)。
 - 阿里云 SSH 仅 TCP/22 的内联兜底必须先于远程规则；阿里控制面与出口探测精确直连保留。阿里系强制代理条件与专用资产已删除。
 - 1Password 通过通用代理入口接入，Polygon/BSC 通过 Crypto 台湾入口接入；Webshare 网站保留。清理范围见[业务规则清理记录](docs/business-rule-cleanup-20261023.md)。
 - Surge 测速保留 HTTP，Mihomo 保留 HTTPS；Surge 不写 dns-mode 或 proxy-server-nameserver。传统 DNS 接管、节点 bootstrap、IPv4 基线与微信本机回环例外继续保留。
@@ -226,7 +226,7 @@ Google 通用业务仍维护在 google_hk 兼容入口，完整同步 Google / F
 
 ai_us 同时承接 OpenAI、Claude、Copilot、Cursor、Grok、Windsurf、Augment、GPTZero 等海外平台，仅使用审核后的域名/后缀；上游快照用作候选，不直接引入关键词、共享云根域或 IP/ASN。GPTZero 的 `gptzero.me` 及子域（官网、应用、API、帮助）统一美国出口及 AI 专用 DNS，核对依据见[出口修订](docs/scoped-egress-repair.md)。国内 AI、Trae 中国大陆入口继续由 ai_cn_direct / bytedance_direct 直连。工作白名单不因通用模板变更自动加入国内 AI 入口。详细顺序以性能基线和模板为准。
 
-`region/multi/ai_relay` 承接用户指定的 modelflare.dev、sudocode.chat、sssaicode.com、xiu.ai、supado.com、xi-xu.me、easyapis.cc、ccapi.us，以及公开评测和截图核实的第三方中转/模型聚合服务，统一绑定全地区自动选择。OpenRouter 已从 `ai_us` 迁入，DNS 使用默认国内解析；共用母域仅登记服务主机，模型厂商原生 API 和纯推理/算力平台不并入。截图逐项分类与访问限制见 [AI 中转站分类](docs/ai-relay-classification.md)。`region/multi/payment_services` 承接 infini.money、Stripe、含 zovocard.com、orbitcard.cc 的用户指定卡台与主流支付/加密支付服务主域，绑定“支付与虚拟卡”六地区 select。两者均只使用显式域名，不用关键词泛匹配。
+`region/multi/ai_relay` 承接用户指定的 modelflare.dev、sudocode.chat、sssaicode.com、xiu.ai、xi-xu.me、easyapis.cc、ccapi.us，以及公开评测和截图核实的第三方中转/模型聚合服务，统一绑定“海外AI/中转站”。OpenRouter 已从 `ai_us` 迁入，DNS 使用默认国内解析；共用母域仅登记服务主机，模型厂商原生 API 和纯推理/算力平台不并入。截图逐项分类与访问限制见 [AI 中转站分类](docs/ai-relay-classification.md)。`region/multi/payment_services` 承接 infini.money、Stripe、含 zovocard.com、orbitcard.cc 的用户指定卡台与主流支付/加密支付服务主域，绑定“支付与虚拟卡”六地区 select。两者均只使用显式域名，不用关键词泛匹配。
 
 2026-10-21 按 [CC Switch 赞助页](https://ccswitch.io/zh/sponsors)与公开预设补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的官网/API/备用入口，共新增 11 条中转规则；已覆盖服务不重复，原生平台及 new-api 开源项目不因赞助类别纳入。出口和 DNS 沿用既有中转配置，设备更新远程规则后使用新增内容。
 

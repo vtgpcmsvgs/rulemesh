@@ -25,7 +25,7 @@ AWS 地区 IP、链式 SOCKS5 和阿里系强制代理资产已删除，其他�
 
 ## 精确维护约定
 
-- 不接入 `proxy/gfw`、`direct/cn_direct`、网易或哔哩哔哩广谱直连。Personal 的 Apple、Outlook、Notion、personal_priority、香港证券增强不复制进工作文件；既有 Store 入口跟随 Microsoft 且晚于更新拒绝。GoDaddy 通过 user_priority 使用节点选择，尊嘉仅由香港券商规则接管；supado.com 由海外AI/中转站接管。
+- 不接入 `proxy/gfw`、`direct/cn_direct`、网易或哔哩哔哩广谱直连。Personal 的 Apple、Outlook、Notion、personal_priority、香港证券增强不复制进工作文件；既有 Store 入口跟随 Microsoft 且晚于更新拒绝。GoDaddy 通过 user_priority 使用节点选择，尊嘉仅由香港券商规则接管。
 - WPS 保留显式 DIRECT 入口，早于 Google 广谱和最终拒绝。`zsxq.com`、`yikaiying.com` 的既有精确 DIRECT 继续保留。
 - GitHub SSH carve-out、Raw 下载与 GitHub 观察项保留，Core HTTPS 和 1Password 合并到 general_proxy 精确入口；Webshare 网站通过住宅代理入口保留。AdsPower、ips5、AWS 地区 IP、链式代理和阿里系强制代理已删除。最终 REJECT 保持，GitHub 观察项不得去重掉。
 - 订阅源只在私人目录维护，起止标记必须保留。`-Target surge` 同步浏览器自动代理例外和普通订阅更新 DIRECT；其他客户端不因共享源顺带改动。

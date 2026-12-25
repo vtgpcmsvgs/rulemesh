@@ -456,8 +456,8 @@
       "category": "region",
       "classification": "domain-only",
       "counts": {
-        "surge_rules": 90,
-        "mihomo_classical": 90
+        "surge_rules": 89,
+        "mihomo_classical": 89
       },
       "dist": {
         "surge_rules": "dist/surge/rules/region/multi/ai_relay.list",

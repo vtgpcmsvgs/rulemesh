@@ -143,12 +143,13 @@ class ServiceGroupTests(unittest.TestCase):
         for domain in ('godaddy.com',):
             self.assertFalse(any(common.matches(r, domain, 'browser') for r in rules))
 
-    def test_supado_belongs_to_ai_relay_only(self):
-        relay_rules = build_rules.build_source(ROOT / 'rules/region/multi/ai_relay.list').outputs['surge_rules']
-        hk_rules = build_rules.build_source(ROOT / 'rules/proxy/user_priority.list').outputs['surge_rules']
-        for domain in ('supado.com', 'portal.supado.com'):
-            self.assertTrue(any(common.matches(r, domain, 'browser') for r in relay_rules))
-            self.assertFalse(any(common.matches(r, domain, 'browser') for r in hk_rules))
+    def test_supado_uses_default_route_without_explicit_rules(self):
+        for path in (ROOT / 'rules').rglob('*.list'):
+            self.assertNotIn('supado', path.read_text('utf-8').lower(), path)
+        _, profile = self.fixture('mihomo')
+        for domain in ('supado.com', 'hk.supado.com', 'sz.supado.com', 'portal.supado.com'):
+            with self.subTest(domain=domain):
+                self.assertEqual(common.route(profile.splitlines(), domain, 'browser'), ('DIRECT', 'MATCH'))
 
     def test_xi_xu_belongs_to_ai_relay(self):
         relay_rules = build_rules.build_source(ROOT / 'rules/region/multi/ai_relay.list').outputs['surge_rules']
