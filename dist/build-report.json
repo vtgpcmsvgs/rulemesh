@@ -222,8 +222,8 @@
       "category": "proxy",
       "classification": "classical/mixed",
       "counts": {
-        "surge_rules": 5311,
-        "mihomo_classical": 5311
+        "surge_rules": 5312,
+        "mihomo_classical": 5312
       },
       "dist": {
         "surge_rules": "dist/surge/rules/proxy/gfw.list",
@@ -235,8 +235,8 @@
       "category": "proxy",
       "classification": "domain-only",
       "counts": {
-        "surge_rules": 4494,
-        "mihomo_classical": 4494
+        "surge_rules": 4498,
+        "mihomo_classical": 4498
       },
       "dist": {
         "surge_rules": "dist/surge/rules/proxy/gfw_precise.list",
