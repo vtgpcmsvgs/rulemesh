@@ -649,6 +649,7 @@ def classify_file(source_types: list[str]) -> str:
 def build_source(path: Path) -> SourceBuildResult:
     relative = path.relative_to(RULES_ROOT)
     category = relative.parts[0]
+    precise_gfw = relative == Path("proxy/gfw_precise.list")
     source_types: list[str] = []
     warnings: list[str] = []
 
@@ -657,6 +658,11 @@ def build_source(path: Path) -> SourceBuildResult:
 
     for source_line in expand_source_lines(path):
         parsed = parse_line(source_line.raw)
+        # 共享快照可能含顶级域。只在精确表中过滤，两个客户端和直连保护表复用同一结果。
+        if precise_gfw and parsed.surge_rule:
+            kind, _, domain = parsed.surge_rule.partition(",")
+            if kind in {"DOMAIN", "DOMAIN-SUFFIX"} and "." not in domain:
+                continue
         if parsed.source_type:
             source_types.append(parsed.source_type)
         if parsed.surge_rule:

@@ -40,6 +40,8 @@
 
 ## 构建入口
 
+- 同步后须在新快照构建完成后运行全套测试，再提交。精确 GFW 的单标签过滤仅作用于 `proxy/gfw_precise`，见 `docs/flclash-performance.md`。公开同步更新阿里云 SSH 精确网段时，桌面配置即使没有变化也要在本机按新产物复核 iOS 内联快照，详见 `docs/clashmi-ios.md`。
+
 - Windows 本地与 Codex 会话统一优先使用 `tools/build_rules.ps1`
 - 构建会先删除再生成 `dist/` 产物与 `build-report.json`；全仓 BOM、文件读取和最终 Git 差异审计必须等待构建或 `tools/check.ps1` 完整退出后串行执行，避免把构建中间态误判为文件丢失或额外变更。
 - 工具运行构建/检查等长命令时保留完整执行结果（含 session_id 和 exit_code），不要只提取 output；返回会话后继续等待该会话退出，再判断是否通过。

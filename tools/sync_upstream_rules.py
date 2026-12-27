@@ -51,7 +51,7 @@ ALICLOUD_VPC_ENDPOINT_DOC_URL = (
 ALICLOUD_API_VERSION = "2016-04-28"
 ALICLOUD_ACTION = "DescribePublicIpAddress"
 ALICLOUD_STABILITY_FETCH_ATTEMPTS = 3
-RIPESTAT_FETCH_ATTEMPTS = 3
+FETCH_ATTEMPTS = 3
 ALICLOUD_FALLBACK_ASNS = (45102, 134963, 24429)
 ALICLOUD_LEGACY_IPV4_SEED = (
     "11.51.225.0/24",
@@ -115,7 +115,6 @@ HKEX_SEHK_PARTICIPANT_WEBSITES_PATH = Path(
 HKEX_MIN_PARTICIPANT_RECORDS = 500
 HKEX_MIN_WEBSITE_HOSTS = 200
 HKEX_MAX_WORKERS = 8
-HKEX_FETCH_ATTEMPTS = 3
 HKEX_HOST_PATTERN = re.compile(
     r"(?i)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
@@ -414,6 +413,27 @@ def fetch_text(url: str) -> str:
     return normalize_text(decode_text(fetch_bytes(url)))
 
 
+def fetch_snapshot_text(url: str) -> str:
+    """只对只读下载的临时传输错误重试，内容解析与校验在此循环外完成。"""
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        try:
+            return fetch_text(url)
+        except FETCH_EXCEPTIONS as exc:
+            if isinstance(exc, urllib.error.HTTPError):
+                transient = exc.code in (408, 429, 500, 502, 503, 504)
+                exc.close()
+            else:
+                reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+                transient = isinstance(reason, (OSError, http.client.HTTPException)) and not isinstance(
+                    reason, ssl.SSLCertVerificationError
+                )
+            if not transient or attempt == FETCH_ATTEMPTS:
+                raise
+            print(f"[RETRY] {urllib.parse.urlsplit(url).hostname} 临时传输失败，准备第 {attempt + 1} 次请求。")
+            time.sleep(attempt)
+    raise AssertionError("请求次数必须为正数")
+
+
 def read_existing(path: Path) -> str | None:
     if not path.exists():
         return None
@@ -610,7 +630,7 @@ def sync_one(item: UpstreamFile, failures: list[UpstreamFailure]) -> tuple[bool,
     destination = UPSTREAM_ROOT / item.path
 
     try:
-        latest = fetch_text(item.url)
+        latest = fetch_snapshot_text(item.url)
         latest = normalize_upstream_text(item, latest)
     except FETCH_EXCEPTIONS as exc:
         print(f"[WARN] {item.path.as_posix()} fetch failed: {exc}")
@@ -748,14 +768,7 @@ def extract_hkex_participant_page(html_text: str) -> HkexParticipantPage:
 
 def fetch_hkex_participant_page_text(page_number: int) -> str:
     url = HKEX_SEHK_PARTICIPANTS_URL.format(page=page_number)
-    last_error: BaseException | None = None
-    for _ in range(HKEX_FETCH_ATTEMPTS):
-        try:
-            return fetch_text(url)
-        except FETCH_EXCEPTIONS as exc:
-            last_error = exc
-    assert last_error is not None
-    raise last_error
+    return fetch_snapshot_text(url)
 
 
 def fetch_hkex_participant_pages() -> list[HkexParticipantPage]:
@@ -1076,7 +1089,7 @@ def build_geodata_snapshot_text() -> str:
 
 def sync_geodata_snapshot(failures: list[UpstreamFailure]) -> tuple[int, int]:
     try:
-        readme_text = fetch_text(META_RULES_DAT_README_URL)
+        readme_text = fetch_snapshot_text(META_RULES_DAT_README_URL)
     except FETCH_EXCEPTIONS as exc:
         print(f"[WARN] {META_RULES_DAT_GEODATA_SNAPSHOT_PATH.as_posix()} fetch failed: {exc}")
         record_failure(
@@ -1114,7 +1127,7 @@ def sync_geodata_snapshot(failures: list[UpstreamFailure]) -> tuple[int, int]:
 
 def sync_chainlist_rpc_snapshots(failures: list[UpstreamFailure]) -> tuple[int, int]:
     try:
-        raw_text = fetch_text(CHAINLIST_RPCS_URL)
+        raw_text = fetch_snapshot_text(CHAINLIST_RPCS_URL)
     except FETCH_EXCEPTIONS as exc:
         print(f"[WARN] {CHAINLIST_RESOURCE_PATH.as_posix()} fetch failed: {exc}")
         record_failure(
@@ -1199,7 +1212,7 @@ def sync_chainlist_rpc_snapshots(failures: list[UpstreamFailure]) -> tuple[int, 
 
 def sync_onepassword_snapshot(failures: list[UpstreamFailure]) -> tuple[int, int]:
     try:
-        raw_text = fetch_text(ONEPASSWORD_PORTS_DOMAINS_URL)
+        raw_text = fetch_snapshot_text(ONEPASSWORD_PORTS_DOMAINS_URL)
     except FETCH_EXCEPTIONS as exc:
         print(f"[WARN] {ONEPASSWORD_CORE_PATH.as_posix()} fetch failed: {exc}")
         record_failure(
@@ -1302,7 +1315,7 @@ def build_google_ip_snapshot_text(payload: dict[str, object]) -> str:
 
 def sync_google_ip_snapshot(failures: list[UpstreamFailure]) -> tuple[int, int]:
     try:
-        raw_text = fetch_text(GOOGLE_IP_RANGES_URL)
+        raw_text = fetch_snapshot_text(GOOGLE_IP_RANGES_URL)
     except FETCH_EXCEPTIONS as exc:
         print(f"[WARN] {GOOGLE_IP_SNAPSHOT_PATH.as_posix()} fetch failed: {exc}")
         record_failure(
@@ -1517,6 +1530,9 @@ def ensure_upstream_failure_alerts_sent(failures: list[UpstreamFailure]) -> None
         return
 
     print(f"[INFO] upstream failure webhook sent ({len(failures)} item(s)).")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with Path(output).open("a", encoding="utf-8") as stream:
+            stream.write("alert_sent=true\n")
 
 
 def running_in_github_actions() -> bool:
@@ -1777,25 +1793,7 @@ def build_ripestat_alicloud_url(asn: int) -> str:
 
 
 def fetch_ripestat_alicloud_text(asn: int) -> str:
-    url = build_ripestat_alicloud_url(asn)
-    for attempt in range(1, RIPESTAT_FETCH_ATTEMPTS + 1):
-        try:
-            return fetch_text(url)
-        except FETCH_EXCEPTIONS as exc:
-            # 仅重试临时传输故障；鉴权、证书和内容错误仍立即阻断发布。
-            if isinstance(exc, urllib.error.HTTPError):
-                transient = exc.code in (408, 429, 500, 502, 503, 504)
-                exc.close()
-            else:
-                reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
-                transient = isinstance(reason, (OSError, http.client.HTTPException)) and not isinstance(
-                    reason, ssl.SSLCertVerificationError
-                )
-            if not transient or attempt == RIPESTAT_FETCH_ATTEMPTS:
-                raise
-            print(f"[RETRY] RIPEstat AS{asn} 临时传输失败，准备第 {attempt + 1} 次请求。")
-            time.sleep(attempt)
-    raise AssertionError("RIPEstat 请求次数必须为正数")
+    return fetch_snapshot_text(build_ripestat_alicloud_url(asn))
 
 
 def fetch_alicloud_bgp_snapshot() -> dict[str, Any]:

@@ -716,6 +716,22 @@ class RepoInvariantTests(unittest.TestCase):
         ):
             self.assertIn(needle, workflow)
 
+    def test_sync_workflow_gates_publication_on_full_suite_after_build(self) -> None:
+        import shlex
+        import yaml
+        workflow = yaml.safe_load((ROOT / ".github/workflows/sync-upstream-rules.yml").read_text("utf-8"))
+        steps = workflow["jobs"]["sync"]["steps"]
+        ids = [step.get("id") for step in steps]
+        self.assertLess(ids.index("sync_upstream"), ids.index("build_dist"))
+        self.assertLess(ids.index("build_dist"), ids.index("unit_tests"))
+        self.assertLess(ids.index("unit_tests"), ids.index("commit_changes"))
+        tests = steps[ids.index("unit_tests")]
+        self.assertEqual(shlex.split(tests["run"]), ["python", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"])
+        for name in ("unit_tests", "build_dist", "sync_upstream", "commit_changes"):
+            step = steps[ids.index(name)]
+            self.assertFalse(step.get("continue-on-error"))
+            self.assertNotIn("if", step)
+
     def test_sync_workflow_commits_derived_direct_source_with_dist(self) -> None:
         workflow = (ROOT / ".github/workflows/sync-upstream-rules.yml").read_text("utf-8")
         self.assertIn("git add rules/upstream rules/direct/cn_direct_light.list dist", workflow)

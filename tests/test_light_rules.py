@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -42,6 +44,37 @@ class LightRulesTests(unittest.TestCase):
                 self.assertEqual(old, new)
 
     def test_precise_proxy_does_not_restore_tld_catchalls(self):
-        proxy = build_rules.build_source(ROOT / 'rules/proxy/gfw_precise.list').outputs['surge_rules']
-        self.assertTrue(all('.' in r.split(',')[1] for r in proxy))
-        self.assertIn('DOMAIN-SUFFIX,decodo.com', proxy)
+        outputs = build_rules.build_source(ROOT / 'rules/proxy/gfw_precise.list').outputs
+        for target, proxy in outputs.items():
+            with self.subTest(target=target):
+                self.assertEqual([r for r in proxy if '.' not in r.split(',')[1]], [])
+                self.assertIn('DOMAIN-SUFFIX,decodo.com', proxy)
+
+    def test_only_precise_gfw_filters_single_labels_from_shared_snapshot(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            snapshot = root / 'upstream/loyalsoldier/gfw.txt'
+            snapshot.parent.mkdir(parents=True)
+            raw = '.gle\n+.goog\nDOMAIN-SUFFIX,google\nnewtld\n.example.google\nwelib.gl\n'
+            snapshot.write_bytes(raw.encode())
+            (root / 'proxy').mkdir()
+            with patch.object(build_rules, 'RULES_ROOT', root):
+                for name in ('gfw_precise', 'gfw'):
+                    source = root / f'proxy/{name}.list'
+                    source.write_text('INCLUDE,upstream/loyalsoldier/gfw.txt\n', encoding='utf-8')
+                    expected = ['DOMAIN-SUFFIX,example.google', 'DOMAIN,welib.gl']
+                    if name == 'gfw':
+                        expected[:0] = ['DOMAIN-SUFFIX,gle', 'DOMAIN-SUFFIX,goog',
+                                        'DOMAIN-SUFFIX,google', 'DOMAIN,newtld']
+                    outputs = build_rules.build_source(source).outputs
+                    self.assertEqual(outputs['surge_rules'], expected)
+                    self.assertEqual(outputs['mihomo_classical'], expected)
+            self.assertEqual(snapshot.read_bytes(), raw.encode())
+
+    def test_published_precise_rules_match_current_snapshot_on_both_clients(self):
+        import yaml
+        outputs = build_rules.build_source(ROOT / 'rules/proxy/gfw_precise.list').outputs
+        surge = (ROOT / 'dist/surge/rules/proxy/gfw_precise.list').read_text('utf-8')
+        mihomo = (ROOT / 'dist/mihomo/classical/proxy/gfw_precise.yaml').read_text('utf-8')
+        self.assertEqual([s for s in surge.splitlines() if s and not s.startswith('#')], outputs['surge_rules'])
+        self.assertEqual(yaml.safe_load(mihomo)['payload'], outputs['mihomo_classical'])

@@ -414,8 +414,8 @@ class RipestatRetryTests(unittest.TestCase):
         ) as fetch, mock.patch("sync_upstream_rules.time.sleep") as sleep:
             with self.assertRaises(TimeoutError):
                 sync_upstream_rules.fetch_ripestat_alicloud_text(45102)
-        self.assertEqual(fetch.call_count, sync_upstream_rules.RIPESTAT_FETCH_ATTEMPTS)
-        self.assertEqual(sleep.call_count, sync_upstream_rules.RIPESTAT_FETCH_ATTEMPTS - 1)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [mock.call(1), mock.call(2)])
 
     def test_permanent_http_and_certificate_failures_do_not_retry(self) -> None:
         errors = [
@@ -903,6 +903,37 @@ class SendUpstreamAlertScriptTests(unittest.TestCase):
 
 
 class SyncFailureTests(unittest.TestCase):
+    def test_generic_fetch_recovers_timeout_without_retrying_bad_content(self):
+        item = sync_upstream_rules.UpstreamFile(Path("sample.txt"), "https://example.test/sample")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            sync_upstream_rules, "UPSTREAM_ROOT", Path(tmp)
+        ), mock.patch.object(sync_upstream_rules.time, "sleep") as sleep, mock.patch.object(
+            sync_upstream_rules, "fetch_text", side_effect=[TimeoutError(), ".example.test\n", ""]
+        ) as fetch:
+            failures = []
+            self.assertEqual(sync_upstream_rules.sync_one(item, failures), (True, False))
+            self.assertEqual(sync_upstream_rules.sync_one(item, failures), (False, True))
+            self.assertEqual(fetch.call_count, 3)
+            sleep.assert_called_once_with(1)
+            self.assertEqual((Path(tmp) / item.path).read_text().strip(), ".example.test")
+            self.assertEqual([f.category for f in failures], ["上游内容为空"])
+
+    def test_workflow_alert_receipt_only_after_confirmed_delivery(self):
+        failures = [sync_upstream_rules.UpstreamFailure("sample", "file", "https://example.test", "请求超时", "timeout")]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            sync_upstream_rules, "resolve_feishu_webhook_config", return_value=object()
+        ), mock.patch.object(sync_upstream_rules, "send_feishu_webhook_message") as send:
+            receipt = Path(tmp) / "output"
+            with mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(receipt), "RULEMESH_UPSTREAM_ALERT_REQUIRED": "1"}):
+                send.side_effect = TimeoutError()
+                with self.assertRaises(RuntimeError):
+                    sync_upstream_rules.ensure_upstream_failure_alerts_sent(failures)
+                self.assertFalse(receipt.exists())
+                send.side_effect = None
+                sync_upstream_rules.ensure_upstream_failure_alerts_sent(failures)
+                self.assertTrue(receipt.exists())
+                self.assertEqual(receipt.read_text().strip(), "alert_sent=true")
+
     def test_main_returns_nonzero_when_any_sync_task_fails(self) -> None:
         task = sync_upstream_rules.SyncTask(
             name="failing",

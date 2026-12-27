@@ -31,11 +31,12 @@
 
 ## 派生与检查
 
-派生器只用 Python 标准库；本机默认 Python 和 bundled Python 均不保证有 PyYAML，不能把它作为维护脚本的隐式依赖。先完成规则构建，再从私人桌面配置派生，最后检查：
+桌面专用入站校验使用 PyYAML。使用已安装 `requirements-check.txt` 的项目虚拟环境。公开工作流更新阿里云 SSH 规则后，即使桌面文件未改，iOS 内联快照也可能过期。先同步最新公开提交并构建，在本机重新派生并校验，公开工作流不读取私人配置。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_rules.ps1
-& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -B -X utf8 tools/derive_clashmi_profile.py
+& ".\.venv\Scripts\python.exe" -B -X utf8 tools/derive_clashmi_profile.py
+& ".\.venv\Scripts\python.exe" -B -X utf8 tools/derive_clashmi_profile.py --check
 powershell -ExecutionPolicy Bypass -File tools/check.ps1
 ```
 

@@ -47,11 +47,8 @@ jobs:
           zsh --version
 
       - name: 安装检查依赖
+        id: setup_dependencies
         run: python -m pip install -r requirements-check.txt
-
-      - name: Run unit tests
-        id: unit_tests
-        run: python -m unittest discover -s tests -p "test_*.py"
 
       - name: Sync upstream snapshots
         id: sync_upstream
@@ -64,6 +61,10 @@ jobs:
       - name: Build dist
         id: build_dist
         run: python -B tools/build_rules.py
+
+      - name: Run full suite on synchronized rules and rebuilt dist
+        id: unit_tests
+        run: python -m unittest discover -s tests -p "test_*.py"
 
       - name: Commit changes if needed
         id: commit_changes
@@ -85,14 +86,16 @@ jobs:
         if: ${{ failure() && env.RULEMESH_UPSTREAM_ALERT_FEISHU_WEBHOOK_URL != '' }}
         shell: bash
         env:
+          UPSTREAM_ALERT_SENT: ${{ steps.sync_upstream.outputs.alert_sent }}
           RULEMESH_STEP_RESULTS: >-
             checkout_repo=${{ steps.checkout_repo.outcome }};
             setup_python=${{ steps.setup_python.outcome }};
             setup_zsh=${{ steps.setup_zsh.outcome }};
-            unit_tests=${{ steps.unit_tests.outcome }};
+            setup_dependencies=${{ steps.setup_dependencies.outcome }};
             sync_upstream=${{ steps.sync_upstream.outcome }};
             validate_synced_snapshots=${{ steps.validate_synced_snapshots.outcome }};
             build_dist=${{ steps.build_dist.outcome }};
+            unit_tests=${{ steps.unit_tests.outcome }};
             commit_changes=${{ steps.commit_changes.outcome }}
         run: |
           python3 - <<'PY'
@@ -103,6 +106,10 @@ jobs:
           import json
           import os
           import urllib.request
+
+          if os.environ.get("UPSTREAM_ALERT_SENT") == "true":
+              print("已发送上游详细告警，跳过重复通知。")
+              raise SystemExit(0)
 
           USER_AGENT = "rulemesh-upstream-sync/1.0"
 
@@ -150,6 +157,14 @@ jobs:
           sha = os.environ.get("GITHUB_SHA", "")[:12]
           now_text = dt.datetime.now().astimezone().isoformat(timespec="seconds")
           step_results = os.environ.get("RULEMESH_STEP_RESULTS", "").strip()
+          stages = {
+              "sync_upstream": "上游抓取或内容解析",
+              "validate_synced_snapshots": "上游快照校验",
+              "build_dist": "规则构建",
+              "unit_tests": "同步后规则回归测试",
+              "commit_changes": "提交或推送",
+          }
+          failed_step = next((name for name in stages if f"{name}=failure" in step_results), "")
 
           run_url = ""
           server = os.environ.get("GITHUB_SERVER_URL")
@@ -159,6 +174,7 @@ jobs:
 
           lines = [
               "RuleMesh upstream 工作流失败",
+              f"失败阶段: {stages.get(failed_step, '运行环境准备')}",
               f"时间: {now_text}",
               f"仓库: {repository}",
               f"工作流: {workflow}",
