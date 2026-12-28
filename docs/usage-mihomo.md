@@ -32,7 +32,7 @@ iPhone 的 Clash Mi 使用独立 `rulemesh-clashmi-ios.yaml`，不要套用安�
 
 ## 路由
 
-`talangya.com`（账号购买）及其子域通过 `proxy_gfw`（`proxy/gfw_precise`）走「节点选择」，DNS 沿用国内双 DoH。
+账号购买网站 `talangya.com`、`id886.com` 及其子域通过 `proxy_gfw`（`proxy/gfw_precise`）走「节点选择」，DNS 沿用国内双 DoH。
 
 微信/QQ 强制直连之后，海外 AI（含 Gemini、GPTZero）固定美国并作为第一条其他业务规则；GPTZero 的 `gptzero.me` 及子域复用 `us_ai` 和 `rule-set:us_ai` 专用 DNS policy，更新规则 provider 后覆盖。国内 AI、抖音、小红书前置直连。Crypto / Polygon / BSC RPC 固定台湾，`opinion.trade` 保留日本访问例外，国际券商默认香港并提供六地区选择。这些地区入口都早于 Google 官方完整地址空间。
 

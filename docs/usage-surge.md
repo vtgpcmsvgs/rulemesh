@@ -38,7 +38,7 @@
 5. Personal 精选规则与既有拒绝规则；Apple / Outlook 直连及 Microsoft Store 优先入口保持各自边界。
 6. 其他精确业务、GitHub SSH/Raw/Core、Polygon/BSC RPC、订阅端点与 DNS 出口。
 7. LAN、系统时间、阿里云 TCP/22 和其他国内直连。
-8. `gfw_precise` 通过「节点选择」代理 `talangya.com`（账号购买）及其子域等站点。未命中时使用 `FINAL,DIRECT,dns-failed`。工作白名单不调用该规则集，保持 `FINAL,REJECT`。
+8. `gfw_precise` 通过「节点选择」代理账号购买网站 `talangya.com`、`id886.com` 及其子域。未命中时使用 `FINAL,DIRECT,dns-failed`。工作白名单不调用该规则集，保持 `FINAL,REJECT`。
 
 命中普通海外规则时使用全地区 smart 组，未命中规则的 `FINAL` 使用 DIRECT；AI 美国、Crypto/RPC 台湾、`opinion.trade` 日本、券商香港是明确例外。地区组仍可用于手动选择。AWS 地区 IP 与链式 SOCKS5 的专用资产及配置已删除。
 

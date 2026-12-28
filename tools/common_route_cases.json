@@ -90,6 +90,8 @@
   {"service":"Wikipedia","domain":"zh.wikipedia.org","expected":"proxy_gfw"},
   {"service":"账号购买","domain":"talangya.com","expected":"proxy_gfw"},
   {"service":"账号购买","domain":"www.talangya.com","expected":"proxy_gfw"},
+  {"service":"账号购买","domain":"id886.com","expected":"proxy_gfw"},
+  {"service":"账号购买","domain":"www.id886.com","expected":"proxy_gfw"},
   {"service":"Reddit","domain":"www.reddit.com","expected":"proxy_gfw"},
   {"service":"Discord","domain":"discord.com","expected":"proxy_gfw"},
   {"service":"Instagram","domain":"www.instagram.com","expected":"proxy_gfw"},

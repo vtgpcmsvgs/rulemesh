@@ -986,7 +986,7 @@ rules:
   - RULE-SET,direct_netease,DIRECT
   - RULE-SET,direct_bilibili,DIRECT
   - RULE-SET,direct_cn,DIRECT
-  # 精确代理包含账号购买网站 talangya.com 及其子域。
+  # 精确代理包含账号购买网站 talangya.com、id886.com 及其子域。
   - RULE-SET,proxy_gfw,🚀 节点选择
   - MATCH,DIRECT
 

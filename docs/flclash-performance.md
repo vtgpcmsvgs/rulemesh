@@ -33,7 +33,7 @@
 2. `proxy/gfw_precise` → 🚀 节点选择。
 3. FINAL / MATCH → DIRECT。
 
-`gfw_precise` 收录具体 GFW 域名，并按域名后缀补充 `decodo.com` 和 `talangya.com`（账号购买）。主域和子域均匹配，普通 DNS 沿用国内双 DoH。工作白名单也引用 `proxy/user_priority`，仅供日用配置使用的域名不要加到该共享入口。
+`gfw_precise` 收录具体 GFW 域名，并按域名后缀补充 `decodo.com` 和账号购买网站 `talangya.com`、`id886.com`。主域和子域均匹配，普通 DNS 沿用国内双 DoH。工作白名单也引用 `proxy/user_priority`，仅供日用配置使用的域名不要加到该共享入口。
 
 `cn_direct_light` 由完整直连表与精确代理表自动推导，只移除最终仍会 DIRECT 的域名。保留双向域名重叠和全部既有 IP/GEOIP 规则。当前从 120,809 条减至 9,755 条，后续数量随上游变化。
 

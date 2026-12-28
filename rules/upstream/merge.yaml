@@ -105,6 +105,7 @@ merge_plan:
       - include_loyalsoldier_gfw_only
       - exact_decodo_service_suffix
       - exact_talangya_service_suffix
+      - exact_id886_service_suffix
   - id: aisi-direct
     target: rules/direct/aisi_direct.list
     purpose: Surge Personal 爱思精选直连，Apple 更新复用既有 Apple 直连规则
