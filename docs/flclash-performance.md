@@ -30,10 +30,12 @@
 完整 `cn_direct` 和 `gfw` 资产继续维护。日常通用配置末尾固定为以下三项，顺序不可变，中间不得插入其他规则：
 
 1. `direct/cn_direct_light` → DIRECT。
-2. `proxy/gfw_precise` → 全地区自动组。
+2. `proxy/gfw_precise` → 🚀 节点选择。
 3. FINAL / MATCH → DIRECT。
 
-`gfw_precise` 只包含具体 GFW 域名与 `decodo.com` 主域及子域，不再包含 829 个顶级域泛匹配或任意位置的 decodo 关键词。`cn_direct_light` 由完整直连表与精确代理表自动推导，只移除最终仍会 DIRECT 的域名；保留双向域名重叠和全部既有 IP/GEOIP 规则。当前从 120,809 条减至 9,755 条，后续数量随上游变化。
+`gfw_precise` 收录具体 GFW 域名，并按域名后缀补充 `decodo.com` 和 `talangya.com`（账号购买）。主域和子域均匹配，普通 DNS 沿用国内双 DoH。工作白名单也引用 `proxy/user_priority`，仅供日用配置使用的域名不要加到该共享入口。
+
+`cn_direct_light` 由完整直连表与精确代理表自动推导，只移除最终仍会 DIRECT 的域名。保留双向域名重叠和全部既有 IP/GEOIP 规则。当前从 120,809 条减至 9,755 条，后续数量随上游变化。
 
 构建在 `tools/build_rules.ps1` 内自动执行推导，输出仍只有既有三条产物线。若代理表出现关键词、通配或 IP 等新语法，推导必须失败，不能猜测等价。测试覆盖所有当前源域名的根域与子域，以及 IP 规则完整保留。
 

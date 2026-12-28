@@ -198,6 +198,7 @@ python tools/build_rules.py
 - 家庭和公司两份 Surge Personal 只允许用途说明与 MITM 不同，路由与 DNS 同步；两份 Mihomo 的 provider 和地区策略同步。
 - GitHub SSH 精确直连先于 Core / gfw；Raw 自举入口与海外 Host 解析独立保留。工作文件已有 GitHub 观察规则保留；AdsPower 观察规则已删除。
 - Outlook 邮件、精确共享认证与资源直连，不放宽 Microsoft 根域。WPS 统一直连、Microsoft Store 跟随 Microsoft，Notion 与 GoDaddy 复用节点选择，尊嘉仅由香港券商统一规则接管。详见 [Notion 网页优化](docs/notion-network-optimization.md)。
+- 日用配置中，`talangya.com`（账号购买）及其子域通过 `proxy/gfw_precise` 走「节点选择」。工作白名单不加载这份规则集。
 - 阿里云 SSH 仅 TCP/22 的内联兜底必须先于远程规则；阿里控制面与出口探测精确直连保留。阿里系强制代理条件与专用资产已删除。
 - 1Password 通过通用代理入口接入，Polygon/BSC 通过 Crypto 台湾入口接入；Webshare 网站保留。清理范围见[业务规则清理记录](docs/business-rule-cleanup-20261023.md)。
 - Surge 测速保留 HTTP，Mihomo 保留 HTTPS；Surge 不写 dns-mode 或 proxy-server-nameserver。传统 DNS 接管、节点 bootstrap、IPv4 基线与微信本机回环例外继续保留。

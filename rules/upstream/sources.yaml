@@ -118,7 +118,7 @@ sources:
     gfw_precise.list:
       preferred:
         - repo: Loyalsoldier/surge-rules
-          note: 只引用 gfw.txt 的具体域名，不引入顶级域泛匹配；保留 Webshare 网站与 Decodo 官方主域
+          note: 只引用 gfw.txt 的具体域名，本地补充 Decodo 和账号购买网站 talangya.com 的域名后缀
     github_core_proxy.list:
       preferred:
         - repo: self

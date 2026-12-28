@@ -88,6 +88,8 @@
   {"service":"国内下载","domain":"img10.360buyimg.com","process":"com.android.providers.downloads.ui","expected":"DIRECT"},
   {"service":"按目的地下载","domain":"github.com","process":"com.android.providers.downloads","expected":"proxy_general"},
   {"service":"Wikipedia","domain":"zh.wikipedia.org","expected":"proxy_gfw"},
+  {"service":"账号购买","domain":"talangya.com","expected":"proxy_gfw"},
+  {"service":"账号购买","domain":"www.talangya.com","expected":"proxy_gfw"},
   {"service":"Reddit","domain":"www.reddit.com","expected":"proxy_gfw"},
   {"service":"Discord","domain":"discord.com","expected":"proxy_gfw"},
   {"service":"Instagram","domain":"www.instagram.com","expected":"proxy_gfw"},
