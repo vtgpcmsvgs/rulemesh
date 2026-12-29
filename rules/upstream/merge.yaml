@@ -35,7 +35,8 @@ merge_plan:
       - explicit_provider_domains_only
       - user_requested_domains_first
     notes:
-      - 收录用户指定的 Infini/Stripe、五个虚拟卡卡台与经官方站点交叉核对的支付、加密支付、法币入金服务主域
+      - 收录用户指定的 Infini、Stripe、虚拟卡卡台与经官方站点交叉核对的支付、加密支付、法币入金服务主域
+      - Stripe 按独立后缀收录 stripe.com、stripe.network、stripecdn.com 和 stripefeedback.com，不按品牌关键词匹配
 
   - id: multi-overseas-cloud
     target: rules/region/multi/overseas_cloud.list

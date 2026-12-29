@@ -230,6 +230,8 @@ ai_us 同时承接 OpenAI、Claude、Copilot、Cursor、Grok、Windsurf、Augmen
 
 `region/multi/ai_relay` 承接用户指定的 modelflare.dev、sudocode.chat、sssaicode.com、xiu.ai、xi-xu.me、easyapis.cc、ccapi.us，以及公开评测和截图核实的第三方中转/模型聚合服务，统一绑定“海外AI/中转站”。OpenRouter 已从 `ai_us` 迁入，DNS 使用默认国内解析；共用母域仅登记服务主机，模型厂商原生 API 和纯推理/算力平台不并入。截图逐项分类与访问限制见 [AI 中转站分类](docs/ai-relay-classification.md)。`region/multi/payment_services` 承接 infini.money、Stripe、含 zovocard.com、orbitcard.cc 的用户指定卡台与主流支付/加密支付服务主域，绑定“支付与虚拟卡”六地区 select。两者均只使用显式域名，不用关键词泛匹配。
 
+Stripe 的支付、风控、静态资源和反馈请求统一走“支付与虚拟卡”。[支付规则](docs/payment-brokers.md)覆盖 `stripe.com`、`stripe.network`、`stripecdn.com`、`stripefeedback.com` 及其子域。
+
 2026-10-21 按 [CC Switch 赞助页](https://ccswitch.io/zh/sponsors)与公开预设补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的官网/API/备用入口，共新增 11 条中转规则；已覆盖服务不重复，原生平台及 new-api 开源项目不因赞助类别纳入。出口和 DNS 沿用既有中转配置，设备更新远程规则后使用新增内容。
 
 `region/multi/proxy_services` 对应「机场｜动态IP·住宅代理」六地区选择组，默认香港。覆盖公开机场官网、动态 IP、住宅、ISP、移动代理及代理 API 的服务域名。旧住宅代理清单供总入口复用，工作配置只重绑原白名单中的住宅代理和已登记机场入口。详见 [代理服务规则](docs/proxy-services.md)。

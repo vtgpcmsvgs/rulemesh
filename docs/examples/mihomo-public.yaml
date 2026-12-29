@@ -931,6 +931,7 @@ rules:
   # 第三方中转/模型网关含 OpenRouter、EasyAPI、CCAPI 及 CC Switch 赞助页核实的官网/API/备用入口；默认国内 DNS，分类见 docs/ai-relay-classification.md。
   - RULE-SET,multi_ai_relay,海外AI/中转站
   - RULE-SET,multi_overseas_cloud,海外云服务器
+  # Stripe 主站、风控、静态资源与反馈请求共用支付策略。
   - RULE-SET,multi_payment_services,支付与虚拟卡
   # 代理服务网站、面板与 API 分流。
   - RULE-SET,multi_proxy_services,机场｜动态IP·住宅代理

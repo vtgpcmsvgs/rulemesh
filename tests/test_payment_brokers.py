@@ -14,7 +14,8 @@ import check_performance_baseline as baseline
 import check_private_dns_precedence as parser
 import check_service_groups as service
 
-PAYMENTS = ("79card.com", "youcardx.com", "coinepay.net", "longfungx.com", "speedreachvcc.com", "zovocard.com", "orbitcard.cc")
+PAYMENTS = ("stripe.com", "stripe.network", "stripecdn.com", "stripefeedback.com",
+            "79card.com", "youcardx.com", "coinepay.net", "longfungx.com", "speedreachvcc.com", "zovocard.com", "orbitcard.cc")
 BROKERS = ("schwab.com", "fidelity.com", "interactivebrokers.com", "ibkr.com", "etrade.com", "robinhood.com",
            "sbisec.co.jp", "rakuten-sec.co.jp", "monex.co.jp", "matsui.co.jp", "nomura.co.jp",
            "securities.miraeasset.com", "samsungpop.com", "truefriend.com", "kiwoom.com", "nhsec.com")
@@ -23,7 +24,7 @@ BROKERS = ("schwab.com", "fidelity.com", "interactivebrokers.com", "ibkr.com", "
 class PaymentBrokerTests(unittest.TestCase):
     def test_roots_and_subdomains_reach_the_business_group_for_both_protocols(self):
         lines = (ROOT / "docs/examples/mihomo-public.yaml").read_text("utf-8").splitlines()
-        for domains, target in ((PAYMENTS + ("stripe.com", "coinbase.com"), "支付与虚拟卡"),
+        for domains, target in ((PAYMENTS + ("coinbase.com",), "支付与虚拟卡"),
                                 (BROKERS + ("futuhk.com", "zvsthk.com"), "国际券商")):
             for domain in domains:
                 for hostname in (domain, "api." + domain):
@@ -40,12 +41,13 @@ class PaymentBrokerTests(unittest.TestCase):
                        "example-schwab.com", "schwab.com.example.org", "amazonaws.com"):
             self.assertFalse(any(common.matches(rule, domain, "browser") for rule in new), domain)
 
-    def test_card_domains_are_suffixes_without_keywords_or_lookalike_matches(self):
+    def test_payment_domains_are_suffixes_without_keywords_or_lookalike_matches(self):
         rules = build_rules.build_source(ROOT / "rules/region/multi/payment_services.list").outputs["surge_rules"]
         for domain in PAYMENTS:
             self.assertIn("DOMAIN-SUFFIX," + domain, rules)
             for negative in (domain + ".example.org", "fake-" + domain):
                 self.assertFalse(any(common.matches(rule, negative, "browser") for rule in rules), negative)
+        self.assertFalse(any(common.matches(rule, "hcaptcha.com", "browser") for rule in rules))
         self.assertTrue(all(rule.startswith("DOMAIN-SUFFIX,") for rule in rules))
 
     def test_sources_and_merge_registry_match_the_new_entrypoints(self):

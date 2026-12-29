@@ -6,6 +6,9 @@
 # 用户明确指定；虚拟卡卡台只按服务主域及子域匹配。
 DOMAIN-SUFFIX,infini.money
 DOMAIN-SUFFIX,stripe.com
+DOMAIN-SUFFIX,stripe.network
+DOMAIN-SUFFIX,stripecdn.com
+DOMAIN-SUFFIX,stripefeedback.com
 DOMAIN-SUFFIX,79card.com
 DOMAIN-SUFFIX,youcardx.com
 DOMAIN-SUFFIX,coinepay.net

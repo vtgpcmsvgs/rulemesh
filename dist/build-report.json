@@ -495,8 +495,8 @@
       "category": "region",
       "classification": "domain-only",
       "counts": {
-        "surge_rules": 38,
-        "mihomo_classical": 38
+        "surge_rules": 41,
+        "mihomo_classical": 41
       },
       "dist": {
         "surge_rules": "dist/surge/rules/region/multi/payment_services.list",

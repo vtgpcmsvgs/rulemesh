@@ -4,6 +4,8 @@
 
 同日按用户追加要求加入 `zovocard.com`、`orbitcard.cc`，以 `DOMAIN-SUFFIX` 覆盖主域和子域，复用“支付与虚拟卡”与默认国内 DNS。此类域名增补只维护共享源并重建产物；六份私人配置已引用该入口时，核对引用和 iOS 派生一致性即可，无需重复增加内联规则。
 
+Stripe 的支付、风控、静态资源和反馈请求统一走“支付与虚拟卡”。`stripe.com` 的后缀规则只能匹配该主域及子域。[Stripe 官方域名清单](https://docs.stripe.com/ips#stripe-domains)另列出 `m.stripe.network` 和 `b.stripecdn.com` 等主机，用户的连接记录还包含 `stripefeedback.com`。因此分别登记 `stripe.network`、`stripecdn.com` 和 `stripefeedback.com` 三个独立后缀。共享验证码服务 `hcaptcha.com` 不纳入支付规则。更新规则集后，用这三个实际主机名检查新连接的首条命中。
+
 券商客户端入口改用 `region/multi/international_brokers` / `multi_international_brokers`，绑定“国际券商”。新源 INCLUDE 既有 `region/hk/hk_securities`，完整保留香港券商、港交所参与者、尊嘉和既有安卓券商后端覆盖。旧香港子源和产物保留兼容维护，当前模板不再直接调用旧入口。
 
 两个可见父组均为 `select`，依次提供香港、台湾、日本、韩国、新加坡、美国六个既有地区组，初始香港；不混入 DIRECT、原始节点或逐机场子组，不设置父组测速字段。安卓的“香港-自动选择”沿用既有手动 select 与保存线路。香港逐机场子组继续供 GLOBAL 与兼容资产使用，不因券商改名删除；Mihomo 中不再作为券商业务默认路径，改为 lazy: true 按需测速。

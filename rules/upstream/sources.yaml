@@ -165,7 +165,9 @@ sources:
     multi/payment_services.list:
       preferred:
         - repo: self
-          note: 用户指定的 Infini/Stripe、含 zovocard.com 和 orbitcard.cc 的虚拟卡卡台与主流支付、加密支付服务主域，绑定支付与虚拟卡六地区分组；不使用关键词泛匹配
+          note: 支付与虚拟卡六地区分组按域名匹配 Infini、Stripe（含用户指定的 stripefeedback.com）、虚拟卡卡台（含 zovocard.com 和 orbitcard.cc）及主流支付和加密支付服务
+        - repo: https://docs.stripe.com/ips#stripe-domains
+          note: Stripe 的支付、风控和静态资源分别覆盖 stripe.com、stripe.network 和 stripecdn.com，排除共享验证码服务
         - repo: official payment provider websites
           note: 仅收录支付网关、加密支付和法币入金服务的官方主域，维护时先核对归属再更新
     multi/overseas_cloud.list:
