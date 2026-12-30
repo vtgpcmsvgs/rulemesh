@@ -205,6 +205,13 @@ def run(directory: Path, fetch=transport, clock=time.monotonic, *, deadline=None
     if clock() >= deadline:
         raise CheckError('订阅检查已超出 60 秒总预算；未发送请求。')
     rows = fetch(providers, deadline)
+    # One bounded retry for a dropped connection before HTTP. Never hide an
+    # HTTP error, invalid YAML, expired subscription or exhausted quota.
+    interrupted = {row['name'] for row in rows if row.get('error') and row.get('status') is None}
+    if interrupted and deadline - clock() >= 12:
+        retried = fetch([item for item in providers if item.name in interrupted], deadline)
+        replacements = {row['name']: row for row in retried}
+        rows = [replacements.get(row['name'], row) for row in rows]
     now = int(time.time())
     summaries = [evaluate(row, now) for row in rows]
     if clock() > deadline:

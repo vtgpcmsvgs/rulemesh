@@ -151,6 +151,27 @@ class PrivateSubscriptionsTests(unittest.TestCase):
             self.assertEqual(checker.main(), 1)
         self.assertNotIn('private-fixture-token', output.getvalue())
 
+    def test_retry_only_failed_transport_once_without_resetting_deadline(self):
+        providers = [checker.Provider(k, 'https://subscription.example', ('test',)) for k in ('example','second')]
+        failed = self.row(name='second', status=None, error=True)
+        for retry, expected in ((self.row(name='second'), True), (failed, False)):
+            with patch.object(checker, 'aligned_manifest', return_value=providers), patch.object(
+                    checker, 'transport', side_effect=[[self.row(), failed], [retry]]) as fetch:
+                rows, passed = checker.run(Path('.'), fetch=fetch, clock=lambda: 10, deadline=35)
+                self.assertEqual(passed, expected)
+                self.assertEqual([row['provider'] for row in rows], ['example', 'second'])
+                self.assertEqual([call.args for call in fetch.call_args_list],
+                                 [(providers, 35), ([providers[1]], 35)])
+
+    def test_no_retries_for_http_content_or_exhausted_budget(self):
+        single = [checker.Provider('example', 'https://subscription.example', ('test',))]
+        for row, deadline in ((self.row(status=403), 30), (self.row(body='proxies: []'), 30),
+                              (self.row(userinfo='expire=1'), 30), (self.row(status=None,error=True), 11)):
+            with patch.object(checker, 'aligned_manifest', return_value=single), patch.object(
+                    checker, 'transport', return_value=[row]) as fetch:
+                self.assertFalse(checker.run(Path('.'), fetch=fetch, clock=lambda: 0, deadline=deadline)[1])
+                fetch.assert_called_once_with(single, deadline)
+
     def test_check_entrypoint_requires_live_gate_and_transport_is_bounded(self):
         wrapper = (ROOT / 'tools/check.ps1').read_text('utf-8')
         self.assertIn('Invoke-PrivateSubscriptionValidation', wrapper)
