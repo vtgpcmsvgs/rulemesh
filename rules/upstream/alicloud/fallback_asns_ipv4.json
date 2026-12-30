@@ -1,5 +1,5 @@
 {
-  "syncToken": "2026-12-29T08:44:33+00:00",
+  "syncToken": "2026-12-30T08:23:23+00:00",
   "source": {
     "api": "RIPEstat announced-prefixes",
     "docUrl": "https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes",
@@ -13,35 +13,35 @@
   "perAsn": [
     {
       "asn": 45102,
-      "queryStartTime": "2026-12-15T00:00:00",
-      "queryEndTime": "2026-12-29T00:00:00",
-      "reportedPrefixCount": 1441,
-      "reportedIpv4PrefixCount": 1293,
-      "uniqueIpv4PrefixCount": 1293,
-      "collapsedIpv4PrefixCount": 200
+      "queryStartTime": "2026-12-16T00:00:00",
+      "queryEndTime": "2026-12-30T00:00:00",
+      "reportedPrefixCount": 1451,
+      "reportedIpv4PrefixCount": 1303,
+      "uniqueIpv4PrefixCount": 1303,
+      "collapsedIpv4PrefixCount": 201
     },
     {
       "asn": 134963,
-      "queryStartTime": "2026-12-15T00:00:00",
-      "queryEndTime": "2026-12-29T00:00:00",
-      "reportedPrefixCount": 275,
-      "reportedIpv4PrefixCount": 270,
-      "uniqueIpv4PrefixCount": 270,
-      "collapsedIpv4PrefixCount": 90
+      "queryStartTime": "2026-12-16T00:00:00",
+      "queryEndTime": "2026-12-30T00:00:00",
+      "reportedPrefixCount": 277,
+      "reportedIpv4PrefixCount": 272,
+      "uniqueIpv4PrefixCount": 272,
+      "collapsedIpv4PrefixCount": 91
     },
     {
       "asn": 24429,
-      "queryStartTime": "2026-12-15T00:00:00",
-      "queryEndTime": "2026-12-29T00:00:00",
-      "reportedPrefixCount": 1371,
-      "reportedIpv4PrefixCount": 930,
-      "uniqueIpv4PrefixCount": 930,
-      "collapsedIpv4PrefixCount": 259
+      "queryStartTime": "2026-12-16T00:00:00",
+      "queryEndTime": "2026-12-30T00:00:00",
+      "reportedPrefixCount": 1377,
+      "reportedIpv4PrefixCount": 936,
+      "uniqueIpv4PrefixCount": 936,
+      "collapsedIpv4PrefixCount": 261
     }
   ],
-  "collapsedIpv4PrefixCount": 475,
-  "uniqueIpv4AddressCount": 6174212,
-  "syncedAt": "2026-12-29T08:44:33+00:00",
+  "collapsedIpv4PrefixCount": 478,
+  "uniqueIpv4AddressCount": 6185732,
+  "syncedAt": "2026-12-30T08:23:23+00:00",
   "ipv4Prefix": [
     "5.181.224.0/23",
     "8.25.82.0/24",
@@ -201,7 +201,7 @@
     "43.112.0.0/14",
     "43.116.0.0/17",
     "43.116.128.0/20",
-    "43.116.176.0/21",
+    "43.116.176.0/20",
     "43.116.192.0/18",
     "43.117.0.0/16",
     "43.118.0.0/17",
@@ -222,6 +222,7 @@
     "45.194.62.0/23",
     "45.196.28.0/24",
     "45.199.179.0/24",
+    "45.237.140.0/22",
     "47.52.0.0/16",
     "47.56.0.0/15",
     "47.74.0.0/15",
@@ -301,6 +302,7 @@
     "47.254.0.0/16",
     "59.82.136.0/23",
     "62.182.190.0/23",
+    "72.254.128.0/19",
     "79.133.176.0/24",
     "103.73.158.0/24",
     "103.81.186.0/23",
@@ -416,6 +418,7 @@
     "163.181.32.0/20",
     "163.181.48.0/21",
     "163.181.56.0/24",
+    "163.181.58.0/24",
     "163.181.60.0/23",
     "163.181.63.0/24",
     "163.181.66.0/23",
