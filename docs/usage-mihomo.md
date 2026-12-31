@@ -42,7 +42,7 @@ iPhone 的 Clash Mi 使用独立 `rulemesh-clashmi-ios.yaml`，不要套用安�
 
 WPS/金山文档保持 DIRECT。Notion 使用 `proxy/notion` / `proxy_notion`，GoDaddy 使用 `proxy/user_priority` / `proxy_user_priority`，与住宅代理网站、GitHub/1Password 及精确 GFW 共用节点选择。尊嘉仅由香港券商入口维护。Microsoft Store 跟随 Microsoft。国际流媒体｜YouTube·Netflix等承接 YouTube 与 global_media，Twitter 仍在前面独立选择；Crypto 台湾及日本专项保持。普通 DNS 与中转沿用国内默认，既有更新拒绝与最终兜底保持。
 
-中转规则已补充 `easyapis.cc`、`ccapi.us` 与截图核实的第三方中转/聚合网关，见[逐项分类](ai-relay-classification.md)。OpenRouter 从 `us_ai` 迁入 `multi_ai_relay`，使用海外AI/中转站；`rule-set:us_ai` 的 DNS policy 不再覆盖它，沿用默认国内 DNS。原生模型 API 与纯推理/算力平台不并入中转规则，共用母域只登记确认的服务主机。
+`multi_ai_relay` 将 `needtoken.shop` 及其子域名、`easyapis.cc`、`ccapi.us` 和 OpenRouter 等[第三方模型网关](ai-relay-classification.md)交给“海外AI/中转站”。这些域名沿用默认国内 DNS，不进入 `rule-set:us_ai` 的专用解析。原生模型 API 与纯推理/算力平台不并入中转规则，共用母域只登记确认的服务主机。
 
 2026-10-21 核对 CC Switch 赞助页后，再补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的 11 条官网/API/备用规则。既有 `multi_ai_relay` 继续绑定海外AI/中转站和默认国内 DNS；更新 provider 资源后覆盖新域名，具体访问限制见分类文档。
 

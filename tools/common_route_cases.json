@@ -124,6 +124,8 @@
   {"service":"AI 中转/模型网关","domain":"api.easyapis.cc","expected":"multi_ai_relay"},
   {"service":"AI 中转/模型网关","domain":"ccapi.us","expected":"multi_ai_relay"},
   {"service":"AI 中转/模型网关","domain":"api.ccapi.us","expected":"multi_ai_relay"},
+  {"service":"AI 中转/模型网关","domain":"needtoken.shop","expected":"multi_ai_relay"},
+  {"service":"AI 中转/模型网关","domain":"api.needtoken.shop","expected":"multi_ai_relay"},
   {"service":"AI 中转/模型网关","domain":"88api.ai","expected":"multi_ai_relay"},
   {"service":"AI 中转/模型网关","domain":"api.88api.ai","expected":"multi_ai_relay"},
   {"service":"AI 中转/模型网关","domain":"9527.codes","expected":"multi_ai_relay"},

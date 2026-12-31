@@ -1,5 +1,7 @@
 # Surge 工作路由白名单约定
 
+工作版通过已有的 `region/multi/ai_relay` 规则放行 `needtoken.shop` 及其子域名，走“海外AI/中转站”，沿用默认国内 DNS。
+
 工作版沿用已有支付入口，允许 `stripe.network`、`stripecdn.com`、`stripefeedback.com` 及子域随 `stripe.com` 走“支付与虚拟卡”。其他未命中白名单的请求仍由 `FINAL,REJECT` 拒绝。
 
 2026-12-22 支付与券商修订：`region/multi/payment_crypto` 改名为 `region/multi/payment_services`（支付、加密支付、虚拟卡卡台），provider 为 `multi_payment_services`，绑定“支付与虚拟卡”；新增用户指定五个卡台域名。“香港券商”改为“国际券商”，客户端入口改用 `region/multi/international_brokers` / `multi_international_brokers`，INCLUDE 旧香港入口并增加美、日、韩各五家主要券商。两个父组均为可见 select，按香港、台湾、日本、韩国、新加坡、美国顺序展示六地区候选，默认香港且无 DIRECT，不带测速字段。同步公开模板与六份私人配置，iOS 从桌面重派生；安卓既有香港 select、AI/Crypto 地区、国内默认 DNS 与工作最终 REJECT 保持。工作仅授权本次支付/券商扩展。本条取代下文支付走节点选择、券商固定香港/逐机场候选的旧约定；维护及官方域名依据见 docs/payment-brokers.md。

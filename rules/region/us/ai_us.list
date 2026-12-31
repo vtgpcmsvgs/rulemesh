@@ -86,7 +86,7 @@ DOMAIN-SUFFIX,arc.net
 DOMAIN-SUFFIX,perplexity.ai
 DOMAIN-SUFFIX,pplx.ai
 
-# Poe：产品和专用资源入口；OpenRouter 聚合网关归入 multi/ai_relay 自动选择。
+# Poe 的产品和专用资源入口。OpenRouter 归入 multi/ai_relay，沿用默认国内 DNS。
 DOMAIN-SUFFIX,poe.com
 DOMAIN-SUFFIX,poecdn.net
 

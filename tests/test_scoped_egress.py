@@ -60,6 +60,7 @@ class ScopedEgressTests(unittest.TestCase):
             domain = rule.split(',')[1]
             self.assertFalse(self.ai_matches(domain), domain)
         for domain in ('openrouter.ai', 'api.openrouter.ai', 'easyapis.cc', 'api.ccapi.us',
+                       'needtoken.shop', 'api.needtoken.shop',
                        'api.ikuncode.ai', 'node-hk.sssaicodeapi.com', 'node-hk.sssaiapi.com',
                        'open.cherryin.net', 'cc-api.pipellm.ai', 'maas.so-show.com',
                        'www.aigocode.net', 'api.aigocode.dev', 'api.aigocode.app',
@@ -68,6 +69,7 @@ class ScopedEgressTests(unittest.TestCase):
                        'everyapi.ai', 'app.everyapi.ai', 'api.everyapi.ai', 'api-cn.everyapi.ai',
                        'alltokens.cc', 'alltokens.si'):
             self.assertTrue(any(common.matches(rule, domain, 'browser') for rule in self.relay), domain)
+            self.assertFalse(self.ai_matches(domain), domain)
 
     def test_relay_does_not_capture_model_vendors_inference_clouds_or_shared_parents(self):
         for domain in ('ai.google.dev', 'build.nvidia.com', 'modelscope.cn', 'api.siliconflow.cn',
@@ -76,6 +78,7 @@ class ScopedEgressTests(unittest.TestCase):
                        'pipellm.ai', 'fenno.ai', 'tu-zi.com', 'api.baiduqianfan.ai',
                        'gpu.atlascloud.ai', 'unrelated.so-show.com', 'unrelated.cherryin.ai',
                        'openrouter.ai.example.org', 'noteasyapis.cc',
+                       'notneedtoken.shop', 'needtoken.shop.example.org',
                        'platform.kimi.com', 'platform.kimi.ai', 'www.volcengine.com',
                        'www.byteplus.com', 'newapi.ai', 'www.newapi.ai', 'ccswitch.io',
                        'aigocode.dev', 'unrelated.aigocode.dev', 'noteveryapi.ai',

@@ -46,9 +46,9 @@ Stripe 的风控、静态资源与反馈请求随主站走“支付与虚拟卡�
 
 WPS/金山文档保持 DIRECT。Notion 使用 `proxy/notion` / `proxy_notion`，GoDaddy 使用 `proxy/user_priority` / `proxy_user_priority`，与住宅代理网站、GitHub/1Password 及精确 GFW 共用节点选择。尊嘉仅由香港券商入口维护。Microsoft Store 跟随 Microsoft。国际流媒体｜YouTube·Netflix等承接 YouTube 与 global_media，Twitter 仍在前面独立选择；Crypto 台湾及日本专项保持。普通 DNS 与中转沿用国内默认，既有更新拒绝与最终兜底保持。
 
-中转规则已补充 `easyapis.cc`、`ccapi.us` 与截图核实的第三方中转/聚合网关，见[逐项分类](ai-relay-classification.md)。OpenRouter 从 `ai_us` 迁入 `ai_relay`，使用全地区自动选择和默认国内 DNS；原生模型 API 与纯推理/算力平台不并入中转规则，共用母域只登记确认的服务主机。
+`ai_relay` 将 `needtoken.shop` 及其子域名、`easyapis.cc`、`ccapi.us` 和 OpenRouter 等[第三方模型网关](ai-relay-classification.md)交给“海外AI/中转站”。这些域名沿用默认国内 DNS，不进入 `ai_us` 的专用解析。原生模型 API 与纯推理/算力平台不并入中转规则，共用母域只登记确认的服务主机。
 
-2026-10-21 核对 CC Switch 赞助页后，再补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的 11 条官网/API/备用规则。既有 `ai_relay` 调用继续绑定全地区自动选择和默认国内 DNS；更新远程规则资源后覆盖新域名，具体访问限制见分类文档。
+2026-10-21 核对 CC Switch 赞助页后，再补齐 AIGoCode、ClaudeCN、GrooRoute、SudoCode.us、XycAi、EveryAPI、AllTokens 的 11 条官网/API/备用规则。更新远程规则资源后覆盖新域名，具体访问限制见分类文档。
 
 Surge 不再调用阿里设备代理或整设备代理，也不按 DOH/DOH3/DOQ 协议把所有解析器送海外。国内 DNS 精确入口前置直连，海外解析端点按既有域名/IP 规则处理。Personal 的爱思和 Apple 下载入口使用国内默认 DNS；AI、GitHub Raw 和节点自举各自保留已登记例外。
 
