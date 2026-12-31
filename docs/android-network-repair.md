@@ -2,6 +2,18 @@
 
 2026-12-21 业务组与规则命名以 [当前业务路由修订](service-groups-refactor.md) 为准；仅重绑既有范围，不新增工作白名单入口。
 
+## 2026-12-31 FlClash 显示运行中，ChatGPT 仍然断网
+
+在小米 14 的移动数据上，FlClash 0.9.1 显示“运行中”，实际只启动了 `ProxyService`。仪表盘 VPN 开关关闭，Android 没有活动的 FlClash VPN，也没有系统 HTTP 代理。此时 ChatGPT 安卓接口握手超时。先查系统接管状态，再判断是否需要调整分流或订阅。
+
+1. 开启仪表盘的 **VPN**。若服务已经在运行，点击 **暂停** 再点 **启动**。本次仅打开开关后活动 VPN 仍为零，重启服务才切换到 `VpnService`。用 `tools/check_android_vpn_runtime.py --adb <实际路径> --chatgpt-tls` 核对唯一活动隧道、无 HTTP 代理和受信握手。
+2. 使用 **规则** 模式，让 ChatGPT 域名和包名兜底命中同一 AI 组。全局模式下打开 VPN 后握手也能成功，不能把之前的断网归因于全局选中的地区。保留自动运行、进程识别和 DNS 劫持，保持应用绕过和 VPN 系统代理关闭。
+3. 两次完整重开 FlClash 后约 1 秒即出现 VPN，首次受信握手分别在约 8 秒和 11 秒才成功。若已有错误页，待接口就绪后重开 ChatGPT。独立核对 DNS 出口和真实消息，HTTP 403 仅说明探测请求已到达服务端。
+
+本轮选中配置与安卓私人源逐字节一致。观察到应用域名规则和包名兜底均经 AI 组返回数据，专用 DoH 出现新增返回字节，ChatGPT trace 验证美国出口。移动数据实测消息收发成功，未改路由源，未验收 Wi-Fi 或浏览器。
+
+Windows ADB 的 shell 文本可能使用 CRLF，旧采集器会漏掉行尾带 CR 的连接快照，并将 CR 计入地区和 IP。采集器现统一处理换行，回归覆盖 LF、CRLF、CRCRLF 和存量字节。遇到 trace 请求成功但缺少连接证据时，先核对采样行数与解析行数，避免误判节点。
+
 ## 2026-10-31 单美国出口与六地区入口
 
 2026-11-07 当前修订：全部六份私人配置取消美国链式代理，直接使用机场美国节点。AI 的候选为逐机场美国自动组（美国-724、美国-kuibenvpn 等，低调显示美国-didiao、provider id 仍为 diidao）；Mihomo/iOS 的 AI 为 select，Surge 的 AI 保留 url-test 并显式引用这些子组。Microsoft 复用同一套美国子组并保留 DIRECT，Store 和六地区菜单的美国使用普通机场地区自动组。移除 SOCKS5 落地、美国线路入口、六个地区接入组、拨号字段、专用 UDP 拒绝及 x-rulemesh-us-chain 登记。Crypto 台湾、香港业务、日本入口、默认国内 DNS 和工作最终 REJECT 不变；设备验收保持 Wi-Fi，验证真实美国机场业务与 DNS，不固定旧购买 IP。 现行设计见 [美国机场节点方案](us-airport-direct-20261107.md)。

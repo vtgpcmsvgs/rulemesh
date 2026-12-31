@@ -57,6 +57,8 @@ class AdbTransport:
 
 def shell_result(device, command):
     raw = device.shell(command + '; printf "\\nRM_ACCEPT_EXIT=%s\\n" "$?"', deadline_seconds=30)
+    # Windows ADB 可能输出 CRLF 或 CRCRLF。统一行尾，避免连接快照和 trace 字段残留 CR。
+    raw = re.sub(r'\r+\n', '\n', raw)
     markers = list(re.finditer(r'(?m)^RM_ACCEPT_EXIT=(\d+)\s*$', raw))
     if len(markers) != 1:
         raise RuntimeError('Incomplete device command')

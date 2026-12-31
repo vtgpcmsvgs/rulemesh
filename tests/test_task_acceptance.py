@@ -14,6 +14,27 @@ from android_chrome_probe import audit_page
 
 
 class TaskAcceptanceTests(unittest.TestCase):
+    def test_adb_line_endings_preserve_chatgpt_trace_and_new_connection_bytes(self):
+        import base64
+        connection = {'id': 'fixture', 'metadata': {'host': 'chatgpt.com'},
+                      'chains': ['海外AI/中转站', US_EXITS[0]], 'download': 42}
+        encoded = base64.b64encode(json.dumps({'connections': [connection]}).encode()).decode()
+        lines = ['RM_CONN ' + encoded, 'RM_TRACE_CODE=0', 'ip=8.8.8.8', 'loc=US', 'RM_ACCEPT_EXIT=0', '']
+
+        class Device:
+            def shell(self, command, deadline_seconds):
+                return newline.join(lines)
+
+        for newline in ('\n', '\r\n', '\r\r\n'):
+            with self.subTest(newline=newline):
+                raw, status = shell_result(Device(), 'fixture')
+                self.assertEqual(status, 0)
+                code, seen = trace_evidence(raw, {}, US_EXITS[0])
+                self.assertTrue(seen)
+                self.assertEqual(trace_evidence(raw, {'fixture': 42}, US_EXITS[0]), (0, False))
+                expected = {'exit_identities': dict.fromkeys(US_EXITS, '8.8.8.8')}
+                self.assertTrue(exit_evidence(raw, code, seen, US_EXITS[0], expected)['passed'])
+
     def test_us_identity_requires_observed_public_ip_region_and_chain(self):
         expected = {'exit_identities': dict(zip(EXITS, ('8.8.8.8', '1.1.1.1', '9.9.9.9')))}
         raw = 'ip=8.8.8.8\nloc=US\n'
